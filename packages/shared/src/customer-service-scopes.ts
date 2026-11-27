@@ -219,15 +219,19 @@ export function customerHasServiceScope(scopes: unknown): boolean {
 }
 
 /**
- * Masraf müşteri listesi — opt-in.
- * Boş veya Kapsam Yok = listede yok. Hepsi = tüm müşteri yolları.
+ * Masraf müşteri listesi (Masraf Yolu’na göre).
+ * — boş (eski / henüz yanıt yok) → listede durur
+ * — Kapsam Yok → listede yok
+ * — Hepsi → tüm müşteri yolları
+ * — Belirli → yalnız işaretlenen yol
  */
 export function customerMatchesExpenseServiceScope(
   scopes: unknown,
   lane: 'danismanlik' | 'tespit' | 'police' | 'asistans' | string,
 ): boolean {
   const list = normalizeCustomerServiceScopes(scopes);
-  if (list.length === 0 || list.includes(CUSTOMER_SERVICE_SCOPE_YOK)) return false;
+  if (list.includes(CUSTOMER_SERVICE_SCOPE_YOK)) return false;
+  if (list.length === 0) return true;
   if (list.includes(CUSTOMER_SERVICE_SCOPE_HEPSI)) {
     return (
       lane === 'danismanlik'

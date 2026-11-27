@@ -183,7 +183,7 @@ interface FileLookupResult {
   hasApprovedBudget?: boolean;
   hasEkBudget?: boolean;
   canEnterExpense?: boolean;
-  blockReason?: 'NO_BUDGET' | 'CUSTOMER_LANE' | 'WRONG_LANE' | null;
+  blockReason?: 'NO_BUDGET' | 'CUSTOMER_LANE' | 'WRONG_LANE' | 'SCOPE_BLOCKED' | null;
 }
 
 interface ExpenseCategoryGroup {
@@ -2473,8 +2473,8 @@ export default function MasraflarPage() {
                     fileLookupLoading
                       ? 'Aranıyor...'
                       : fileLookup?.found && !fileLookup.canEnterExpense
-                        ? 'Dosya bulundu — bütçe onayı gerekli (aşağıya bakın)'
-                        : 'Uygun dosya bulunamadı — listeden seçin veya bütçe onaylayın'
+                        ? 'Dosya bulundu — aşağıya bakın'
+                        : 'Uygun Hasar Onarım dosyası bulunamadı — listeden seçin veya bütçe onaylayın'
                   }
                 />
                 {form.expenseLane === 'hasar' ? (
@@ -2524,7 +2524,9 @@ export default function MasraflarPage() {
                       ? 'Bu dosya Hasar Onarım değildir. Hasar Tespit, Danışmanlık, Poliçe Yönetimi veya Acil Yardım masrafı müşteriye yazılır.'
                       : fileLookup.blockReason === 'WRONG_LANE'
                         ? 'Bu dosya Hasar Onarım değildir. Doğru masraf yolunu seçin.'
-                        : 'Dosya sistemde kayıtlı ancak onaylı bütçe veya ek iş satışı yok. Masraf girebilmek için önce bütçe oluşturup onaylatın.'}
+                        : fileLookup.blockReason === 'SCOPE_BLOCKED'
+                          ? 'Bu dosyanın müşteri kartı Hasar Onarım kapsamı dışındadır. Kartta Hasar Onarım veya Tüm Hizmetler seçili olmalıdır.'
+                          : 'Dosya sistemde kayıtlı ancak onaylı bütçe veya ek iş satışı yok. Masraf girebilmek için önce bütçe oluşturup onaylatın.'}
                   </p>
                   <a
                     href={fileLookup.id ? `/panel/hasar-dosyalari/${fileLookup.id}` : '/panel/hasar-dosyalari'}

@@ -114,12 +114,15 @@ describe('müşteri hizmet kapsamı LOCK', () => {
     );
   });
 
-  it('Masraf listesi opt-in: boş ve Kapsam Yok görünmez; yalnız işaretlenen / Hepsi açılır', () => {
+  it('Masraf müşteri listesi: boş eski kart durur; Kapsam Yok keser; Belirli / Hepsi yol açar', () => {
     assert.equal(customerHasServiceScope([]), false);
     assert.equal(customerHasServiceScope(['kapsam-yok']), false);
     assert.equal(customerHasServiceScope(['acil']), true);
     assert.equal(customerHasServiceScope(['hepsi']), true);
-    assert.equal(customerMatchesExpenseServiceScope([], 'danismanlik'), false);
+    assert.equal(customerMatchesExpenseServiceScope([], 'danismanlik'), true);
+    assert.equal(customerMatchesExpenseServiceScope([], 'tespit'), true);
+    assert.equal(customerMatchesExpenseServiceScope([], 'police'), true);
+    assert.equal(customerMatchesExpenseServiceScope([], 'asistans'), true);
     assert.equal(customerMatchesExpenseServiceScope(['kapsam-yok'], 'asistans'), false);
     assert.equal(customerMatchesExpenseServiceScope(['hepsi'], 'danismanlik'), true);
     assert.equal(customerMatchesExpenseServiceScope(['hepsi'], 'tespit'), true);

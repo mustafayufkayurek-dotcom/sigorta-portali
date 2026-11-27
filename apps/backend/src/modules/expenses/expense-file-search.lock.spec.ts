@@ -25,8 +25,16 @@ describe('Masraf dosya araması LOCK', () => {
     assert.match(src, /customerAllowsHasarOnarimFileExpense/);
     assert.match(src, /fileCustomerAllowsHasarExpense/);
     assert.match(src, /serviceScopes: true/);
-    assert.match(src, /CUSTOMER_LANE/);
+    assert.match(src, /SCOPE_BLOCKED/);
+    assert.match(src, /HASAR_FILE_EXPENSE_KIND_WHERE/);
     assert.match(src, /boş eski kart/);
+  });
+
+  it('Dosya araması Masraf Yoluna göredir; önce onarım dosyası', () => {
+    assert.match(src, /parseExpenseLane\(laneRaw\)/);
+    assert.match(src, /lane !== 'hasar'/);
+    assert.match(src, /findHasarFile/);
+    assert.match(src, /CUSTOMER_LANE/);
   });
 
   it('Masraf müşteri listesi kısa ad basmaz', () => {

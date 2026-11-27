@@ -538,7 +538,14 @@ export class ExpensesService {
     return kind;
   }
 
-  async getEligibleFiles(search?: string, _laneRaw?: string) {
+  /**
+   * Hasar Onarım masraf yolu — yalnız onarım (veya türü boş eski) dosyalar.
+   * Diğer masraf yolları müşteri listesi kullanır; dosya listesi boş döner.
+   */
+  async getEligibleFiles(search?: string, laneRaw?: string) {
+    const lane = parseExpenseLane(laneRaw);
+    if (lane && lane !== 'hasar') return [];
+
     const searchFilter = search?.trim() ? this.buildFileSearchFilter(search) : undefined;
 
     const budgetOr = [
@@ -566,61 +573,91 @@ export class ExpensesService {
       .map((file) => this.mapFileToEligibleOption(file));
   }
 
-  /** Bütçe şartı olmadan dosya arar — bulundu ama uygun değil geri bildirimi için */
-  async lookupFileForExpense(query: string, _laneRaw?: string) {
+  /**
+   * Masraf Yolu = Hasar Onarım iken dosya arar.
+   * Önce onarım dosyası; yoksa diğer türde eşleşme → doğru yol uyarısı.
+   */
+  async lookupFileForExpense(query: string, laneRaw?: string) {
     const q = query.trim();
     if (q.length < 2) return { found: false as const, query: q };
+
+    const lane = parseExpenseLane(laneRaw);
+    if (lane && lane !== 'hasar') {
+      return { found: false as const, query: q };
+    }
 
     const digits = q.replace(/[\s\-./]/g, '');
     const searchFilter = this.buildFileSearchFilter(q)!;
 
-    let file =
+    const findHasarFile = async () => {
+      if (digits.length >= 3) {
+        const byNo = await this.prisma.claimFile.findFirst({
+          where: {
+            AND: [
+              HASAR_FILE_EXPENSE_KIND_WHERE,
+              { fileNo: { equals: digits, mode: 'insensitive' } },
+            ],
+          },
+          select: this.claimFileExpenseSelect,
+        });
+        if (byNo) return byNo;
+      }
+      return this.prisma.claimFile.findFirst({
+        where: { AND: [HASAR_FILE_EXPENSE_KIND_WHERE, searchFilter] },
+        select: this.claimFileExpenseSelect,
+        orderBy: { updatedAt: 'desc' },
+      });
+    };
+
+    const hasarFile = await findHasarFile();
+    if (hasarFile) {
+      const mapped = this.mapFileToEligibleOption(hasarFile);
+      if (!this.fileCustomerAllowsHasarExpense(hasarFile.customer)) {
+        return {
+          found: true as const,
+          query: q,
+          ...mapped,
+          canEnterExpense: false,
+          blockReason: 'SCOPE_BLOCKED' as const,
+        };
+      }
+      const canEnterExpense = mapped.hasApprovedBudget || mapped.hasEkBudget;
+      return {
+        found: true as const,
+        query: q,
+        ...mapped,
+        canEnterExpense,
+        blockReason: canEnterExpense ? null : ('NO_BUDGET' as const),
+      };
+    }
+
+    let other =
       digits.length >= 3
         ? await this.prisma.claimFile.findFirst({
             where: { fileNo: { equals: digits, mode: 'insensitive' } },
             select: this.claimFileExpenseSelect,
           })
         : null;
-
-    if (!file) {
-      file = await this.prisma.claimFile.findFirst({
+    if (!other) {
+      other = await this.prisma.claimFile.findFirst({
         where: searchFilter,
         select: this.claimFileExpenseSelect,
         orderBy: { updatedAt: 'desc' },
       });
     }
+    if (!other) return { found: false as const, query: q };
 
-    if (!file) return { found: false as const, query: q };
-
-    const mapped = this.mapFileToEligibleOption(file);
-    const kind = parseClaimServiceKind(file.serviceKind);
-    if (kind === 'inspection' || kind === 'consultancy') {
-      return {
-        found: true as const,
-        query: q,
-        ...mapped,
-        canEnterExpense: false,
-        blockReason: 'CUSTOMER_LANE' as const,
-      };
-    }
-    if (!this.fileCustomerAllowsHasarExpense(file.customer)) {
-      return {
-        found: true as const,
-        query: q,
-        ...mapped,
-        canEnterExpense: false,
-        blockReason: 'CUSTOMER_LANE' as const,
-      };
-    }
-    const canEnterExpense = mapped.hasApprovedBudget || mapped.hasEkBudget;
+    const mapped = this.mapFileToEligibleOption(other);
+    const kind = parseClaimServiceKind(other.serviceKind);
     return {
       found: true as const,
       query: q,
       ...mapped,
-      canEnterExpense,
-      blockReason: canEnterExpense
-        ? null
-        : ('NO_BUDGET' as const),
+      canEnterExpense: false,
+      blockReason:
+        kind === 'inspection' || kind === 'consultancy'
+          ? ('CUSTOMER_LANE' as const)
+          : ('WRONG_LANE' as const),
     };
   }
 
