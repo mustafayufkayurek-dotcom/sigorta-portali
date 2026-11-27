@@ -11,14 +11,12 @@ import {
 } from '@sigorta/shared';
 import { FinansActionButton, FinansModal } from '@/components/finance/FinansPanelUI';
 import { RightPanelDockTab } from '@/components/ui/right-panel-dock';
-import { useNavigationGuardOptional } from '@/contexts/NavigationGuardContext';
 import { API, authHeader, getToken } from '@/utils/api';
 
 /** Araç sayfası kaydınca yayınlanır — UI oturum yazımından ayrı. */
 export const HASAR_TESPIT_ARAC_KAYDEDILDI = 'hasar-tespit-arac-kaydedildi';
 
 const UI_KEY = 'hasar-tespit-arac-kurulum-ui';
-const GUARD_ID = 'hasar-tespit-arac-kurulum';
 /** Panel şeridinin altında — iki şerit üst üste binmesin */
 const KURULUM_DOCK_POSITION = 'top-[68%] -translate-y-1/2';
 
@@ -73,14 +71,12 @@ function scrollToKurulumHash(href: string) {
 }
 
 /**
- * Girişte eksik kurulum listesi (Sayfaya Git).
- * Dışarı tıklayınca sağ kenar şeridi (Panel yöntemi). Şeride tıklayınca liste açılır.
- * Çıkış: kurulum bitmeden engellenir.
+ * Her yazılıma girişte eksik kurulum uyarısı (Sayfaya Git).
+ * Dışarı tıklayınca sağ kenar şeridi. Çıkışı kilitlemez — bir süre sonra ayarlar tamamlanır.
  */
 export function HasarTespitAracKurulumWizard({ enabled, userId, roleCode }: Props) {
   const router = useRouter();
   const pathname = usePathname();
-  const navGuard = useNavigationGuardOptional();
   const [mode, setMode] = useState<UiMode>('hidden');
   const [steps, setSteps] = useState<HasarTespitAracKurulumAdim[]>([]);
   const [focus, setFocus] = useState<HasarTespitAracKurulumAdim | null>(null);
@@ -217,38 +213,6 @@ export function HasarTespitAracKurulumWizard({ enabled, userId, roleCode }: Prop
     return () => window.removeEventListener(HASAR_TESPIT_ARAC_KAYDEDILDI, onSaved);
   }, [refresh]);
 
-  useEffect(() => {
-    if (!navGuard) return;
-    if (!enabled || steps.length === 0) {
-      navGuard.registerGuard(null, GUARD_ID);
-      return;
-    }
-    navGuard.registerGuard(
-      {
-        hasUnsaved: () => stepsRef.current.length > 0,
-        logoutOnly: true,
-        forbidExit: true,
-        message:
-          'Kurulum işlemlerini tamamlayın. Eksik adımlar bitmeden yazılımdan çıkılamaz.',
-        onContinue: () => {
-          openList();
-        },
-      },
-      GUARD_ID,
-    );
-    return () => navGuard.registerGuard(null, GUARD_ID);
-  }, [navGuard, enabled, steps.length, openList]);
-
-  useEffect(() => {
-    if (!enabled || steps.length === 0) return;
-    const onBeforeUnload = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = '';
-    };
-    window.addEventListener('beforeunload', onBeforeUnload);
-    return () => window.removeEventListener('beforeunload', onBeforeUnload);
-  }, [enabled, steps.length]);
-
   const goStep = (adim: HasarTespitAracKurulumAdim) => {
     const href = hasarTespitAracKurulumHref(adim);
     applyState({ mode: 'docked', steps: stepsRef.current.length ? stepsRef.current : steps, focus: adim });
@@ -291,7 +255,7 @@ export function HasarTespitAracKurulumWizard({ enabled, userId, roleCode }: Prop
         <FinansModal
           open
           title="Eksik Kurulum"
-          subtitle="İlgili sayfaya gidin. Dışarı tıklayınca sağdaki şeride iner. Adımlar bitince şerit kalkar."
+          subtitle="İsterseniz şimdi tamamlayın. Dışarı tıklayınca sağdaki şeride iner; yazılımdan çıkış serbesttir. Her girişte yeniden hatırlatılır."
           size="md"
           testId="hasar-tespit-arac-kurulum-wizard"
           onBackdropClose={() => {
@@ -304,7 +268,7 @@ export function HasarTespitAracKurulumWizard({ enabled, userId, roleCode }: Prop
         >
           <div className="space-y-3" data-testid="hasar-tespit-arac-kurulum-adim">
             <p className="text-xs text-slate-500">
-              {steps.length} eksik adım. Her satır ilgili ayar sayfasına gider.
+              {steps.length} eksik adım. Çıkış kilitli değildir; ayarlar zamanla tamamlanır.
             </p>
             <ol className="space-y-2">
               {steps.map((adim, idx) => (

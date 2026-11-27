@@ -142,7 +142,7 @@ const DASHBOARD_GROUPS: DashboardGroup[] = [
       {
         key: 'hasarTespitArac',
         title: 'Hasar Tespit Araç Giderleri',
-        purpose: 'Çıkış, kira ve yakıt. Eksik kurulum yazılıma girince sırayla sorulur.',
+        purpose: 'Çıkış, kira ve yakıt. Eksikse yöneticiye her girişte hatırlatılır; çıkış serbesttir.',
         href: '/panel/ayarlar/hasar-tespit-arac',
         tone: 'violet',
       },
@@ -334,7 +334,7 @@ export default function TanimlarPage() {
             active: null,
             note: tamam
               ? 'Kurulum tamam · köprü TL Yandex rotasında'
-              : 'Eksik kurulum girişte sırayla sorulur',
+              : 'Eksikse yöneticiye her girişte hatırlatılır',
           };
         }),
         safeMetric(axios.get(`${API}/document-types`, { headers }), (raw) => {

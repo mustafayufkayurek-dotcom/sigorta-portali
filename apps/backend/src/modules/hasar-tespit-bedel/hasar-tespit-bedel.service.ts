@@ -135,7 +135,8 @@ export class HasarTespitBedelService {
       userId: user?.id,
       arac,
     });
-    const includeSorumlu = canSeeHasarTespitBedel(user?.roleCode);
+    // Aday listesi / sorumlu adımı yalnız yönetici (Ayarlar sayfası)
+    const includeSorumlu = show;
     return {
       show,
       arac,

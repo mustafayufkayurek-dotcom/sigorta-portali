@@ -148,7 +148,7 @@ describe('Hasar Tespit hizmet bedeli LOCK', () => {
     assert.equal(normalizeHasarTespitArac({ tespitciBedelTaslagi: true }).tespitciBedelTaslagi, true);
   });
 
-  it('araç kurulum sırası + sorumlu tespitçi kapısı', () => {
+  it('araç kurulum uyarısı yalnız yönetici; finans/ofis/saha penceresi yok', () => {
     assert.deepEqual(hasarTespitAracKurulumEksikleri(null), ['cikis', 'kira', 'tuketim']);
     assert.equal(isHasarTespitAracKurulumTamam(null), false);
     const dolu = {
@@ -170,7 +170,15 @@ describe('Hasar Tespit hizmet bedeli LOCK', () => {
         userId: 'u-tespit-1',
         arac: { ...normalizeHasarTespitArac(null), kurulumSorumluUserIds: ['u-tespit-1'] },
       }),
-      true,
+      false,
+    );
+    assert.equal(
+      shouldShowHasarTespitAracKurulumWizard({ roleCode: 'finance', userId: 'u-fin', arac: null }),
+      false,
+    );
+    assert.equal(
+      shouldShowHasarTespitAracKurulumWizard({ roleCode: 'office_staff', userId: 'u-ofis', arac: null }),
+      false,
     );
     assert.equal(
       shouldShowHasarTespitAracKurulumWizard({ roleCode: 'admin', userId: 'u-admin', arac: null }),
@@ -195,6 +203,8 @@ describe('Hasar Tespit hizmet bedeli LOCK', () => {
     assert.match(src, /HASAR_TESPIT_TARIFE_KEY = 'hasar_tespit_tarifeleri'/);
     assert.match(src, /kurulumSorumluUserIds/);
     assert.match(src, /shouldShowHasarTespitAracKurulumWizard/);
+    assert.match(src, /canConfigureHasarTespitArac/);
+    assert.match(src, /role === 'admin'/);
     const smoke = readFileSync(join(here, '../../../scripts/smoke-canli-bitmis-is.sh'), 'utf8');
     assert.match(smoke, /hasar-tespit-bedel\.lock\.spec/);
     const layout = readFileSync(

@@ -2326,6 +2326,7 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
                   && Boolean(user)
                   && !mustChangePassword
                   && !isPortalUser
+                  && String(roleCode ?? '').toLowerCase().replace(/-/g, '_') === 'admin'
                 }
                 userId={user?.id}
                 roleCode={roleCode}

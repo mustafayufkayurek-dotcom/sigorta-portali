@@ -99,6 +99,15 @@ describe('Party accounts LOCK', () => {
     assert.match(vendorsSvc, /cariRol/);
     assert.match(vendorsSvc, /Inject\(forwardRef\(\(\) => PartyAccountsService\)\)/);
     assert.match(vendorsSvc, /ensureVendorAccount/);
+    // create + update: cariRol Vendor kolonuna gitmez (Prisma Unknown argument)
+    assert.match(
+      vendorsSvc,
+      /async create[\s\S]*?const \{ serviceAreas, workGroupIds, contacts, contactInfos, cariRol, \.\.\.rest \} = data/,
+    );
+    assert.match(
+      vendorsSvc,
+      /async update[\s\S]*?const \{ serviceAreas, workGroupIds, contacts, contactInfos, cariRol, \.\.\.rest \} = data/,
+    );
     assert.doesNotMatch(
       vendorsSvc,
       /tek roller cari sonradan ödemede açılır/,

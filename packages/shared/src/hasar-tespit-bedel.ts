@@ -189,24 +189,28 @@ export function hasarTespitAracKurulumSirasi(
 }
 
 /**
- * Yazılıma girince kurulum penceresi kimde açılır.
- * Her tespitçiye değil; yalnız seçilen sorumlulara. Sorumlu yokken yalnız yönetici / finans.
+ * Araç ayar sayfası yalnız yöneticidedir (`/panel/ayarlar`).
+ * Finans bedeli görür ama Ayarlar’a giremez — kurulum penceresi finansa açılmaz.
+ */
+export function canConfigureHasarTespitArac(
+  roleCode: string | null | undefined,
+): boolean {
+  const role = String(roleCode ?? '').trim().toLowerCase().replace(/-/g, '_');
+  return role === 'admin';
+}
+
+/**
+ * Yazılıma her girişte uyarı — yalnız yönetici.
+ * Çıkışı kilitlemez; Finans / ofis / saha penceresi görmez (403 yolu yok).
  */
 export function shouldShowHasarTespitAracKurulumWizard(input: {
   roleCode: string | null | undefined;
   userId: string | null | undefined;
   arac: HasarTespitAracAyarlari | null | undefined;
 }): boolean {
+  if (!canConfigureHasarTespitArac(input.roleCode)) return false;
   const a = normalizeHasarTespitArac(input.arac ?? null);
-  const steps = hasarTespitAracKurulumSirasi(a, { includeSorumluAdimi: true });
-  if (steps.length === 0) return false;
-  if (canSeeHasarTespitBedel(input.roleCode)) return true;
-  const role = String(input.roleCode ?? '').trim().toLowerCase().replace(/-/g, '_');
-  if (role !== 'field_staff') return false;
-  const uid = String(input.userId ?? '').trim();
-  if (!uid) return false;
-  if (!a.kurulumSorumluUserIds.includes(uid)) return false;
-  return hasarTespitAracKurulumEksikleri(a).length > 0;
+  return hasarTespitAracKurulumSirasi(a, { includeSorumluAdimi: true }).length > 0;
 }
 
 export const HASAR_TESPIT_ARAC_KURULUM_ETIKET: Record<HasarTespitAracKurulumAdim, string> = {

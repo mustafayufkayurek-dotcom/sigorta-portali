@@ -538,7 +538,8 @@ export class VendorsService {
 
   async update(id: string, data: any) {
     const existing = await this.findOne(id);
-    const { serviceAreas, workGroupIds, contacts, contactInfos, ...rest } = data;
+    // cariRol Vendor kolonunda yok — party_accounts’a yazılır (create ile aynı)
+    const { serviceAreas, workGroupIds, contacts, contactInfos, cariRol, ...rest } = data;
     const vendorData = this.sanitizeVendorWriteData(rest, existing as any);
     this.assertVendorIdentity({
       entityType: (vendorData.entityType as string | undefined) ?? (existing as { entityType?: string }).entityType,
@@ -619,7 +620,7 @@ export class VendorsService {
       userId:
         (existing as { createdByUserId?: string | null }).createdByUserId || 'system',
       name: updated.name,
-      cariRol: (data as { cariRol?: unknown }).cariRol ?? 'tedarikci',
+      cariRol: cariRol ?? 'tedarikci',
     });
     return updated;
   }
