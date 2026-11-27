@@ -8,7 +8,12 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { smartInboxFileSubject, threadFilePlace, unownedInboxSummaryRows } from './unowned-inbox-mail.ts';
+import {
+  smartInboxFileSubject,
+  threadFilePlace,
+  unownedInboxHasSummaryFacts,
+  unownedInboxSummaryRows,
+} from './unowned-inbox-mail.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const RAW = 'Ynt: 1190757025/ELİF MANUOĞLU KARA/RCS-20261940095/KONUT ANAHTAR';
@@ -76,7 +81,22 @@ describe('sahiplenilmemiş gelen kutu maili LOCK', () => {
     assert.match(routing, /threadFilePlace/);
     assert.match(routing, /earlierThreadPlaces/);
     assert.match(body, /unownedInboxSummaryRows/);
+    assert.match(body, /unownedInboxHasSummaryFacts/);
     assert.doesNotMatch(body, /preheader:\s*body/);
     assert.doesNotMatch(body, /label: 'Konu'/);
+  });
+
+  it('dosya kimliği yoksa boş sahiplenilmemiş özet maili gitmez', () => {
+    assert.equal(unownedInboxHasSummaryFacts({}), false);
+    assert.equal(unownedInboxHasSummaryFacts({ rawSubject: 'Masak Evrakları' }), false);
+    assert.equal(unownedInboxHasSummaryFacts({ fileNo: 'RCS-1' }), true);
+    assert.equal(unownedInboxHasSummaryFacts({ insuredName: 'Ali Veli' }), true);
+    assert.equal(unownedInboxHasSummaryFacts({ customerName: 'Remed' }), true);
+    const src = readFileSync(join(here, 'operation-inbox-notification.service.ts'), 'utf8');
+    const start = src.indexOf('async notifyUnownedEscalation');
+    const end = src.indexOf('async notifyNewIhbarFromInbox');
+    const body = src.slice(start, end);
+    assert.match(body, /if \(!unownedInboxHasSummaryFacts/);
+    assert.match(body, /return;/);
   });
 });

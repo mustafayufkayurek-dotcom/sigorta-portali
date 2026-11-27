@@ -12,7 +12,7 @@ import { claimChannelFirmLabel, resolveAcilInsuredName } from '@sigorta/shared';
 import { claimFileSubjectName } from '@/common/helpers/ihbar-konusu.helper';
 import { extractHeuristicFields } from './inbound-heuristic-parser';
 import { buildInboxIhbarEmailTemplate } from './inbox-ihbar-email';
-import { unownedInboxSummaryRows } from './unowned-inbox-mail';
+import { unownedInboxHasSummaryFacts, unownedInboxSummaryRows } from './unowned-inbox-mail';
 
 export type InboxNotificationType =
   | 'inbox_assigned'
@@ -119,14 +119,7 @@ export class OperationInboxNotificationService {
 
     if (!managers.length) return;
 
-    const title = params.urgency === 'HIGH'
-      ? 'Acil — Sahiplenilmemiş Yeni İhbar'
-      : 'Sahiplenilmemiş Yeni İhbar';
-    const fileNo = params.fileNo?.trim();
-    const body = fileNo
-      ? `${params.mailboxLabel}: ${fileNo} — ${params.reason}`
-      : `${params.mailboxLabel} — ${params.reason}`;
-    const rows = unownedInboxSummaryRows({
+    const summaryFacts = {
       fileNo: params.fileNo,
       customerName: params.customerName,
       insuredName: params.insuredName,
@@ -134,7 +127,20 @@ export class OperationInboxNotificationService {
       rawSubject: params.subject,
       city: params.city,
       district: params.district,
-    });
+    };
+    // Dosya kimliği yoksa boş «Sahiplenilmemiş Yeni İhbar» formu gitmez (Outlook MASAK vb.).
+    if (!unownedInboxHasSummaryFacts(summaryFacts)) {
+      return;
+    }
+
+    const title = params.urgency === 'HIGH'
+      ? 'Acil — Sahiplenilmemiş Yeni İhbar'
+      : 'Sahiplenilmemiş Yeni İhbar';
+    const fileNo = params.fileNo?.trim();
+    const body = fileNo
+      ? `${params.mailboxLabel}: ${fileNo} — ${params.reason}`
+      : `${params.mailboxLabel} — ${params.reason}`;
+    const rows = unownedInboxSummaryRows(summaryFacts);
 
     for (const mgr of managers) {
       await this.createInApp({

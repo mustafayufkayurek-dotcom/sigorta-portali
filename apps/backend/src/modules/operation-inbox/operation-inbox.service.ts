@@ -58,6 +58,7 @@ import {
   SYNC_JOB_OPTIONS,
   scheduledInboxSyncJobId,
 } from './operation-inbox.constants';
+import { ImageOptimizerService } from '@/modules/storage/image-optimizer.service';
 
 interface AiExtractedFields {
   customerName?: string | null;
@@ -102,6 +103,7 @@ export class OperationInboxService {
     private readonly routingService: InboundRoutingService,
     private readonly inboxNotifications: OperationInboxNotificationService,
     private readonly operationalAccessGrants: OperationalAccessGrantsService,
+    private readonly imageOptimizer: ImageOptimizerService,
   ) {}
 
   async listMessages(filters: {
@@ -611,7 +613,7 @@ export class OperationInboxService {
       replyHtml,
       dto.replyAll ?? false,
       senderCopy ? [{ email: senderCopy.email, name: senderCopy.name }] : undefined,
-      this.decodeReplyAttachments(dto.attachments),
+      await this.decodeReplyAttachments(dto.attachments),
       extraTo,
       originTo,
     );
@@ -781,7 +783,7 @@ export class OperationInboxService {
       dto.to,
       dto.subject,
       outboundBody,
-      this.decodeReplyAttachments(dto.attachments),
+      await this.decodeReplyAttachments(dto.attachments),
       senderCopy ? [{ email: senderCopy.email, name: senderCopy.name }] : undefined,
     );
 
@@ -1765,9 +1767,9 @@ export class OperationInboxService {
     });
   }
 
-  private decodeReplyAttachments(
+  private async decodeReplyAttachments(
     items?: Array<{ filename: string; contentType?: string; contentBase64: string }>,
-  ): Array<{ filename: string; content: Buffer; contentType?: string }> | undefined {
+  ): Promise<Array<{ filename: string; content: Buffer; contentType?: string }> | undefined> {
     if (!items?.length) return undefined;
     if (items.length > INBOX_REPLY_ATTACH_MAX_FILES) {
       throw new BadRequestException(`En fazla ${INBOX_REPLY_ATTACH_MAX_FILES} ek ekleyebilirsiniz.`);
@@ -1775,8 +1777,8 @@ export class OperationInboxService {
     const files: Array<{ filename: string; content: Buffer; contentType?: string }> = [];
     let total = 0;
     for (const item of items) {
-      const filename = sanitizeInboxReplyAttachmentName(item.filename);
-      const contentType = item.contentType?.trim() || undefined;
+      let filename = sanitizeInboxReplyAttachmentName(item.filename);
+      let contentType = item.contentType?.trim() || undefined;
       if (!isInboxReplyAttachmentAllowed(filename, contentType)) {
         throw new BadRequestException(
           'Bu dosya türü eklenemez. Fotoğraf, PDF veya Word / Excel belgesi seçin.',
@@ -1794,6 +1796,28 @@ export class OperationInboxService {
       }
       if (!content.length) {
         throw new BadRequestException('Ek içeriği boş.');
+      }
+      // HEIC / büyük fotoğraf → JPEG (Graph 3 MB tavanı; Outlook’a düşmesin)
+      if (this.imageOptimizer.isImage(contentType || '', filename)) {
+        try {
+          const optimized = await this.imageOptimizer.optimizeImage(content, {
+            maxWidth: 1600,
+            quality: 72,
+            format: 'jpeg',
+          });
+          content = optimized.buffer;
+          contentType = optimized.mimeType;
+          if (/\.(heic|heif|png|webp|gif|bmp|tiff?)$/i.test(filename)) {
+            filename = `${filename.replace(/\.[^.]+$/, '') || 'foto'}.jpg`;
+          }
+        } catch {
+          // Açılamayan HEIC: net uyarı
+          if (/\.(heic|heif)$/i.test(filename) || (contentType || '').includes('heic') || (contentType || '').includes('heif')) {
+            throw new BadRequestException(
+              'iPhone HEIC fotoğrafı gönderilemedi. Fotoğrafı JPG olarak kaydedip ekleyin; PDF ayrı kalabilir.',
+            );
+          }
+        }
       }
       total += content.length;
       if (total > INBOX_REPLY_ATTACH_MAX_BYTES) {

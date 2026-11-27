@@ -59,7 +59,15 @@ describe('gelen kutu yanıt eki LOCK', () => {
     );
     assert.match(shrink, /shrinkInboxReplyAttachment/);
     assert.match(shrink, /image\/jpeg/);
+    assert.match(shrink, /HEIC_UNSUPPORTED|isHeicLike/);
     assert.doesNotMatch(shrink, /createUploadSession/);
+    assert.match(
+      readFileSync(
+        new URL('../../../apps/backend/src/modules/operation-inbox/operation-inbox.service.ts', import.meta.url),
+        'utf8',
+      ),
+      /optimizeImage[\s\S]*format: 'jpeg'/,
+    );
     const dto = readFileSync(
       new URL('../../../apps/backend/src/modules/operation-inbox/dto/reply-message.dto.ts', import.meta.url),
       'utf8',

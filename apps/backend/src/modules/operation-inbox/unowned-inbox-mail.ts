@@ -68,6 +68,17 @@ export function unownedInboxSummaryRows(facts: UnownedInboxMailFacts): Array<{ l
   ];
 }
 
+/**
+ * Boş «Sahiplenilmemiş Yeni İhbar» maili gitmez.
+ * Dosya no, müşteri veya sigortalı yoksa (Outlook MASAK vb.) bildirim yazılmaz.
+ */
+export function unownedInboxHasSummaryFacts(facts: UnownedInboxMailFacts): boolean {
+  if (facts.fileNo?.trim()) return true;
+  if (facts.customerName?.trim()) return true;
+  if (facts.insuredName?.trim()) return true;
+  return false;
+}
+
 export function unownedInboxCustomerName(input: {
   assistantName?: string | null;
   customerName?: string | null;

@@ -15,7 +15,7 @@ import {
   platformMailCopyLineLabel,
   sanitizeInboxReplyAttachmentName,
 } from '@sigorta/shared';
-import { shrinkInboxReplyAttachment } from '@/utils/inbox-reply-image';
+import { INBOX_HEIC_CONVERT_MESSAGE, shrinkInboxReplyAttachment } from '@/utils/inbox-reply-image';
 import { OutboundMailSignalStrip } from '@/components/operation-inbox/OutboundMailSignalStrip';
 import { FieldHelpTip } from '@/components/ui/FieldHelpTip';
 
@@ -205,7 +205,18 @@ export function InboxReplyModal({
           setError('Bu dosya türü eklenemez. Fotoğraf, PDF veya Word / Excel belgesi seçin.');
           continue;
         }
-        const ready = await shrinkInboxReplyAttachment(file, INBOX_REPLY_ATTACH_MAX_BYTES - used);
+        let ready: File;
+        try {
+          ready = await shrinkInboxReplyAttachment(file, INBOX_REPLY_ATTACH_MAX_BYTES - used);
+        } catch (err) {
+          const code = err instanceof Error ? err.message : '';
+          if (code === 'HEIC_UNSUPPORTED' || code === 'HEIC_TOO_LARGE') {
+            setError(INBOX_HEIC_CONVERT_MESSAGE);
+          } else {
+            setError('Ek çok büyük. Fotoğraf veya belgeyi küçültüp tekrar deneyin.');
+          }
+          continue;
+        }
         if (used + ready.size > INBOX_REPLY_ATTACH_MAX_BYTES) {
           setError('Ek çok büyük. Fotoğraf veya belgeyi küçültüp tekrar deneyin.');
           continue;
