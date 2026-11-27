@@ -1,11 +1,11 @@
 ---
-description: Canlı web v729 / backend v729
+description: Canlı web v730 / backend v730
 alwaysApply: true
 ---
 
 # Canlı (27.11.2026)
 
-Canlı: web **v729** · backend **v729**. Geri alma: web **v728** / backend **v728**.
+Canlı: web **v730** · backend **v730**. Geri alma: web **v729** / backend **v729**.
 
 Her alımda üç önlem birlikte:
 
@@ -16,6 +16,8 @@ Her alımda üç önlem birlikte:
 Alım yalnız Mustafa «canlıya al» deyince.
 
 ## Alınan
+
+**v730 (full):** Araç kurulum çıkış kilidi kalktı; uyarı yalnız yöneticiye her girişte; Finans’ta kurulum/403 yok; tedarikçi güncellemede cariRol Prisma’ya sızmaz. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v729** / backend **v729**.
 
 **v729 (full):** Masraf Yolu bazlı liste — Hasar Onarım’da önce onarım dosyası; boş kapsamlı eski müşteri kartı Hasar dosya ve Tespit/Danışmanlık/Poliçe/Acil müşteri listelerinde durur. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v728** / backend **v728**.
 
@@ -335,4 +337,4 @@ Alım yalnız Mustafa «canlıya al» deyince.
 
 Şu an bekleyen alım yok.
 
-Canlı web **v729** · backend **v729**.
+Canlı web **v730** · backend **v730**.

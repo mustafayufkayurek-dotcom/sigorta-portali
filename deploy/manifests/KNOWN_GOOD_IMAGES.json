@@ -1,17 +1,17 @@
 {
   "updatedAt": "2026-11-27",
-  "label": "v729-masraf-yolu-dosya-liste",
-  "description": "v729 full: Masraf Yolu bazlı dosya araması (önce onarım); boş kapsamlı eski müşteri kartı Hasar dosya ve Tespit/Danışmanlık/Poliçe/Acil listelerinde durur. Geri alma web v728 / backend v728.",
+  "label": "v730-kurulum-uyari-carirol",
+  "description": "v730 full: Araç kurulum çıkış kilidi kalktı; uyarı yalnız yöneticiye her girişte; tedarikçi güncellemede cariRol Prisma’ya sızmaz. Geri alma web v729 / backend v729.",
   "composeProject": "sigorta-hasar-sistemi",
   "remoteHost": "94.138.216.18",
   "remoteAppDir": "/opt/app",
   "images": {
-    "backend": "app-backend:dalga2-agreement-hr-01-v729-amd64",
-    "web": "sigorta-web:dalga2-agreement-hr-01-v729-amd64"
+    "backend": "app-backend:dalga2-agreement-hr-01-v730-amd64",
+    "web": "sigorta-web:dalga2-agreement-hr-01-v730-amd64"
   },
   "rollbackImages": {
-    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v728-amd64",
-    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v728-amd64"
+    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v729-amd64",
+    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v729-amd64"
   },
   "mustPassSmokeRoutes": [
     "/giris",
