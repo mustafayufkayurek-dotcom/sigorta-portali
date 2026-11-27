@@ -1,6 +1,6 @@
 /**
  * Kilit: Tedarikçi yazım Title Case + eksik yazım onayı + Tümünü Kaldır.
- * Masraf Yeni Tedarikçi: sayfada Ofis kartı (VendorQuickCreateModal); form düşmez.
+ * Masraf Yeni Tedarikçi: sayfada Yönetim Giderleri kartı (VendorQuickCreateModal); form düşmez.
  * Çalıştır: node --experimental-strip-types --test apps/web/src/utils/vendor-writing.lock.spec.ts
  */
 import assert from 'node:assert/strict';
@@ -66,6 +66,8 @@ describe('tedarikçi yazım ve bölge LOCK', () => {
     const quick = readFileSync(join(here, '../components/finance/VendorQuickCreateModal.tsx'), 'utf8');
     assert.match(quick, /masraf-tedarikci-hizli-ac/);
     assert.match(quick, /category: 'ofis'/);
+    assert.match(quick, /Yönetim Giderleri/);
+    assert.doesNotMatch(quick, /Ofis \/ sabit hizmet/);
     assert.match(quick, /applyVendorTitleCaseBlur/);
     assert.match(quick, /Masraf sayfasından çıkmadan/);
   });

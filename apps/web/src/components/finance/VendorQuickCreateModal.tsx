@@ -2,7 +2,7 @@
 
 /**
  * Masraf / dosya masrafında Yeni Tedarikçi — sayfa kapanmaz.
- * Ofis / sabit hizmet kartı (doğalgaz, internet…). Kayıt bitince Ödeme Kaynağı seçilir.
+ * Yönetim Giderleri kartı (doğalgaz, internet…). Kayıt bitince Ödeme Kaynağı seçilir.
  * Saha operasyon kartı için Tedarikçiler listesindeki tam form durur.
  */
 import { useEffect, useState } from 'react';
@@ -205,7 +205,7 @@ export function VendorQuickCreateModal({
       <FinansModal
         open={open}
         title="Yeni Tedarikçi"
-        subtitle="Masraf sayfasından çıkmadan Ofis / sabit hizmet kartı. Ödeme Kaynağı’na eklenir."
+        subtitle="Masraf sayfasından çıkmadan Yönetim Giderleri kartı. Ödeme Kaynağı’na eklenir."
         size="lg"
         testId="masraf-tedarikci-hizli-ac"
         onBackdropClose={saving ? undefined : onClose}
@@ -437,7 +437,7 @@ export function VendorQuickCreateModal({
           </div>
 
           <p className="text-[11px] leading-snug text-slate-500">
-            Bu kayıt Ofis / sabit hizmet tedarikçisidir. Saha operasyon kartı için Tedarikçiler
+            Bu kayıt Yönetim Giderleri tedarikçisidir. Saha operasyon kartı için Tedarikçiler
             listesinden tam formu kullanın.
           </p>
         </div>

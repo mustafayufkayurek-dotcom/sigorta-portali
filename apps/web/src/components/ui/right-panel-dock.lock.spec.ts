@@ -56,6 +56,10 @@ describe('sağ panel kaydır LOCK', () => {
     assert.match(host, /RightPanelDockTab/);
     assert.match(host, /session\.href/);
     assert.match(layout, /RightPanelDockHost/);
+    // Sol menü sağ panel örtüsünün üstünde — Müşteri / Tedarikçi tıklanınca forma sıkışılmaz
+    assert.match(layout, /panel-sidebar-rail/);
+    assert.match(layout, /z-\[205\]/);
+    assert.match(slide, /z-\[200\]/);
   });
 
   it('Acil ve Hasar çekmecesi aynı kaydırmayı kullanır; hakediş dışarı tıklayınca formu silmez', () => {

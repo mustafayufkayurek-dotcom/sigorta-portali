@@ -12,7 +12,16 @@ import {
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { readSelectVendorId } from '@/utils/panel-return-bridge';
-import { takeMasrafFormDraft } from '@/utils/masraf-form-draft';
+import {
+  clearMasrafFormDraft,
+  peekMasrafFormDraft,
+  saveMasrafFormDraft,
+  takeMasrafFormDraft,
+} from '@/utils/masraf-form-draft';
+import {
+  clearRightPanelSession,
+  writeRightPanelSession,
+} from '@/components/ui/right-panel-session';
 import axios from 'axios';
 import { FileDropZone } from '@/components/ui/FileDropZone';
 import { FieldLabel } from '@/components/ui/FieldHelpTip';
@@ -371,7 +380,9 @@ const getFileDescription = (file: Record<string, unknown>) => {
 export default function MasraflarPage() {
   const searchParams = useSearchParams();
   const { confirm, dialog } = usePanelConfirm();
-  const bootYeniRef = useRef(searchParams.get('yeni') === '1');
+  const bootYeniRef = useRef(
+    searchParams.get('yeni') === '1' || peekMasrafFormDraft(),
+  );
   const bootSelectVendorRef = useRef(readSelectVendorId(searchParams));
   // Veriler
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -1848,7 +1859,7 @@ export default function MasraflarPage() {
     setShowForm(true);
   };
 
-  /** Sabit Giderler / Tedarikçi dönüşü: form aynı sayfada açılır; taslak düşmez. */
+  /** Sabit Giderler / Tedarikçi / Müşteri dönüşü: form aynı sayfada açılır; taslak düşmez. */
   useEffect(() => {
     if (!bootYeniRef.current) return;
     bootYeniRef.current = false;
@@ -1893,11 +1904,63 @@ export default function MasraflarPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- yalnız ilk açılış / dönüş
   }, []);
 
+  const masrafFormLiveRef = useRef({
+    showForm: false,
+    editId: null as string | null,
+    form: EMPTY_FORM,
+    kalemSatirlari: [] as MasrafKalemSatiri[],
+    fileSearch: '',
+  });
+  masrafFormLiveRef.current = {
+    showForm,
+    editId,
+    form,
+    kalemSatirlari,
+    fileSearch,
+  };
+
+  /** Menüden Müşteri / Tedarikçi’ye geçince form silinmesin; taslak + şerit kalsın. */
+  useEffect(() => {
+    return () => {
+      const snap = masrafFormLiveRef.current;
+      if (!snap.showForm || snap.editId) return;
+      const f = snap.form;
+      const hasContent = Boolean(
+        f.expenseLane
+        || f.customerId
+        || f.fileCaseId
+        || f.partyAccountId
+        || String(f.description ?? '').trim()
+        || snap.kalemSatirlari.some(
+          (line) =>
+            Boolean(line.expenseCategoryParentId)
+            || Boolean(line.expenseCategoryId)
+            || Boolean(String(line.amount ?? '').trim()),
+        ),
+      );
+      if (!hasContent) return;
+      saveMasrafFormDraft({
+        form: snap.form as unknown as Record<string, unknown>,
+        kalemSatirlari: snap.kalemSatirlari,
+        fileSearch: snap.fileSearch,
+      });
+      writeRightPanelSession({
+        title: 'Yeni Masraf Ekle',
+        href: '/panel/finans/masraflar?yeni=1',
+        docked: true,
+        restore: { kind: 'masraf-form' },
+      });
+    };
+  }, []);
+
   const openYeniTedarikciFromMasraf = () => {
     setShowVendorQuickCreate(true);
   };
 
   const closeExpenseForm = () => {
+    masrafFormLiveRef.current = { ...masrafFormLiveRef.current, showForm: false };
+    clearMasrafFormDraft();
+    clearRightPanelSession();
     setShowForm(false);
     setEditId(null);
     setForm({ ...EMPTY_FORM });

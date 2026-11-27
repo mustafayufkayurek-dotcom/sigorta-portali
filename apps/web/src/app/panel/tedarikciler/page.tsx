@@ -56,6 +56,8 @@ import {
   vendorCategoryShowsHasarKollari,
   vendorCategoryShowsAcilKollari,
   vendorScopeFromCategory,
+  vendorScopeHelpText,
+  vendorScopeUiLabel,
   vendorTypeActivityPlaceholder,
   resolveVendorTypeHizmetMode,
   vendorTypeActivityLabel,
@@ -955,6 +957,8 @@ export default function VendorsPage() {
   const [pendingDiscoveryLink, setPendingDiscoveryLink] = useState<{ sessionId: string; externalId: string } | null>(null);
   const [editVendor, setEditVendor] = useState<any>(null);
   const [form, setForm] = useState(emptyForm());
+  /** Yeni formda üst tür (Operasyon / Yönetim Giderleri) seçilmeden kayıt ilerlemez. */
+  const [scopeChosen, setScopeChosen] = useState(false);
   const [saving, setSaving] = useState(false);
 
   const [gibLoading, setGibLoading] = useState(false);
@@ -1144,7 +1148,7 @@ export default function VendorsPage() {
   };
 
   const resetForm = () => {
-    setForm(emptyForm()); setServiceAreas([]); setSelectedWorkGroupIds([]);
+    setForm(emptyForm()); setScopeChosen(false); setServiceAreas([]); setSelectedWorkGroupIds([]);
     setSelectedProvince(null); setServiceDistricts([]); setServiceDistrictsLoading(false);
     autoSyncedServiceCityRef.current = '';
     setGibError(null); setNviResult(null);
@@ -1188,11 +1192,12 @@ export default function VendorsPage() {
   };
 
   const handleScopeChange = (scope: 'operasyon' | 'ofis') => {
+    setScopeChosen(true);
     if (scope === 'ofis') {
       handleCategoryChange('ofis');
       return;
     }
-    if (isVendorOfisCategory(form.category)) {
+    if (isVendorOfisCategory(form.category) || !scopeChosen) {
       handleCategoryChange('hasar');
     }
   };
@@ -1723,6 +1728,7 @@ export default function VendorsPage() {
         cardNotes: prefill.notes ? cardNotesToFormEntries(prefill.notes) : emptyCardNoteEntries(),
         category: 'hasar',
       });
+      setScopeChosen(true);
 
       if (prefill.phone) {
         setContactInfos([{ type: 'phone', value: prefill.phone, label: 'general' }]);
@@ -1815,6 +1821,7 @@ export default function VendorsPage() {
     );
     autoSyncedServiceCityRef.current = '';
     setSelectedProvince(null); setServiceDistricts([]); setServiceDistrictsLoading(false);
+    setScopeChosen(true);
     setActiveSection(0); setShowModal(true);
   };
 
@@ -1834,6 +1841,10 @@ export default function VendorsPage() {
     openCreate();
     if (bootScopeRef.current === 'ofis') {
       handleCategoryChange('ofis');
+      setScopeChosen(true);
+    } else if (bootScopeRef.current === 'operasyon') {
+      handleCategoryChange('hasar');
+      setScopeChosen(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- yalnız openAdd=1 ile ilk açılış
   }, []);
@@ -1911,6 +1922,15 @@ export default function VendorsPage() {
 
   const handleContinue = async () => {
     if (activeSection === 0) {
+      if (!scopeChosen) {
+        showToast('warning', 'Tedarikçi işini seçin: Operasyon veya Yönetim Giderleri.');
+        window.setTimeout(() => {
+          formScrollRef.current
+            ?.querySelector<HTMLElement>('[data-testid="tedarikci-is-alani"]')
+            ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }, 80);
+        return;
+      }
       const { errors, missingLabels } = collectTemelBilgiErrors();
       if (Object.keys(errors).length > 0) {
         setFieldErrors(errors);
@@ -1920,7 +1940,7 @@ export default function VendorsPage() {
       }
       if (!form.type.trim()) {
         showToast('warning', isVendorOfisCategory(form.category)
-          ? 'Ofis / sabit hizmet türünü seçin (Doğalgaz, İnternet…).'
+          ? 'Yönetim Giderleri hizmet türünü seçin (Doğalgaz, İnternet…).'
           : 'Tedarikçi türünü seçin.');
         return;
       }
@@ -2003,6 +2023,17 @@ export default function VendorsPage() {
   };
 
   const handleSave = async (overrideSaveMode?: SaveMode) => {
+    if (!scopeChosen) {
+      showToast('warning', 'Tedarikçi işini seçin: Operasyon veya Yönetim Giderleri.');
+      setActiveSection(0);
+      window.setTimeout(() => {
+        formScrollRef.current
+          ?.querySelector<HTMLElement>('[data-testid="tedarikci-is-alani"]')
+          ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }, 80);
+      return;
+    }
+
     // Validasyon
     const { errors, missingLabels } = collectTemelBilgiErrors();
 
@@ -2015,7 +2046,7 @@ export default function VendorsPage() {
 
     if (!form.type.trim()) {
       showToast('warning', isVendorOfisCategory(form.category)
-        ? 'Ofis / sabit hizmet türünü seçin (Doğalgaz, İnternet…).'
+        ? 'Yönetim Giderleri hizmet türünü seçin (Doğalgaz, İnternet…).'
         : 'Tedarikçi türünü seçin.');
       setActiveSection(0);
       return;
@@ -3327,46 +3358,57 @@ export default function VendorsPage() {
                     <SectionDivider icon={Icon.briefcase} title="Hizmet" />
                     <div className="space-y-3 rounded-lg border border-slate-200 bg-white p-2.5" data-testid="tedarikci-hizmet-grubu">
                       <div data-testid="tedarikci-is-alani">
-                        <p className="mb-1.5 text-xs font-medium text-slate-700">Tedarikçi İşi</p>
+                        <p className="mb-1.5 text-xs font-medium text-slate-700">
+                          Tedarikçi İşi <span className="text-red-400">*</span>
+                        </p>
                         <div className="flex flex-wrap gap-1.5">
                           <CompactChoiceButton
-                            selected={vendorScopeFromCategory(form.category) === 'operasyon'}
-                            label="Operasyon"
+                            selected={scopeChosen && vendorScopeFromCategory(form.category) === 'operasyon'}
+                            label={vendorScopeUiLabel('operasyon')}
                             testId="tedarikci-is-operasyon"
                             onClick={() => handleScopeChange('operasyon')}
                           />
                           <CompactChoiceButton
-                            selected={isVendorOfisCategory(form.category)}
-                            label="Ofis / Sabit Hizmet"
+                            selected={scopeChosen && isVendorOfisCategory(form.category)}
+                            label={vendorScopeUiLabel('ofis')}
                             testId="tedarikci-is-ofis"
                             onClick={() => handleScopeChange('ofis')}
                           />
                         </div>
                         <p className="mt-1.5 text-[11px] leading-snug text-slate-500">
-                          {isVendorOfisCategory(form.category)
-                            ? 'Doğalgaz, internet, elektrik gibi ofis gideri. Hasar / Acil saha havuzuna girmez; hakediş vadesi sorulmaz.'
-                            : 'Hasar veya Acil saha tedarikçisi. Hakediş ödeme vadesi (15 / 30 gün) zorunludur.'}
+                          {vendorScopeHelpText(
+                            scopeChosen ? vendorScopeFromCategory(form.category) : null,
+                          )}
                         </p>
                       </div>
 
                       <div>
                         <div className="mb-1 flex items-center justify-between gap-2">
                           <p className="text-xs font-medium text-slate-700">
-                            {isVendorOfisCategory(form.category) ? (
+                            {!scopeChosen ? (
+                              'Hizmet Türü'
+                            ) : isVendorOfisCategory(form.category) ? (
                               <>Hizmet Türü <span className="text-red-400">*</span></>
                             ) : (
                               'Tedarikçi Türü'
                             )}
                           </p>
-                          <button
-                            type="button"
-                            onClick={() => setShowAddType(!showAddType)}
-                            className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-[11px] font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-700"
-                            data-testid="tedarikci-yeni-tur"
-                          >
-                            {Icon.plus} Yeni Tür
-                          </button>
+                          {scopeChosen ? (
+                            <button
+                              type="button"
+                              onClick={() => setShowAddType(!showAddType)}
+                              className="inline-flex h-7 items-center gap-1 rounded-md px-2 text-[11px] font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-700"
+                              data-testid="tedarikci-yeni-tur"
+                            >
+                              {Icon.plus} Yeni Tür
+                            </button>
+                          ) : null}
                         </div>
+                        {!scopeChosen ? (
+                          <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50/80 px-3 py-2 text-[11px] text-slate-500">
+                            Önce Operasyon veya Yönetim Giderleri seçin.
+                          </p>
+                        ) : (
                         <div className="min-w-0" data-testid={isVendorOfisCategory(form.category) ? 'tedarikci-ofis-turu' : 'tedarikci-turu-sec'}>
                           <SearchableSelect
                             options={(isVendorOfisCategory(form.category) ? ofisVendorTypes : vendorTypes).map((t) => ({
@@ -3417,7 +3459,8 @@ export default function VendorsPage() {
                             </div>
                           )}
                         </div>
-                        {showAddType && (
+                        )}
+                        {scopeChosen && showAddType && (
                           <div className="mt-2 flex flex-wrap gap-2 rounded-lg border border-indigo-100 bg-indigo-50 p-2.5">
                             <input
                               className={`${inp} min-w-[8rem] flex-1`}
@@ -3450,7 +3493,7 @@ export default function VendorsPage() {
                         )}
                       </div>
 
-                      {!isVendorOfisCategory(form.category) && form.type && hizmetMode && (
+                      {scopeChosen && !isVendorOfisCategory(form.category) && form.type && hizmetMode && (
                         <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
                           <button
                             type="button"
@@ -3578,7 +3621,7 @@ export default function VendorsPage() {
                         </div>
                       )}
 
-                      {!isVendorOfisCategory(form.category) && (
+                      {scopeChosen && !isVendorOfisCategory(form.category) && (
                         <>
                           <div className="rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-3" data-testid="tedarikci-hizmet-kategori-cerceve">
                             <p className="mb-2 text-center text-xs font-medium text-slate-700">Hizmet Kategorisi</p>
@@ -4069,7 +4112,7 @@ export default function VendorsPage() {
                     title="Hizmet Bölgeleri"
                     hint={vendorCategoryRequiresServiceAreas(form.category)
                       ? 'Dosya atamasında kullanılan il / ilçe kapsamı. En az bir bölge seçilir.'
-                      : 'Ofis / sabit hizmette bölge zorunlu değildir. İsterseniz iş yeri ilini yazabilirsiniz.'}
+                      : 'Yönetim Giderleri’nde bölge zorunlu değildir. İsterseniz iş yeri ilini yazabilirsiniz.'}
                   />
                   <p className="text-xs text-slate-500 mb-2">
                     {vendorCategoryRequiresServiceAreas(form.category)
@@ -4311,7 +4354,7 @@ export default function VendorsPage() {
                       <div className="rounded-lg border border-slate-200 bg-slate-50/80 px-3 py-2.5" data-testid="tedarikci-vade-ofis">
                         <p className="text-xs font-medium text-slate-700">Hakediş Ödeme Vadesi</p>
                         <p className="mt-1 text-[11px] leading-snug text-slate-500">
-                          Ofis / sabit hizmet kartında Hasar hakediş vadesi sorulmaz.
+                          Yönetim Giderleri kartında Hasar hakediş vadesi sorulmaz.
                         </p>
                       </div>
                     )}

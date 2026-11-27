@@ -213,7 +213,7 @@ export class ExpensesService {
     );
   }
 
-  /** Hasar Onarım masraf seçicisi — yalnız Hasar Onarım / Hepsi / boş kapsam müşteri. */
+  /** Hasar Onarım masraf seçicisi — yalnız Hasar Onarım veya Hepsi kapsamlı müşteri. */
   private fileCustomerAllowsHasarExpense(customer?: { serviceScopes?: unknown } | null): boolean {
     return customerAllowsHasarOnarimFileExpense(customer?.serviceScopes);
   }

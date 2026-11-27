@@ -56,6 +56,10 @@ node --experimental-strip-types --test \
   apps/backend/src/modules/expenses/expense-file-search.lock.spec.ts \
   apps/web/src/utils/masraf-aciklama-hatirla.lock.spec.ts \
   apps/web/src/utils/vendor-writing.lock.spec.ts \
+  apps/web/src/utils/vendor-form-helpers.lock.spec.ts \
+  apps/web/src/utils/panel-return-bridge.lock.spec.ts \
+  apps/web/src/components/ui/right-panel-dock.lock.spec.ts \
+  apps/web/src/app/panel/ayarlar/tedarikci-hizmet-turleri/tedarikci-hizmet-turleri.lock.spec.ts \
   apps/web/src/app/panel/finans/masraflar/masraf-modal-katman.lock.spec.ts \
   apps/backend/src/modules/expense-categories/expense-subgroup-unique.lock.spec.ts \
   apps/web/src/utils/pdf-preview-open.lock.spec.ts \

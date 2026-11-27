@@ -1491,7 +1491,7 @@ function PanelSidebar({
 
   return (
     <div
-      className="relative z-30 hidden min-h-0 shrink-0 self-stretch overflow-hidden md:block"
+      className="relative z-[205] hidden min-h-0 shrink-0 self-stretch overflow-hidden md:block"
       style={
         collapsed
           ? { width: 72, minWidth: 72, maxWidth: 72 }

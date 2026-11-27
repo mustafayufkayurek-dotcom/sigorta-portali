@@ -63,6 +63,25 @@ export function takeMasrafFormDraft(): MasrafFormDraftPayload | null {
   }
 }
 
+export function clearMasrafFormDraft(): void {
+  if (!canUseSession()) return;
+  try {
+    window.sessionStorage.removeItem(MASRAF_FORM_DRAFT_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Açık form varken başka sayfaya gidildiyse taslak var mı (çıkış uyarısı yerine). */
+export function peekMasrafFormDraft(): boolean {
+  if (!canUseSession()) return false;
+  try {
+    return Boolean(window.sessionStorage.getItem(MASRAF_FORM_DRAFT_KEY));
+  } catch {
+    return false;
+  }
+}
+
 export function saveClaimFileExpenseDraft(
   draft: Omit<ClaimFileExpenseDraftPayload, 'v' | 'savedAt'>,
 ): void {

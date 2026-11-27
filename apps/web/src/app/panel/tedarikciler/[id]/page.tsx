@@ -180,7 +180,7 @@ function VendorBankConfirmationCard({
           label="Hakediş Ödeme Vadesi"
           value={
             vendor.category === 'ofis'
-              ? 'Ofis / sabit hizmet — uygulanmaz'
+              ? 'Yönetim Giderleri — uygulanmaz'
               : vendor.paymentDueDays === 15 || vendor.paymentDueDays === 30
                 ? `${vendor.paymentDueDays} Gün`
                 : (
@@ -195,7 +195,7 @@ function VendorBankConfirmationCard({
       </div>
       {vendor.category === 'ofis' ? (
         <div className="mt-2 rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-sm text-slate-600" data-testid="tedarikci-ofis-finans-iz">
-          Ofis / sabit hizmet faturalarına müdahale Finans → Masraflar üzerindendir. Bu kartta yalnız ödeme izi durur.
+          Yönetim Giderleri faturalarına müdahale Finans → Masraflar üzerindendir. Bu kartta yalnız ödeme izi durur.
         </div>
       ) : vendor.paymentDueDays !== 15 && vendor.paymentDueDays !== 30 ? (
         <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-sm text-amber-800">

@@ -21,6 +21,21 @@ export const VENDOR_CATEGORIES = VENDOR_OPERATION_CATEGORIES;
 
 export type VendorScope = 'operasyon' | 'ofis';
 
+/** Ekran adı — kodda `ofis` kalır; personel dili Yönetim Giderleri. */
+export function vendorScopeUiLabel(scope: VendorScope): string {
+  return scope === 'ofis' ? 'Yönetim Giderleri' : 'Operasyon';
+}
+
+export function vendorScopeHelpText(scope: VendorScope | null): string {
+  if (scope === null) {
+    return 'Operasyon veya Yönetim Giderleri seçin. Kayıt için zorunludur.';
+  }
+  if (scope === 'ofis') {
+    return 'Doğalgaz, internet, elektrik gibi yönetim gideri. Hasar / Acil saha havuzuna girmez; hakediş vadesi sorulmaz.';
+  }
+  return 'Hasar veya Acil saha tedarikçisi. Hakediş ödeme vadesi (15 / 30 gün) zorunludur.';
+}
+
 export function vendorScopeFromCategory(category: VendorCategory | string | null | undefined): VendorScope {
   return String(category ?? '').trim() === 'ofis' ? 'ofis' : 'operasyon';
 }
@@ -29,7 +44,7 @@ export function isVendorOfisCategory(category: VendorCategory | string | null | 
   return vendorScopeFromCategory(category) === 'ofis';
 }
 
-/** Hasar hakediş ödemesi için 15/30 gün — ofis / sabit hizmette sorulmaz. */
+/** Hasar hakediş ödemesi için 15/30 gün — yönetim giderlerinde sorulmaz. */
 export function vendorCategoryRequiresPaymentDue(
   category: VendorCategory | string | null | undefined,
 ): boolean {
@@ -69,7 +84,7 @@ export function isVendorTypeOther(type: string): boolean {
 }
 
 /**
- * Ofis / sabit hizmet türleri — varsayılan kısa liste (OFIS_VENDOR_TYPE_QUICK_PICKS).
+ * Yönetim Giderleri hizmet türleri — varsayılan kısa liste (OFIS_VENDOR_TYPE_QUICK_PICKS).
  * Canlı liste Ayarlar `office_vendor_types` + satırdan Yeni Tür.
  */
 export {
@@ -128,7 +143,7 @@ export function vendorCategoryShowsAcilKollari(category: VendorCategory): boolea
   return category === 'acil' || category === 'her_ikisi';
 }
 
-/** Ofis / sabit hizmette saha hizmet bölgesi zorunlu değildir. */
+/** Yönetim Giderleri’nde saha hizmet bölgesi zorunlu değildir. */
 export function vendorCategoryRequiresServiceAreas(
   category: VendorCategory | string | null | undefined,
 ): boolean {
@@ -238,8 +253,8 @@ export function vendorCategorySummary(category: VendorCategory): {
       };
     case 'ofis':
       return {
-        title: 'Ofis / sabit hizmet kapsamı',
-        hint: 'Doğalgaz, internet, elektrik gibi ofis gideri tedarikçileri. Hasar / Acil saha havuzuna girmez.',
+        title: 'Yönetim Giderleri kapsamı',
+        hint: 'Doğalgaz, internet, elektrik gibi yönetim gideri tedarikçileri. Hasar / Acil saha havuzuna girmez.',
         contractLabel: 'Sözleşme Bilgileri',
       };
     default:
@@ -287,7 +302,7 @@ export function contractSectionMeta(category: VendorCategory) {
     case 'ofis':
       return {
         title: 'Sözleşme Bilgileri',
-        hint: 'Ofis / sabit hizmet anlaşması başlangıç ve bitiş tarihleri (opsiyonel).',
+        hint: 'Yönetim Giderleri anlaşması başlangıç ve bitiş tarihleri (opsiyonel).',
       };
     default:
       return {

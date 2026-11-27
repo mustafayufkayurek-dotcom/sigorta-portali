@@ -1,7 +1,7 @@
 /** Ayarlar boş veya yetki kesilse bile formda tür seçimi açılır. */
 export const DEFAULT_VENDOR_TYPES = ['Taşeron', 'Malzeme', 'Lojistik', 'Ekipman', 'Diğer'] as const;
 
-/** Ofis / sabit hizmet — boş ayarda bu liste açılır. */
+/** Yönetim Giderleri — boş ayarda bu liste açılır. */
 export const DEFAULT_OFIS_VENDOR_TYPES = [
   'Doğalgaz',
   'İnternet',

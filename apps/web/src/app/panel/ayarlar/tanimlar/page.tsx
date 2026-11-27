@@ -12,7 +12,7 @@ type MetricKey =
   | 'relationshipTypes'
   | 'customerSubTypes'
   | 'vendorServiceBranches'
-  | 'officeVendorTypes'
+  | 'vendorServiceTypes'
   | 'locations'
   | 'workGroups'
   | 'claimSubjects'
@@ -92,10 +92,10 @@ const DASHBOARD_GROUPS: DashboardGroup[] = [
         tone: 'emerald',
       },
       {
-        key: 'officeVendorTypes',
-        title: 'Ofis Hizmet Türleri',
-        purpose: 'Ofis / sabit hizmet tedarikçisinde Hizmet Türü listesi (doğalgaz, internet…). Formdan Yeni Tür ile de eklenir.',
-        href: '/panel/ayarlar/ofis-hizmet-turleri',
+        key: 'vendorServiceTypes',
+        title: 'Tedarikçi Hizmet Türleri',
+        purpose: 'Operasyon ve Yönetim Giderleri tedarikçi kartlarında Hizmet Türü listesi. Formdan Yeni Tür ile de eklenir.',
+        href: '/panel/ayarlar/tedarikci-hizmet-turleri',
         tone: 'emerald',
       },
       {
@@ -228,7 +228,7 @@ export default function TanimlarPage() {
     relationshipTypes: emptyMetric(),
     customerSubTypes: emptyMetric(),
     vendorServiceBranches: emptyMetric(),
-    officeVendorTypes: emptyMetric(),
+    vendorServiceTypes: emptyMetric(),
     locations: emptyMetric(),
     workGroups: emptyMetric(),
     claimSubjects: emptyMetric(),
@@ -248,7 +248,7 @@ export default function TanimlarPage() {
         relationshipTypes,
         customerSubTypes,
         vendorServiceBranches,
-        officeVendorTypes,
+        vendorServiceTypes,
         locations,
         workGroups,
         claimSubjects,
@@ -274,10 +274,20 @@ export default function TanimlarPage() {
           const items = extractArray(raw);
           return { total: items.length, active: countActive(items) };
         }),
-        safeMetric(axios.get(`${API}/system-settings/office-vendor-types`, { headers }), (raw) => {
-          const items = extractArray(raw);
-          return { total: items.length, active: items.length };
-        }),
+        (async () => {
+          try {
+            const [opRes, ygRes] = await Promise.all([
+              axios.get(`${API}/system-settings/vendor-types`, { headers }),
+              axios.get(`${API}/system-settings/office-vendor-types`, { headers }),
+            ]);
+            const op = extractArray(opRes.data);
+            const yg = extractArray(ygRes.data);
+            const total = op.length + yg.length;
+            return { total, active: total, loading: false };
+          } catch {
+            return { total: null, active: null, loading: false, note: 'Okunamadı' };
+          }
+        })(),
         safeMetric(axios.get(`${API}/claim-locations`, { headers }), (raw) => {
           const items = extractArray(raw);
           const childCount = items.reduce((sum: number, item) => {
@@ -343,7 +353,7 @@ export default function TanimlarPage() {
         relationshipTypes,
         customerSubTypes,
         vendorServiceBranches,
-        officeVendorTypes,
+        vendorServiceTypes,
         locations,
         workGroups,
         claimSubjects,

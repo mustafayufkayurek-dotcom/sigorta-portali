@@ -56,6 +56,9 @@ describe('panel return bridge LOCK', () => {
     assert.equal(MASRAF_FORM_DRAFT_KEY, 'meridyen:masraf-form-draft');
     assert.equal(CLAIM_FILE_EXPENSE_DRAFT_KEY, 'meridyen:claim-file-expense-draft');
     assert.match(masraf, /takeMasrafFormDraft/);
+    assert.match(masraf, /saveMasrafFormDraft/);
+    assert.match(masraf, /clearMasrafFormDraft/);
+    assert.match(masraf, /writeRightPanelSession/);
     assert.match(masraf, /VendorQuickCreateModal/);
     assert.match(masraf, /data-testid="masraf-yeni-tedarikci"/);
     assert.match(masraf, /readSelectVendorId/);

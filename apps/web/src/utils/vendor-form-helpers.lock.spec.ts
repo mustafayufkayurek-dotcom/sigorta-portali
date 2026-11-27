@@ -12,9 +12,12 @@ import { DEFAULT_VENDOR_TYPES, resolveVendorTypeList } from './vendor-type-list.
 const here = dirname(fileURLToPath(import.meta.url));
 
 describe('tedarikçi türü listesi LOCK', () => {
-  it('ofis / sabit hizmet ve vade kuralları kaynakta durur', () => {
+  it('yönetim giderleri ve vade kuralları kaynakta durur', () => {
     const formHelper = readFileSync(join(here, 'vendor-form-helpers.ts'), 'utf8');
     assert.match(formHelper, /export function isVendorOfisCategory/);
+    assert.match(formHelper, /export function vendorScopeUiLabel/);
+    assert.match(formHelper, /export function vendorScopeHelpText/);
+    assert.match(formHelper, /Yönetim Giderleri/);
     assert.match(formHelper, /export function vendorCategoryRequiresPaymentDue/);
     assert.match(formHelper, /export function vendorCategoryRequiresServiceAreas/);
     assert.match(formHelper, /OFIS_VENDOR_TYPE_QUICK_PICKS/);
@@ -24,7 +27,7 @@ describe('tedarikçi türü listesi LOCK', () => {
     assert.match(typeList, /İnternet/);
     assert.match(typeList, /resolveOfisVendorTypeList/);
     assert.match(formHelper, /category === 'ofis'|=== 'ofis'/);
-    // Ofiste vade false; operasyonda true (negasyon)
+    // Yönetim Giderleri’nde vade false; operasyonda true (negasyon)
     assert.match(formHelper, /vendorCategoryRequiresPaymentDue[\s\S]{0,120}!isVendorOfisCategory/);
     assert.match(formHelper, /vendorCategoryRequiresServiceAreas[\s\S]{0,120}!isVendorOfisCategory/);
   });
@@ -76,7 +79,7 @@ describe('tedarikçi türü listesi LOCK', () => {
     assert.doesNotMatch(typeBlock, /<select[\s>]/);
   });
 
-  it('görsel düzen: araç çubuğu, adım, sabit alt tuş; operasyonda vade zorunlu, ofis ayrı', () => {
+  it('görsel düzen: araç çubuğu, adım, sabit alt tuş; operasyonda vade zorunlu, yönetim ayrı; üst tür zorunlu', () => {
     const page = readFileSync(join(here, '../app/panel/tedarikciler/page.tsx'), 'utf8');
     const formHelper = readFileSync(join(here, 'vendor-form-helpers.ts'), 'utf8');
     assert.match(page, /data-testid="tedarikci-arac-cubugu"/);
@@ -87,6 +90,12 @@ describe('tedarikçi türü listesi LOCK', () => {
     assert.match(page, /data-testid="tedarikci-is-alani"/);
     assert.match(page, /testId="tedarikci-is-ofis"/);
     assert.match(page, /testId="tedarikci-is-operasyon"/);
+    assert.match(page, /scopeChosen/);
+    assert.match(page, /setScopeChosen\(false\)/);
+    assert.match(page, /Tedarikçi işini seçin: Operasyon veya Yönetim Giderleri/);
+    assert.match(page, /vendorScopeUiLabel/);
+    assert.match(page, /Yönetim Giderleri/);
+    assert.doesNotMatch(page, /Ofis \/ Sabit Hizmet/);
     assert.match(page, /resolveOfisVendorTypeList/);
     assert.match(page, /office-vendor-types/);
     assert.match(page, /data-testid="tedarikci-yeni-tur"/);

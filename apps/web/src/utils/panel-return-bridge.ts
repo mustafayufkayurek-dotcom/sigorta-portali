@@ -24,7 +24,7 @@ export function parsePanelReturnBridge(params: URLSearchParams): PanelReturnBrid
 export function buildTedarikciAddFromHref(input: {
   returnTo: string;
   returnLabel: string;
-  /** Ofis / sabit hizmet varsayılanı */
+  /** Yönetim Giderleri (`ofis`) veya Operasyon varsayılanı */
   scope?: 'ofis' | 'operasyon';
 }): string {
   if (!isSafePanelReturnTo(input.returnTo)) {

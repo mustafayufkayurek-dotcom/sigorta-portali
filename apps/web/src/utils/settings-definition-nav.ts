@@ -15,6 +15,8 @@ export const DEFINITION_SETTINGS_PAGES = [
   '/panel/ayarlar/durumlar',
   '/panel/ayarlar/evrak-turleri',
   '/panel/ayarlar/tedarikci-hizmet-kollari',
+  '/panel/ayarlar/tedarikci-hizmet-turleri',
+  '/panel/ayarlar/ofis-hizmet-turleri',
   '/panel/ayarlar/is-gruplari',
   '/panel/ayarlar/masraf-kategorileri',
   '/panel/ayarlar/mahaller',

@@ -82,11 +82,15 @@ import {
   CARI_KARSI_TARAF_ROL_LABEL,
   cariCiftRolKimlikHatasi,
   CUSTOMER_SERVICE_SCOPE_GROUPS,
-  CUSTOMER_SERVICE_SCOPE_HEPSI,
+  CUSTOMER_SERVICE_SCOPE_MODE_OPTIONS,
+  applyCustomerServiceScopeMode,
+  customerServiceScopeAnswerError,
   customerServiceScopeIsSelected,
   customerServiceScopeLabel,
+  customerServiceScopeModeFromScopes,
   normalizeCustomerServiceScopes,
   toggleCustomerServiceScope,
+  type CustomerServiceScopeMode,
 } from '@sigorta/shared';
 import { listedCustomerShortLabel } from '@/utils/operation-customer-display';
 import {
@@ -919,6 +923,7 @@ export default function MusterilerPage() {
   const [saving, setSaving] = useState(false);
   const [activeSection, setActiveSection] = useState(0);
   const [hizmetKapsamOpen, setHizmetKapsamOpen] = useState<Record<string, boolean>>({});
+  const [hizmetKapsamMode, setHizmetKapsamMode] = useState<CustomerServiceScopeMode | null>(null);
 
   // ── Split button kaydet modu ──────────────────────────────────────────────
   type SaveMode = 'close' | 'new' | 'detail';
@@ -1163,10 +1168,14 @@ export default function MusterilerPage() {
     setLocationCoords(null); setShowLocationPicker(false);
     setGeocodeMsg(null);
     setInboxPrefillFocusRole(false);
+    setHizmetKapsamMode(null);
+    setHizmetKapsamOpen({});
   };
 
   const applyInboxPrefill = useCallback((payload: InboxCustomerPrefillPayload) => {
-    setForm({ ...emptyForm(), ...payload.form });
+    const nextForm = { ...emptyForm(), ...payload.form };
+    setForm(nextForm);
+    setHizmetKapsamMode(customerServiceScopeModeFromScopes(nextForm.serviceScopes));
     setContacts(payload.contacts?.length ? payload.contacts : [emptyContact()]);
     setContactInfos([emptyContactInfo()]);
     setGibError(null);
@@ -1202,7 +1211,9 @@ export default function MusterilerPage() {
       updatedAt: customer.updatedAt ?? null,
       updatedByUser: customer.updatedByUser ?? null,
     });
-    setForm(mapCustomerRecordToForm(customer, STATIC_PROVINCES));
+    const mapped = mapCustomerRecordToForm(customer, STATIC_PROVINCES);
+    setForm(mapped);
+    setHizmetKapsamMode(customerServiceScopeModeFromScopes(mapped.serviceScopes));
     setContacts(mapCustomerContactsToForm(customer.contacts ?? [], {
       firstName: customer.contactFirstName,
       lastName: customer.contactLastName,
@@ -1612,10 +1623,16 @@ export default function MusterilerPage() {
 
   useEffect(() => {
     if (!showModal || !ozelMusteriAdd) return;
+    let resetKapsam = false;
     setForm((p) => {
       if (p.subType === OZEL_MUSTERI_SUB_TYPE) return p;
+      resetKapsam = true;
       return { ...p, subType: OZEL_MUSTERI_SUB_TYPE, serviceType: '', serviceBranches: [], serviceScopes: [] };
     });
+    if (resetKapsam) {
+      setHizmetKapsamMode(null);
+      setHizmetKapsamOpen({});
+    }
   }, [showModal, ozelMusteriAdd]);
 
   // Müşteri detay / liste → tam form ile düzenleme (?edit=uuid)
@@ -1900,6 +1917,12 @@ export default function MusterilerPage() {
       missingLabels.push('Kart Notları');
     }
 
+    const kapsamErr = customerServiceScopeAnswerError(form.serviceScopes, hizmetKapsamMode);
+    if (kapsamErr) {
+      errors.serviceScopes = kapsamErr;
+      missingLabels.push('Hizmet Kapsamı');
+    }
+
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
       const allLabels = [...missingLabels];
@@ -1914,7 +1937,11 @@ export default function MusterilerPage() {
       if (errors.cardNotes) setActiveSection(3);
       else setActiveSection(0);
       setTimeout(() => {
-        if (errors.firstName) firstNameRef.current?.focus();
+        if (errors.serviceScopes) {
+          document
+            .querySelector<HTMLElement>('[data-testid="musteri-hizmet-kapsami"]')
+            ?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        } else if (errors.firstName) firstNameRef.current?.focus();
         else if (errors.lastName) lastNameRef.current?.focus();
         else if (errors.companyName) companyNameRef.current?.focus();
       }, 100);
@@ -2002,9 +2029,11 @@ export default function MusterilerPage() {
               : null,
         serviceBranches: form.subType === 'sigorta_sirketi' ? form.serviceBranches : [],
         serviceScopes: normalizeCustomerServiceScopes(
-          form.subType === 'asistan_firmasi' && form.serviceScopes.length === 0
-            ? ['acil']
-            : form.serviceScopes,
+          hizmetKapsamMode === 'hepsi'
+            ? ['hepsi']
+            : hizmetKapsamMode === 'yok'
+              ? ['kapsam-yok']
+              : form.serviceScopes,
         ),
         contacts: savedContacts,
         contactInfos: savedContactInfos.filter((ci) => ci.value.trim()),
@@ -3065,6 +3094,8 @@ export default function MusterilerPage() {
                                 serviceBranches: [],
                                 serviceScopes: [],
                               }));
+                              setHizmetKapsamMode(null);
+                              setHizmetKapsamOpen({});
                               setTcResult(null);
                               setGibError(null);
                               setTaxNoError(null);
@@ -3072,6 +3103,7 @@ export default function MusterilerPage() {
                                 const n = { ...prev };
                                 delete n.customerType;
                                 delete n.subType;
+                                delete n.serviceScopes;
                                 return n;
                               });
                             }}
@@ -3126,7 +3158,18 @@ export default function MusterilerPage() {
                           serviceScopes: nextSubType === 'asistan_firmasi' ? ['acil'] : [],
                         };
                       });
-                      setFieldErrors((prev) => { const n = { ...prev }; delete n.subType; return n; });
+                      setHizmetKapsamMode(value === form.subType ? null : (value === 'asistan_firmasi' ? 'belirli' : null));
+                      setHizmetKapsamOpen(
+                        value !== form.subType && value === 'asistan_firmasi'
+                          ? { 'Asistans Hizmetleri': true, 'Ek Hizmetler': false }
+                          : {},
+                      );
+                      setFieldErrors((prev) => {
+                        const n = { ...prev };
+                        delete n.subType;
+                        delete n.serviceScopes;
+                        return n;
+                      });
                     }}
                   />
 
@@ -3143,125 +3186,172 @@ export default function MusterilerPage() {
                   <div className="mb-5" data-testid="musteri-hizmet-kapsami">
                     <SectionDivider emoji="🛠" title="Hizmet Kapsamı" />
                     <p className="mt-2 text-xs text-slate-500 leading-relaxed">
-                      Sol menüdeki gibi ana başlığa tıklayın; alt hizmetleri işaretleyin. Tüm hizmetler gerekiyorsa en alttaki Hepsi’yi seçin.
+                      Önce durumu seçin. Belirli Hizmetler’de alt kutuları işaretleyin. Rastgele kutu işaretlemeyin.
                     </p>
-                    <div className="mt-3 space-y-1.5">
-                      {CUSTOMER_SERVICE_SCOPE_GROUPS.map((group) => {
-                        const childSelected = group.options.some((o) =>
-                          customerServiceScopeIsSelected(form.serviceScopes, o.id),
-                        );
-                        const isOpen = hizmetKapsamOpen[group.label] ?? childSelected;
-                        return (
-                          <div key={group.label} className="rounded-lg border border-slate-200 overflow-hidden">
-                            <button
-                              type="button"
-                              data-testid={`musteri-hizmet-kapsam-grup-${group.label}`}
-                              aria-expanded={isOpen}
-                              onClick={() =>
-                                setHizmetKapsamOpen((prev) => ({
-                                  ...prev,
-                                  [group.label]: !(prev[group.label] ?? childSelected),
-                                }))
-                              }
-                              className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-sm font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 transition-colors text-left"
-                            >
-                              <span>{group.label}</span>
-                              <svg
-                                className={`w-4 h-4 text-slate-400 transition-transform flex-shrink-0 ${isOpen ? 'rotate-180' : ''}`}
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                                aria-hidden
-                              >
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                              </svg>
-                            </button>
-                            {isOpen ? (
-                              <div className="border-t border-slate-100 bg-white px-2 py-1.5 space-y-0.5">
-                                {group.options.map((opt) => {
-                                  const selected = customerServiceScopeIsSelected(form.serviceScopes, opt.id);
-                                  return (
+                    {(() => {
+                      const scopeMode = hizmetKapsamMode;
+                      const clearScopeError = () => {
+                        setFieldErrors((prev) => {
+                          if (!prev.serviceScopes) return prev;
+                          const next = { ...prev };
+                          delete next.serviceScopes;
+                          return next;
+                        });
+                      };
+                      const setScopeMode = (mode: CustomerServiceScopeMode) => {
+                        setHizmetKapsamMode(mode);
+                        setForm((p) => ({
+                          ...p,
+                          serviceScopes: applyCustomerServiceScopeMode(mode, p.serviceScopes),
+                        }));
+                        clearScopeError();
+                        if (mode === 'belirli') {
+                          setHizmetKapsamOpen({
+                            'Asistans Hizmetleri': true,
+                            'Ek Hizmetler': true,
+                          });
+                        } else {
+                          setHizmetKapsamOpen({});
+                        }
+                      };
+                      return (
+                        <>
+                          <div
+                            className="mt-3 flex flex-wrap gap-1.5"
+                            role="radiogroup"
+                            aria-label="Hizmet kapsamı durumu"
+                            data-testid="musteri-hizmet-kapsam-durum"
+                          >
+                            {CUSTOMER_SERVICE_SCOPE_MODE_OPTIONS.map((opt) => {
+                              const selected = scopeMode === opt.id;
+                              return (
+                                <button
+                                  key={opt.id}
+                                  type="button"
+                                  role="radio"
+                                  aria-checked={selected}
+                                  data-testid={`musteri-hizmet-kapsam-durum-${opt.id}`}
+                                  onClick={() => setScopeMode(opt.id)}
+                                  className={`min-w-[9.5rem] flex-1 rounded-lg border px-3 py-2 text-left transition-colors ${
+                                    selected
+                                      ? 'border-brand-600 bg-brand-50 text-brand-800'
+                                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                                  }`}
+                                >
+                                  <span className="block text-xs font-semibold">{opt.label}</span>
+                                  <span className="mt-0.5 block text-[11px] font-normal leading-snug text-slate-500">
+                                    {opt.hint}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+
+                          {scopeMode === 'belirli' ? (
+                            <div className="mt-3 space-y-1.5">
+                              {CUSTOMER_SERVICE_SCOPE_GROUPS.map((group) => {
+                                const childSelected = group.options.some((o) =>
+                                  customerServiceScopeIsSelected(form.serviceScopes, o.id),
+                                );
+                                const isOpen = hizmetKapsamOpen[group.label] ?? childSelected;
+                                return (
+                                  <div key={group.label} className="rounded-lg border border-slate-200 overflow-hidden">
                                     <button
-                                      key={opt.id}
                                       type="button"
-                                      data-testid={`musteri-hizmet-kapsam-${opt.id}`}
+                                      data-testid={`musteri-hizmet-kapsam-grup-${group.label}`}
+                                      aria-expanded={isOpen}
                                       onClick={() =>
-                                        setForm((p) => ({
-                                          ...p,
-                                          serviceScopes: toggleCustomerServiceScope(p.serviceScopes, opt.id),
+                                        setHizmetKapsamOpen((prev) => ({
+                                          ...prev,
+                                          [group.label]: !(prev[group.label] ?? childSelected),
                                         }))
                                       }
-                                      className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs transition-all text-left ${
-                                        selected
-                                          ? 'bg-emerald-50 text-emerald-700 font-medium'
-                                          : 'text-slate-600 hover:bg-slate-50'
-                                      }`}
+                                      className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-sm font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 transition-colors text-left"
                                     >
-                                      <span
-                                        className={`w-3.5 h-3.5 rounded border flex-shrink-0 flex items-center justify-center text-[9px] ${
-                                          selected
-                                            ? 'bg-emerald-600 border-emerald-600 text-white'
-                                            : 'border-slate-300'
-                                        }`}
+                                      <span>{group.label}</span>
+                                      <svg
+                                        className={`w-4 h-4 text-slate-400 transition-transform flex-shrink-0 ${isOpen ? 'rotate-180' : ''}`}
+                                        fill="none"
+                                        stroke="currentColor"
+                                        viewBox="0 0 24 24"
+                                        aria-hidden
                                       >
-                                        {selected ? '✓' : ''}
-                                      </span>
-                                      {opt.label}
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                                      </svg>
                                     </button>
-                                  );
-                                })}
-                              </div>
-                            ) : null}
-                          </div>
-                        );
-                      })}
-                      {(() => {
-                        const hepsiSelected = customerServiceScopeIsSelected(
-                          form.serviceScopes,
-                          CUSTOMER_SERVICE_SCOPE_HEPSI,
-                        );
-                        return (
-                          <button
-                            type="button"
-                            data-testid="musteri-hizmet-kapsam-hepsi"
-                            onClick={() =>
-                              setForm((p) => ({
-                                ...p,
-                                serviceScopes: toggleCustomerServiceScope(p.serviceScopes, CUSTOMER_SERVICE_SCOPE_HEPSI),
-                              }))
-                            }
-                            className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm border transition-all text-left ${
-                              hepsiSelected
-                                ? 'border-emerald-400 bg-emerald-50 text-emerald-700 font-medium'
-                                : 'border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50'
-                            }`}
-                          >
-                            <span
-                              className={`w-3.5 h-3.5 rounded border flex-shrink-0 flex items-center justify-center text-[9px] ${
-                                hepsiSelected
-                                  ? 'bg-emerald-600 border-emerald-600 text-white'
-                                  : 'border-slate-300'
-                              }`}
+                                    {isOpen ? (
+                                      <div className="border-t border-slate-100 bg-white px-2 py-1.5 space-y-0.5">
+                                        {group.options.map((opt) => {
+                                          const selected = customerServiceScopeIsSelected(form.serviceScopes, opt.id);
+                                          return (
+                                            <button
+                                              key={opt.id}
+                                              type="button"
+                                              data-testid={`musteri-hizmet-kapsam-${opt.id}`}
+                                              onClick={() => {
+                                                setForm((p) => ({
+                                                  ...p,
+                                                  serviceScopes: toggleCustomerServiceScope(p.serviceScopes, opt.id),
+                                                }));
+                                                clearScopeError();
+                                              }}
+                                              className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-xs transition-all text-left ${
+                                                selected
+                                                  ? 'bg-emerald-50 text-emerald-700 font-medium'
+                                                  : 'text-slate-600 hover:bg-slate-50'
+                                              }`}
+                                            >
+                                              <span
+                                                className={`w-3.5 h-3.5 rounded border flex-shrink-0 flex items-center justify-center text-[9px] ${
+                                                  selected
+                                                    ? 'bg-emerald-600 border-emerald-600 text-white'
+                                                    : 'border-slate-300'
+                                                }`}
+                                              >
+                                                {selected ? '✓' : ''}
+                                              </span>
+                                              {opt.label}
+                                            </button>
+                                          );
+                                        })}
+                                      </div>
+                                    ) : null}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ) : null}
+
+                          {scopeMode === 'hepsi' ? (
+                            <p className="mt-2 text-xs text-slate-500" data-testid="musteri-hizmet-kapsam-hepsi-not">
+                              Tüm Asistans ve Ek Hizmet yollarında listelenir.
+                            </p>
+                          ) : null}
+                          {scopeMode === 'yok' ? (
+                            <p className="mt-2 text-xs text-slate-500" data-testid="musteri-hizmet-kapsam-yok-not">
+                              Masraf müşteri seçicilerinde bu kart çıkmaz. İleride hizmet bağlamak için durumu değiştirin.
+                            </p>
+                          ) : null}
+
+                          {scopeMode === 'belirli' && form.serviceScopes.length > 0 ? (
+                            <p className="text-xs text-slate-500 mt-2" data-testid="musteri-hizmet-kapsam-secilen">
+                              Seçilen: {form.serviceScopes.map((id) => customerServiceScopeLabel(id)).join(', ')}
+                            </p>
+                          ) : null}
+
+                          {fieldErrors.serviceScopes || scopeMode === null ? (
+                            <p
+                              className={`text-xs mt-2 ${fieldErrors.serviceScopes ? 'text-status-danger' : 'text-amber-700'}`}
+                              data-testid="musteri-hizmet-kapsam-zorunlu"
+                              role={fieldErrors.serviceScopes ? 'alert' : undefined}
                             >
-                              {hepsiSelected ? '✓' : ''}
-                            </span>
-                            <span className="flex flex-col items-start gap-0.5">
-                              <span>Hepsi</span>
-                              <span className="text-[11px] font-normal text-slate-500">Tüm hizmetlerde listelenir</span>
-                            </span>
-                          </button>
-                        );
-                      })()}
-                    </div>
-                    {form.serviceScopes.length > 0 ? (
-                      <p className="text-xs text-slate-500 mt-2">
-                        Seçilen: {form.serviceScopes.map((id) => customerServiceScopeLabel(id)).join(', ')}
-                      </p>
-                    ) : (
-                      <p className="text-xs text-amber-700 mt-2">
-                        Seçilmezse masraf listelerinde tüm müşteri yollarında görünür. Önce ilgili hizmeti işaretleyin; tümü gerekiyorsa Hepsi.
-                      </p>
-                    )}
+                              {fieldErrors.serviceScopes
+                                ?? 'Hizmet kapsamı durumunu seçin: Belirli Hizmetler, Tüm Hizmetler veya Kapsam Yok.'}
+                            </p>
+                          ) : null}
+                        </>
+                      );
+                    })()}
                   </div>
                   {form.customerType === 'individual' ? (
                     <>

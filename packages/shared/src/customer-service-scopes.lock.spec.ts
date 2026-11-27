@@ -4,18 +4,64 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import {
   CUSTOMER_SERVICE_SCOPE_GROUPS,
+  CUSTOMER_SERVICE_SCOPE_MODE_OPTIONS,
   CUSTOMER_SERVICE_SCOPE_OPTIONS,
+  applyCustomerServiceScopeMode,
   customerAllowsHasarOnarimFileExpense,
+  customerHasServiceScope,
   customerMatchesExpenseServiceScope,
-  expenseCustomerDisplayName,
+  customerServiceScopeAnswerError,
   customerServiceScopeIsSelected,
+  customerServiceScopeModeFromScopes,
+  expenseCustomerDisplayName,
   normalizeCustomerServiceScopes,
   toggleCustomerServiceScope,
 } from './customer-service-scopes.ts';
 
 describe('müşteri hizmet kapsamı LOCK', () => {
+  it('zorunlu yanıt üç durumdur; kutu yığını zorunlu değildir', () => {
+    assert.deepEqual(
+      CUSTOMER_SERVICE_SCOPE_MODE_OPTIONS.map((o) => o.id),
+      ['belirli', 'hepsi', 'yok'],
+    );
+    assert.equal(CUSTOMER_SERVICE_SCOPE_MODE_OPTIONS[0]?.label, 'Belirli Hizmetler');
+    assert.equal(CUSTOMER_SERVICE_SCOPE_MODE_OPTIONS[1]?.label, 'Tüm Hizmetler');
+    assert.equal(CUSTOMER_SERVICE_SCOPE_MODE_OPTIONS[2]?.label, 'Kapsam Yok');
+    assert.equal(customerServiceScopeModeFromScopes([]), null);
+    assert.equal(customerServiceScopeModeFromScopes(['acil']), 'belirli');
+    assert.equal(customerServiceScopeModeFromScopes(['hepsi']), 'hepsi');
+    assert.equal(customerServiceScopeModeFromScopes(['kapsam-yok']), 'yok');
+    assert.deepEqual(applyCustomerServiceScopeMode('yok'), ['kapsam-yok']);
+    assert.deepEqual(applyCustomerServiceScopeMode('hepsi'), ['hepsi']);
+    assert.deepEqual(applyCustomerServiceScopeMode('belirli', ['hepsi']), []);
+    assert.deepEqual(applyCustomerServiceScopeMode('belirli', ['acil', 'danismanlik']), [
+      'acil',
+      'danismanlik',
+    ]);
+  });
+
+  it('kaydette durum zorunlu; Belirli’de en az bir hizmet; Kapsam Yok geçerlidir', () => {
+    assert.match(
+      customerServiceScopeAnswerError([]) ?? '',
+      /Hizmet kapsamı durumunu seçin/,
+    );
+    assert.match(
+      customerServiceScopeAnswerError([], null) ?? '',
+      /Hizmet kapsamı durumunu seçin/,
+    );
+    assert.match(
+      customerServiceScopeAnswerError([], 'belirli') ?? '',
+      /Belirli hizmetlerden en az birini/,
+    );
+    assert.equal(customerServiceScopeAnswerError(['acil'], 'belirli'), null);
+    assert.equal(customerServiceScopeAnswerError(['hepsi'], 'hepsi'), null);
+    assert.equal(customerServiceScopeAnswerError(['kapsam-yok'], 'yok'), null);
+    assert.equal(customerServiceScopeAnswerError(['kapsam-yok']), null);
+  });
+
   it('Hepsi seçenekler arasındadır; Hepsi diğerlerini temizler', () => {
     assert.ok(CUSTOMER_SERVICE_SCOPE_OPTIONS.some((o) => o.id === 'hepsi' && o.label === 'Hepsi'));
+    assert.ok(CUSTOMER_SERVICE_SCOPE_OPTIONS.some((o) => o.id === 'kapsam-yok'));
     assert.deepEqual(toggleCustomerServiceScope([], 'hepsi'), ['hepsi']);
     assert.deepEqual(toggleCustomerServiceScope(['danismanlik'], 'hepsi'), ['hepsi']);
     assert.deepEqual(toggleCustomerServiceScope(['hepsi'], 'danismanlik'), [
@@ -29,6 +75,10 @@ describe('müşteri hizmet kapsamı LOCK', () => {
       ['hepsi'],
     );
     assert.deepEqual(
+      normalizeCustomerServiceScopes(['kapsam-yok', 'acil']),
+      ['kapsam-yok'],
+    );
+    assert.deepEqual(
       normalizeCustomerServiceScopes([
         'acil',
         'hasar-onarim',
@@ -40,11 +90,13 @@ describe('müşteri hizmet kapsamı LOCK', () => {
     );
   });
 
-  it('Hepsi seçiliyken tüm kutular işaretli görünür', () => {
+  it('Hepsi seçiliyken tüm kutular işaretli görünür; Kapsam Yok’ta hiçbiri', () => {
     assert.equal(customerServiceScopeIsSelected(['hepsi'], 'hepsi'), true);
     assert.equal(customerServiceScopeIsSelected(['hepsi'], 'acil'), true);
     assert.equal(customerServiceScopeIsSelected(['hepsi'], 'danismanlik'), true);
     assert.equal(customerServiceScopeIsSelected(['acil'], 'danismanlik'), false);
+    assert.equal(customerServiceScopeIsSelected(['kapsam-yok'], 'acil'), false);
+    assert.equal(customerServiceScopeIsSelected(['kapsam-yok'], 'hepsi'), false);
   });
 
   it('sol menü ile aynı ana başlık / alt hizmet kırılımı', () => {
@@ -62,8 +114,13 @@ describe('müşteri hizmet kapsamı LOCK', () => {
     );
   });
 
-  it('Masraf listesi kapsam ve boş eski kartı okur', () => {
-    assert.equal(customerMatchesExpenseServiceScope([], 'danismanlik'), true);
+  it('Masraf listesi opt-in: boş ve Kapsam Yok görünmez; yalnız işaretlenen / Hepsi açılır', () => {
+    assert.equal(customerHasServiceScope([]), false);
+    assert.equal(customerHasServiceScope(['kapsam-yok']), false);
+    assert.equal(customerHasServiceScope(['acil']), true);
+    assert.equal(customerHasServiceScope(['hepsi']), true);
+    assert.equal(customerMatchesExpenseServiceScope([], 'danismanlik'), false);
+    assert.equal(customerMatchesExpenseServiceScope(['kapsam-yok'], 'asistans'), false);
     assert.equal(customerMatchesExpenseServiceScope(['hepsi'], 'danismanlik'), true);
     assert.equal(customerMatchesExpenseServiceScope(['hepsi'], 'tespit'), true);
     assert.equal(customerMatchesExpenseServiceScope(['hepsi'], 'asistans'), true);
@@ -77,7 +134,8 @@ describe('müşteri hizmet kapsamı LOCK', () => {
   });
 
   it('Hasar Onarım dosya masrafı müşteri kapsamını keser (Doğanlar kök neden)', () => {
-    assert.equal(customerAllowsHasarOnarimFileExpense([]), true);
+    assert.equal(customerAllowsHasarOnarimFileExpense([]), false);
+    assert.equal(customerAllowsHasarOnarimFileExpense(['kapsam-yok']), false);
     assert.equal(customerAllowsHasarOnarimFileExpense(['hepsi']), true);
     assert.equal(customerAllowsHasarOnarimFileExpense(['hasar-onarim']), true);
     assert.equal(customerAllowsHasarOnarimFileExpense(['danismanlik']), false);
@@ -124,11 +182,26 @@ describe('müşteri hizmet kapsamı LOCK', () => {
     assert.match(svc, /fileCustomerAllowsHasarExpense/);
     const page = readFileSync(join(root, 'apps/web/src/app/panel/musteriler/page.tsx'), 'utf8');
     assert.match(page, /CUSTOMER_SERVICE_SCOPE_GROUPS/);
+    assert.match(page, /CUSTOMER_SERVICE_SCOPE_MODE_OPTIONS/);
+    assert.match(page, /customerServiceScopeAnswerError/);
+    assert.match(page, /hizmetKapsamMode/);
+    assert.match(page, /musteri-hizmet-kapsam-durum/);
+    assert.match(page, /Belirli Hizmetler/);
+    assert.match(page, /Tüm Hizmetler/);
+    assert.match(page, /Kapsam Yok/);
     assert.match(page, /customerServiceScopeIsSelected/);
     assert.match(page, /toggleCustomerServiceScope/);
     assert.match(page, /serviceScopes/);
-    assert.match(page, /Hepsi/);
     assert.match(page, /hizmetKapsamOpen/);
+    assert.match(page, /musteri-hizmet-kapsam-zorunlu/);
+    assert.doesNotMatch(page, /En az bir hizmet kapsamı seçin/);
+    assert.doesNotMatch(page, /En az bir seçim zorunludur/);
+    assert.doesNotMatch(page, /Seçilmezse masraf listelerinde tüm müşteri yollarında görünür/);
+    assert.match(page, /asistan_firmasi' \? \['acil'\]/);
+    assert.doesNotMatch(
+      page,
+      /asistan_firmasi && form\.serviceScopes\.length === 0/,
+    );
     const masraf = readFileSync(
       join(root, 'apps/web/src/app/panel/finans/masraflar/page.tsx'),
       'utf8',
