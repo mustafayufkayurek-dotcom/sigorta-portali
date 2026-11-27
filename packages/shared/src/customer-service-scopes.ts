@@ -244,12 +244,17 @@ export function customerMatchesExpenseServiceScope(
 }
 
 /**
- * Hasar Onarım dosya masrafı — müşteri kartında Hasar Onarım (veya Hepsi) yoksa listeye girmez.
- * Boş / Kapsam Yok = listede yok.
+ * Hasar Onarım dosya masrafı.
+ * Dosya zaten Hasar Onarım türündedir. Müşteri kartı:
+ * — boş (eski / henüz yanıt yok) → listede durur (dosya türü yeter)
+ * — Kapsam Yok → listede yok
+ * — Hepsi veya Hasar Onarım → listede
+ * — yalnız diğer hizmetler (Danışmanlık / Tespit…) → listede yok (Doğanlar)
  */
 export function customerAllowsHasarOnarimFileExpense(scopes: unknown): boolean {
   const list = normalizeCustomerServiceScopes(scopes);
-  if (list.length === 0 || list.includes(CUSTOMER_SERVICE_SCOPE_YOK)) return false;
+  if (list.includes(CUSTOMER_SERVICE_SCOPE_YOK)) return false;
+  if (list.length === 0) return true;
   if (list.includes(CUSTOMER_SERVICE_SCOPE_HEPSI)) return true;
   return list.includes(CUSTOMER_SERVICE_SCOPE_HASAR);
 }

@@ -133,8 +133,8 @@ describe('müşteri hizmet kapsamı LOCK', () => {
     assert.equal(customerMatchesExpenseServiceScope(['acil'], 'danismanlik'), false);
   });
 
-  it('Hasar Onarım dosya masrafı müşteri kapsamını keser (Doğanlar kök neden)', () => {
-    assert.equal(customerAllowsHasarOnarimFileExpense([]), false);
+  it('Hasar Onarım dosya masrafı: boş eski kart durur; yalnız diğer kapsam Doğanlar gibi keser', () => {
+    assert.equal(customerAllowsHasarOnarimFileExpense([]), true);
     assert.equal(customerAllowsHasarOnarimFileExpense(['kapsam-yok']), false);
     assert.equal(customerAllowsHasarOnarimFileExpense(['hepsi']), true);
     assert.equal(customerAllowsHasarOnarimFileExpense(['hasar-onarim']), true);

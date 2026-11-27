@@ -21,11 +21,12 @@ describe('Masraf dosya araması LOCK', () => {
     assert.doesNotMatch(src, /customerName \|\| file\.insuredName/);
   });
 
-  it('Hasar Onarım dosya listesi müşteri hizmet kapsamını keser', () => {
+  it('Hasar Onarım dosya listesi müşteri kapsam kapısını kullanır (boş eski kart düşmez)', () => {
     assert.match(src, /customerAllowsHasarOnarimFileExpense/);
     assert.match(src, /fileCustomerAllowsHasarExpense/);
     assert.match(src, /serviceScopes: true/);
     assert.match(src, /CUSTOMER_LANE/);
+    assert.match(src, /boş eski kart/);
   });
 
   it('Masraf müşteri listesi kısa ad basmaz', () => {
