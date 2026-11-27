@@ -1,17 +1,17 @@
 {
   "updatedAt": "2026-11-27",
-  "label": "v730-kurulum-uyari-carirol",
-  "description": "v730 full: Araç kurulum çıkış kilidi kalktı; uyarı yalnız yöneticiye her girişte; tedarikçi güncellemede cariRol Prisma’ya sızmaz. Geri alma web v729 / backend v729.",
+  "label": "v731-heic-ek-bos-ihbar-mail",
+  "description": "v731 full: Gelen kutu HEIC ek JPG’ye iner; dosya kimliği yoksa boş sahiplenilmemiş ihbar maili gitmez. Geri alma web v730 / backend v730.",
   "composeProject": "sigorta-hasar-sistemi",
   "remoteHost": "94.138.216.18",
   "remoteAppDir": "/opt/app",
   "images": {
-    "backend": "app-backend:dalga2-agreement-hr-01-v730-amd64",
-    "web": "sigorta-web:dalga2-agreement-hr-01-v730-amd64"
+    "backend": "app-backend:dalga2-agreement-hr-01-v731-amd64",
+    "web": "sigorta-web:dalga2-agreement-hr-01-v731-amd64"
   },
   "rollbackImages": {
-    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v729-amd64",
-    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v729-amd64"
+    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v730-amd64",
+    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v730-amd64"
   },
   "mustPassSmokeRoutes": [
     "/giris",
