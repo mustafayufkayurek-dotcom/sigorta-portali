@@ -1,11 +1,11 @@
 ---
-description: Canlı web v726 / backend v726
+description: Canlı web v727 / backend v727
 alwaysApply: true
 ---
 
 # Canlı (27.11.2026)
 
-Canlı: web **v726** · backend **v726**. Geri alma: web **v725** / backend **v725**.
+Canlı: web **v727** · backend **v727**. Geri alma: web **v726** / backend **v726**.
 
 Her alımda üç önlem birlikte:
 
@@ -16,6 +16,8 @@ Her alımda üç önlem birlikte:
 Alım yalnız Mustafa «canlıya al» deyince.
 
 ## Alınan
+
+**v727 (full):** Tedarikçi Hizmet Türleri (Operasyon / Yönetim Giderleri; formdan Yeni Tür Ayarlar’a düşer); müşteri Hizmet Kapsamı zorunlu yanıt (Belirli / Tüm Hizmetler / Kapsam Yok); masraf açıkken menüden Müşteri/Tedarikçi’ye geçişte taslak + şerit. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v726** / backend **v726**.
 
 **v726 (full):** Masraf Yeni Tedarikçi sayfada kalır (Ofis kartı); Açıklama ve Belge Sahibi hatırlama satırları. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v725** / backend **v725**.
 
@@ -329,4 +331,4 @@ Alım yalnız Mustafa «canlıya al» deyince.
 
 Şu an bekleyen alım yok.
 
-Canlı web **v726** · backend **v726**.
+Canlı web **v727** · backend **v727**.
