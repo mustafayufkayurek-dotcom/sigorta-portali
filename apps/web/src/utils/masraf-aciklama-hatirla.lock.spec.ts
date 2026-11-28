@@ -38,9 +38,10 @@ describe('Masraf açıklama / belge sahibi hatırlama LOCK', () => {
     assert.match(page, /list="finans-masraf-belge-sahibi-hatirla"/);
     assert.match(page, /data-testid="masraf-aciklama"/);
     assert.match(page, /data-testid="masraf-belge-sahibi"/);
+    // Açıklamada chip şeridi durur; Belge Sahibi altında isim şeridi yok (yalnız datalist).
     assert.match(page, /MasrafHatirlaChips/);
     assert.match(page, /masraf-aciklama-hatirla-liste/);
-    assert.match(page, /masraf-belge-sahibi-hatirla-liste/);
+    assert.doesNotMatch(page, /masraf-belge-sahibi-hatirla-liste/);
   });
 
   it('Danışmanlıkta tarih tam satır kaplamaz', () => {
