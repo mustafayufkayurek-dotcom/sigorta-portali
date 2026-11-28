@@ -1,11 +1,11 @@
 ---
-description: Canlı web v733 / backend v733
+description: Canlı web v734 / backend v734
 alwaysApply: true
 ---
 
 # Canlı (28.11.2026)
 
-Canlı: web **v733** · backend **v733**. Geri alma: web **v732** / backend **v732**.
+Canlı: web **v734** · backend **v734**. Geri alma: web **v733** / backend **v733**.
 
 Her alımda üç önlem birlikte:
 
@@ -16,6 +16,8 @@ Her alımda üç önlem birlikte:
 Alım yalnız Mustafa «canlıya al» deyince.
 
 ## Alınan
+
+**v734 (full):** Hasar Tespit müşteri maili ve onay sayfası «Ek Hizmetler · Hasar Tespit» bandı; PDF tespit resimlerinde «Detaylı inceleme için ilgili resme tıklayınız» (ortalı) + tıklayınca büyütme. Kilitler smoke listesinde. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v733** / backend **v733**.
 
 **v733 (full):** PDF birim taşmaz + Bina/Emtia kategori toplamı; ihbarda il varken ilçe zincirden tamamlanır; masraf Belge Türü Dekont ve Fiş/Fatura/Dekont No başlığı; Yeni Tedarikçi tür listesi Ayarlar’dan (çift Diğer yok); Dosya Konuları tek listede konu+hizmet; ayarlar pop-up sol menüyü kapatır. Kilitler smoke listesinde. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v732** / backend **v732**.
 
@@ -343,4 +345,4 @@ Alım yalnız Mustafa «canlıya al» deyince.
 
 Şu an bekleyen alım yok.
 
-Canlı web **v733** · backend **v733**.
+Canlı web **v734** · backend **v734**.

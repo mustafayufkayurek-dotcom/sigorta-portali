@@ -1,17 +1,17 @@
 {
   "updatedAt": "2026-11-28",
-  "label": "v733-pdf-ilce-dekont-konu",
-  "description": "v733 full: PDF birim/kategori toplam; ihbar ilçe tamamlama; masraf Dekont + belge no başlığı; tedarikçi tür listesi; Dosya Konuları konu+hizmet liste; ayarlar pop-up örtü. Geri alma web v732 / backend v732.",
+  "label": "v734-tespit-mail-pdf-zoom",
+  "description": "v734 full: Hasar Tespit mail/onay bandı; PDF tespit resminde tıklayınca büyütme + ortalı yönerge. Geri alma web v733 / backend v733.",
   "composeProject": "sigorta-hasar-sistemi",
   "remoteHost": "94.138.216.18",
   "remoteAppDir": "/opt/app",
   "images": {
-    "backend": "app-backend:dalga2-agreement-hr-01-v733-amd64",
-    "web": "sigorta-web:dalga2-agreement-hr-01-v733-amd64"
+    "backend": "app-backend:dalga2-agreement-hr-01-v734-amd64",
+    "web": "sigorta-web:dalga2-agreement-hr-01-v734-amd64"
   },
   "rollbackImages": {
-    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v732-amd64",
-    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v732-amd64"
+    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v733-amd64",
+    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v733-amd64"
   },
   "mustPassSmokeRoutes": [
     "/giris",
