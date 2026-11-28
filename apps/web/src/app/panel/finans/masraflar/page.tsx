@@ -100,6 +100,8 @@ import {
   normalizeMasrafAciklamaForSave,
   normalizeMasrafKdvOranlari,
   parseExpenseLane,
+  MASRAF_BELGE_TURU_OPTIONS,
+  masrafBelgeNoBasligi,
   parseMasrafDocumentFields,
   resolveFinansIslemTarihiDonemDurum,
   splitGrossVat,
@@ -110,6 +112,7 @@ import {
   type ExpenseDocumentMode,
   type ExpenseDocumentReviewPayload,
   type ExpenseLane,
+  type MasrafBelgeTuru,
   type MasrafGrupOzetSatir,
   mergeMasrafOdemeKaynaklari,
   masrafPendingVendorOptionId,
@@ -207,7 +210,7 @@ const EXPENSE_TABLE_COLUMNS: TableColumnDef[] = [
   { id: 'expenseSubgroupName', label: 'Alt Grup', defaultWidth: 108, minWidth: 88 },
   { id: 'documentType', label: 'Belge Türü', defaultWidth: 100, minWidth: 88 },
   { id: 'documentOwner', label: 'Belge Sahibi', defaultWidth: 120, minWidth: 96 },
-  { id: 'documentNo', label: 'Fiş No', defaultWidth: 88, minWidth: 72 },
+  { id: 'documentNo', label: 'Belge No', defaultWidth: 88, minWidth: 72 },
   { id: 'description', label: 'Açıklama', defaultWidth: 180, minWidth: 120 },
   { id: 'amount', label: 'Tutar', defaultWidth: 100, minWidth: 88 },
   { id: 'date', label: 'Tarih', defaultWidth: 120, minWidth: 110 },
@@ -315,7 +318,7 @@ function parseExpenseCategoryFromRow(e: Record<string, unknown>) {
   };
 }
 
-const BELGE_TURU_OPTIONS = ['Kasa Fişi', 'Fatura'] as const;
+const BELGE_TURU_OPTIONS = MASRAF_BELGE_TURU_OPTIONS;
 
 const DEFAULT_MASRAF_KDV =
   String(DEFAULT_MASRAF_KDV_ORANLARI[DEFAULT_MASRAF_KDV_ORANLARI.length - 1] ?? 20);
@@ -350,7 +353,7 @@ const EMPTY_FORM = {
   workGroupId: '',
   workSubGroupName: '',
   documentMode: 'belgeli' as ExpenseDocumentMode,
-  documentType: '' as '' | (typeof BELGE_TURU_OPTIONS)[number],
+  documentType: '' as '' | MasrafBelgeTuru,
   documentOwner: '',
   documentNo: '',
   description: '',
@@ -1601,9 +1604,9 @@ export default function MasraflarPage() {
       workGroupId: matchedGroup?.workGroupId ?? '',
       workSubGroupName: jobParts.join(' · ').trim(),
       documentMode: expenseDocumentModeFromFlag(e.hasTaxDocument),
-      documentType: (BELGE_TURU_OPTIONS.includes(e.documentType as typeof BELGE_TURU_OPTIONS[number])
+      documentType: (BELGE_TURU_OPTIONS.includes(e.documentType as MasrafBelgeTuru)
         ? e.documentType
-        : '') as '' | (typeof BELGE_TURU_OPTIONS)[number],
+        : '') as '' | MasrafBelgeTuru,
       documentOwner: e.documentOwner || '',
       documentNo: e.documentNo,
       description: e.description,
@@ -2977,7 +2980,7 @@ export default function MasraflarPage() {
             {form.documentMode === 'belgeli' ? (
               <div>
                 <FieldLabel htmlFor="finans-masraf-fis-no" className={fieldLabelCls}>
-                  Fiş No
+                  {masrafBelgeNoBasligi(form.documentType)}
                 </FieldLabel>
                 <input
                   id="finans-masraf-fis-no"
@@ -3523,6 +3526,7 @@ export default function MasraflarPage() {
         open={Boolean(docReview)}
         review={docReview}
         saving={saving}
+        documentType={form.documentType}
         onCancel={() => {
           setDocReview(null);
           setPendingSaveMode(null);

@@ -64,6 +64,13 @@ describe('tedarikçi yazım ve bölge LOCK', () => {
     assert.doesNotMatch(dosya, /buildTedarikciAddFromHref/);
 
     const quick = readFileSync(join(here, '../components/finance/VendorQuickCreateModal.tsx'), 'utf8');
+    // Diğer listede bir kez; seçilince tür açıklama satırı açılır
+    assert.equal((quick.match(/value: 'Diğer'/g) ?? []).length, 0);
+    assert.doesNotMatch(quick, /\.\.\.OFIS_VENDOR_TYPE_QUICK_PICKS[\s\S]{0,80}\{\s*value:\s*'Diğer'/);
+    assert.match(quick, /isVendorTypeOther\(form\.type\) \? \(/);
+    assert.match(quick, /vendor-quick-type-custom/);
+    assert.match(quick, /office-vendor-types/);
+    assert.match(quick, /resolveOfisVendorTypeList/);
     assert.match(quick, /masraf-tedarikci-hizli-ac/);
     assert.match(quick, /category: 'ofis'/);
     assert.match(quick, /Yönetim Giderleri/);

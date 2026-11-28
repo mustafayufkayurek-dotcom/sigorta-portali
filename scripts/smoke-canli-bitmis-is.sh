@@ -56,6 +56,8 @@ node --experimental-strip-types --test \
   apps/backend/src/modules/expenses/expense-file-search.lock.spec.ts \
   apps/web/src/utils/masraf-aciklama-hatirla.lock.spec.ts \
   apps/web/src/utils/vendor-writing.lock.spec.ts \
+  apps/web/src/components/settings/settings-modal-overlay.lock.spec.ts \
+  apps/web/src/app/panel/ayarlar/dosya-konulari/dosya-konulari-hat-secimi.lock.spec.ts \
   apps/web/src/utils/vendor-form-helpers.lock.spec.ts \
   apps/web/src/utils/panel-return-bridge.lock.spec.ts \
   apps/web/src/components/ui/right-panel-dock.lock.spec.ts \

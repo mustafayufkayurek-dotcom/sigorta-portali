@@ -16,6 +16,7 @@ import {
   OFIS_VENDOR_TYPE_QUICK_PICKS,
   applyVendorTitleCaseBlur,
   isVendorTypeOther,
+  resolveOfisVendorTypeList,
   vendorIncompleteWritingConfirmMessage,
   vendorWritingLiveHint,
 } from '@/utils/vendor-form-helpers';
@@ -69,6 +70,7 @@ export function VendorQuickCreateModal({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [writeNotice, setWriteNotice] = useState<string | null>(null);
+  const [typePicks, setTypePicks] = useState<string[]>(() => [...OFIS_VENDOR_TYPE_QUICK_PICKS]);
 
   useEffect(() => {
     if (!open) return;
@@ -76,6 +78,20 @@ export function VendorQuickCreateModal({
     setError('');
     setSaving(false);
     setWriteNotice(null);
+    let cancelled = false;
+    void (async () => {
+      try {
+        const r = await axios.get(`${API}/system-settings/office-vendor-types`, {
+          headers: authHeader(),
+        });
+        if (!cancelled) setTypePicks(resolveOfisVendorTypeList(r.data?.data));
+      } catch {
+        if (!cancelled) setTypePicks(resolveOfisVendorTypeList([]));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [open]);
 
   const displayName =
@@ -389,19 +405,18 @@ export function VendorQuickCreateModal({
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-700">Hizmet Türü</label>
             <SearchableSelect
-              options={[
-                ...OFIS_VENDOR_TYPE_QUICK_PICKS.map((t) => ({ value: t, label: t })),
-                { value: 'Diğer', label: 'Diğer' },
-              ]}
+              options={typePicks.map((t) => ({ value: t, label: t }))}
               value={
                 !form.type.trim()
                   ? ''
-                  : (OFIS_VENDOR_TYPE_QUICK_PICKS as readonly string[]).includes(form.type)
+                  : typePicks.includes(form.type)
                     ? form.type
-                    : 'Diğer'
+                    : isVendorTypeOther(form.type)
+                      ? 'Diğer'
+                      : form.type
               }
               onChange={(next) => {
-                if (next === 'Diğer') {
+                if (isVendorTypeOther(next)) {
                   setForm((p) => ({ ...p, type: 'Diğer', typeCustom: '' }));
                   return;
                 }
@@ -411,26 +426,17 @@ export function VendorQuickCreateModal({
               emptyText="Tür bulunamadı."
               inputClassName={`${inp} bg-white`}
             />
-            {!!form.type.trim() &&
-            !(OFIS_VENDOR_TYPE_QUICK_PICKS as readonly string[]).includes(form.type) ? (
+            {isVendorTypeOther(form.type) ? (
               <input
                 className={`${inp} mt-2`}
+                data-testid="vendor-quick-type-custom"
                 placeholder="Örn. doğalgaz abonelik, fiber internet..."
-                value={isVendorTypeOther(form.type) ? form.typeCustom : form.type}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  if (isVendorTypeOther(form.type)) {
-                    setForm((p) => ({ ...p, typeCustom: v }));
-                  } else {
-                    setForm((p) => ({ ...p, type: v }));
-                  }
-                }}
+                value={form.typeCustom}
+                onChange={(e) => setForm((p) => ({ ...p, typeCustom: e.target.value }))}
                 onBlur={(e) => {
-                  if (isVendorTypeOther(form.type)) {
-                    const { value, notice } = applyVendorTitleCaseBlur(e.target.value);
-                    setForm((p) => ({ ...p, typeCustom: value }));
-                    if (notice) setWriteNotice(notice);
-                  }
+                  const { value, notice } = applyVendorTitleCaseBlur(e.target.value);
+                  setForm((p) => ({ ...p, typeCustom: value }));
+                  if (notice) setWriteNotice(notice);
                 }}
               />
             ) : null}

@@ -73,8 +73,14 @@ export function hasTaxDocumentFromMode(mode: unknown): boolean {
   return String(mode ?? '').trim() !== 'belgesiz';
 }
 
-const MASRAF_DOC_TYPE_RE = /^(Kasa Fişi|Fatura)$/i;
+const MASRAF_DOC_TYPE_RE = /^(Kasa Fişi|Fatura|Dekont)$/i;
 const MASRAF_DOC_NO_RE = /^(?:Belge\s*No\s*[:：]\s*)(.+)$/i;
+
+function normalizeParsedMasrafDocType(part: string): string {
+  if (/fatura/i.test(part)) return 'Fatura';
+  if (/dekont/i.test(part)) return 'Dekont';
+  return 'Kasa Fişi';
+}
 
 /**
  * Eski kayıtlarda açıklamaya gömülü «Kasa Fişi · Belge No: 91 · …» ayrıştırır.
@@ -108,7 +114,7 @@ export function parseMasrafDocumentFields(input: {
   const rest: string[] = [];
   for (const part of parts) {
     if (!documentType && MASRAF_DOC_TYPE_RE.test(part)) {
-      documentType = /fatura/i.test(part) ? 'Fatura' : 'Kasa Fişi';
+      documentType = normalizeParsedMasrafDocType(part);
       continue;
     }
     const noMatch = part.match(MASRAF_DOC_NO_RE);

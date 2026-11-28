@@ -25,6 +25,9 @@ export interface HeuristicExtractedFields {
   lossType?: string | null;
   fileSubject?: string | null;
   insurer?: string | null;
+  /** Formdaki İl / İlçe — adres satırında ilçe yokken yedek */
+  cityHint?: string | null;
+  districtHint?: string | null;
 }
 
 /** AI çıktısı yokken konu/gövdeden müşteri ve dosya ipuçları çıkarır. */
@@ -86,5 +89,9 @@ export function extractHeuristicFields(
     lossType: lossType ?? undefined,
     fileSubject: fileSubject ?? undefined,
     insurer: insurer ?? undefined,
+    cityHint: getInboundFormFieldValue(fields, 'İl', 'Şehir', 'Dosya İl', 'İl Adı') ?? undefined,
+    districtHint:
+      getInboundFormFieldValue(fields, 'İlçe', 'Dosya İlçe', 'İlçe Adı', 'İl / İlçe')
+      ?? undefined,
   };
 }

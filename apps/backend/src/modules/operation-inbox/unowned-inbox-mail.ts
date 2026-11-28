@@ -21,34 +21,58 @@ function personName(value?: string | null): string {
   return toInboundTitleCaseTR(text);
 }
 
+const FILE_SUBJECT_PLACEHOLDERS = new Set(
+  ['—', '-', 'ihbar', 'belirtilmemiş', 'belirtilmemis', 'yok', 'n/a', 'na'].map((s) =>
+    s.toLocaleLowerCase('tr'),
+  ),
+);
+
 /** Ham konu satırını dosya konusuna indirger. Konut Anahtar durur; Ynt: zinciri basılmaz. */
 export function smartInboxFileSubject(rawSubject?: string | null, known?: string | null): string {
   const cleaned = known?.trim() ?? '';
+  const looksPlaceholder = FILE_SUBJECT_PLACEHOLDERS.has(cleaned.toLocaleLowerCase('tr'));
   const looksRaw =
     !cleaned
+    || looksPlaceholder
     || cleaned.includes('/')
     || /^(?:(?:ynt|re|fwd|ilt|yanıt):\s*)+/i.test(cleaned);
   if (!looksRaw) return cleaned;
   const parsed = rawSubject?.trim() ? parseRemedSubjectLine(rawSubject) : undefined;
-  return parsed?.fileSubject?.trim() || cleaned || '—';
+  return parsed?.fileSubject?.trim() || (looksPlaceholder ? '' : cleaned) || '—';
 }
 
-/** Bu yazıda il yoksa aynı zincirdeki ilk ihbarın ilini kullanır. */
+/**
+ * Bu yazıda il/ilçe eksikse aynı zincirdeki ilk ihbardan tamamlar.
+ * İl var ilçe yokken (Ynt: cevapları) zincirden ilçe alınır.
+ */
 export function threadFilePlace(
   current: { city?: string | null; district?: string | null },
   earlier: Array<{ city?: string | null; district?: string | null }>,
 ): { city: string | null; district: string | null } {
-  const ownCity = current.city?.trim() || '';
-  const ownDistrict = current.district?.trim() || '';
-  if (ownCity || ownDistrict) {
-    return { city: ownCity || null, district: ownDistrict || null };
+  let city = current.city?.trim() || '';
+  let district = current.district?.trim() || '';
+
+  if (city && district) {
+    return { city, district };
   }
+
+  const ownCityNorm = city.toLocaleLowerCase('tr');
   for (const row of earlier) {
-    const city = row.city?.trim() || '';
-    const district = row.district?.trim() || '';
-    if (city || district) return { city: city || null, district: district || null };
+    const rowCity = row.city?.trim() || '';
+    const rowDistrict = row.district?.trim() || '';
+    if (!rowCity && !rowDistrict) continue;
+
+    if (!city && rowCity) city = rowCity;
+    if (!district && rowDistrict) {
+      // Bu yazıda il varsa yalnız aynı ilden ilçe; yoksa zincirdeki ilk dolu çift
+      if (!ownCityNorm || !rowCity || rowCity.toLocaleLowerCase('tr') === ownCityNorm) {
+        district = rowDistrict;
+      }
+    }
+    if (city && district) break;
   }
-  return { city: null, district: null };
+
+  return { city: city || null, district: district || null };
 }
 
 export function formatInboxFilePlace(city?: string | null, district?: string | null): string {
@@ -70,12 +94,12 @@ export function unownedInboxSummaryRows(facts: UnownedInboxMailFacts): Array<{ l
 
 /**
  * Boş «Sahiplenilmemiş Yeni İhbar» maili gitmez.
- * Dosya no, müşteri veya sigortalı yoksa (Outlook MASAK vb.) bildirim yazılmaz.
+ * Yalnız sigortalı adı yetmez — dosya no veya müşteri firması olmadan özet «—» yığını gider.
+ * Outlook MASAK vb. (kimlik yok) yine kesilir.
  */
 export function unownedInboxHasSummaryFacts(facts: UnownedInboxMailFacts): boolean {
   if (facts.fileNo?.trim()) return true;
   if (facts.customerName?.trim()) return true;
-  if (facts.insuredName?.trim()) return true;
   return false;
 }
 

@@ -156,6 +156,8 @@ describe('canlı bitmiş iş kilit kapısı LOCK', () => {
       'repair-damage-category.lock.spec',
       'mali-mesuliyet-alanlari.lock.spec',
       'report-pdf-layout.lock.spec',
+      'settings-modal-overlay.lock.spec',
+      'dosya-konulari-hat-secimi.lock.spec',
       'hasar-kapanis-butcesi.lock.spec',
       'hasar-office-close.lock.spec',
       'portal-file-flow-labels.lock.spec',

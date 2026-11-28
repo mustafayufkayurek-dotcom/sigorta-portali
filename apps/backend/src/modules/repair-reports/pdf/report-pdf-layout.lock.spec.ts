@@ -59,6 +59,15 @@ describe('onarım raporu PDF düzen LOCK', () => {
     assert.match(pdfSrc, /showPdfSplitCategoryTotals/);
   });
 
+  it('tabloda birim taşmaz; bina/eşya kategori toplam satırı hasar nedeni yöntemiyle basılır', () => {
+    assert.match(pdfSrc, /unit-cell/);
+    assert.match(pdfSrc, /category-total-row/);
+    assert.match(pdfSrc, /appendCategorySection\(part,/);
+    assert.match(pdfSrc, /pdfCategoryTotalLabel\(part\.code\)/);
+    const fields = readFileSync(join(specDir, 'report-pdf-fields.ts'), 'utf8');
+    assert.match(fields, /const unit = 8/);
+  });
+
   it('yasal uyarılar tespit resimlerinin ardından gelir', () => {
     const photos = pdfSrc.indexOf('${photoGalleryHtml}');
     const legal = pdfSrc.indexOf('Yasal Uyarılar Ve Açıklamalar');

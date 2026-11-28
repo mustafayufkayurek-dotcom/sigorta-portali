@@ -1,23 +1,17 @@
 'use client';
 
 import { useEffect, useState, useCallback, useMemo } from 'react';
-import Link from 'next/link';
 import axios from 'axios';
 import { SETTINGS_API as API, settingsAuthHeader as authHeader } from '@/utils/settings-api';
 import { applyNameWithAutoCode, blurNameWithAutoCode, suggestAutoCode } from '@/utils/auto-code';
 import { TANIMLAR_BACK_HREF, TANIMLAR_BACK_TEXT } from '@/utils/settings-definition-nav';
-import { FieldHelpTip } from '@/components/ui/FieldHelpTip';
 import { SettingsPageLayout } from '@/components/settings/SettingsPageLayout';
-import {
-  DepartmentContextBand,
-  DepartmentDefinitionToolbar,
-  DepartmentTabSelector,
-  type DepartmentTab,
-} from '@/components/settings/DepartmentTabSelector';
+import { type DepartmentTab } from '@/components/settings/DepartmentTabSelector';
 import {
   EditButton,
   DeleteButton,
   StatusBadge,
+  SettingsFieldLabel,
   SettingsTable,
   SettingsTableHead,
   SettingsTableTh,
@@ -40,20 +34,61 @@ import { getApiErrorMessage } from '@/utils/api-error';
 type Department = DepartmentTab & { code: string; reportFormat: string; isSystem: boolean };
 type FileSubject = { id: string; code: string; name: string; sortOrder: number; isSystem: boolean; status: string };
 
-const KONU_TABS = [
-  { id: 'hasar-onarim', name: 'Hasar Onarım', color: '#3B82F6', departmentCode: 'hasar-onarim' },
-  { id: 'hasar-tespit', name: 'Hasar Tespit', color: '#0EA5E9', departmentCode: 'hasar-tespit' },
-  { id: 'acil-yardim', name: 'Acil Yardım', color: '#EF4444', departmentCode: 'acil-yardim' },
-  { id: 'ozel-musteri', name: 'Özel Müşteri', color: '#10B981', departmentCode: 'ozel-musteri' },
-  { id: 'danismanlik', name: 'Danışmanlık', color: '#8B5CF6', departmentCode: 'danismanlik' },
-  { id: 'sovtaj', name: 'Sovtaj', color: '#10B981', departmentCode: 'sovtaj' },
+/**
+ * Sol menü Operasyon kırılımı ile aynı — yalnız pop-upta seçim için:
+ * Asistans Hizmetleri → Acil Yardım, Hasar Onarım
+ * Ek Hizmetler → Danışmanlık, Hasar Tespit
+ * Diğer Hatlar → menü dışı eski hatlar (Özel Müşteri, Sovtaj)
+ */
+const KONU_TAB_GROUPS = [
+  {
+    label: 'Asistans Hizmetleri',
+    tabs: [
+      { id: 'acil-yardim', name: 'Acil Yardım', color: '#EF4444', departmentCode: 'acil-yardim' },
+      { id: 'hasar-onarim', name: 'Hasar Onarım', color: '#3B82F6', departmentCode: 'hasar-onarim' },
+    ],
+  },
+  {
+    label: 'Ek Hizmetler',
+    tabs: [
+      { id: 'danismanlik', name: 'Danışmanlık', color: '#8B5CF6', departmentCode: 'danismanlik' },
+      { id: 'hasar-tespit', name: 'Hasar Tespit', color: '#0EA5E9', departmentCode: 'hasar-tespit' },
+    ],
+  },
+  {
+    label: 'Diğer Hatlar',
+    tabs: [
+      { id: 'ozel-musteri', name: 'Özel Müşteri', color: '#10B981', departmentCode: 'ozel-musteri' },
+      { id: 'sovtaj', name: 'Sovtaj', color: '#10B981', departmentCode: 'sovtaj' },
+    ],
+  },
 ] as const;
 
+const KONU_TABS = KONU_TAB_GROUPS.flatMap((g) => g.tabs);
 type KonuTabId = (typeof KONU_TABS)[number]['id'];
+type KonuTab = (typeof KONU_TABS)[number];
 
-const emptyForm = { code: '', name: '', status: 'active' };
+type AggregatedSubject = {
+  name: string;
+  code: string;
+  isSystem: boolean;
+  status: string;
+  primary: FileSubject;
+  services: Array<{ tab: KonuTab; subject: FileSubject; dept: Department }>;
+};
 
-function resolveDepartment(depts: Department[], tab: (typeof KONU_TABS)[number]): Department | null {
+const emptyForm = {
+  code: '',
+  name: '',
+  status: 'active',
+  lineIds: [] as KonuTabId[],
+};
+
+function sameSubjectName(a: string, b: string): boolean {
+  return a.trim().toLocaleLowerCase('tr') === b.trim().toLocaleLowerCase('tr');
+}
+
+function resolveDepartment(depts: Department[], tab: KonuTab): Department | null {
   return matchDepartmentForFileSubjects(depts, tab.departmentCode) ?? null;
 }
 
@@ -61,7 +96,6 @@ export default function DosyaKonulariPage() {
   const { showToast } = useToast();
   const [departments, setDepartments] = useState<Department[]>([]);
   const [subjectsByDept, setSubjectsByDept] = useState<Record<string, FileSubject[]>>({});
-  const [activeTab, setActiveTab] = useState<KonuTabId>('hasar-onarim');
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [showModal, setShowModal] = useState(false);
@@ -69,14 +103,8 @@ export default function DosyaKonulariPage() {
   const [form, setForm] = useState({ ...emptyForm });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [deleteTarget, setDeleteTarget] = useState<FileSubject | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AggregatedSubject | null>(null);
   const [deleting, setDeleting] = useState(false);
-
-  const activeTabMeta = KONU_TABS.find((t) => t.id === activeTab) ?? KONU_TABS[0];
-  const activeDepartment = useMemo(
-    () => resolveDepartment(departments, activeTabMeta),
-    [departments, activeTabMeta],
-  );
 
   const syncSubjectSortOrders = useCallback(async (data: FileSubject[]) => {
     await persistAlphabeticSortOrders(data, (id, sortOrder) =>
@@ -122,90 +150,176 @@ export default function DosyaKonulariPage() {
     void loadDepartmentsAndSubjects();
   }, [loadDepartmentsAndSubjects]);
 
-  const reloadActiveTab = useCallback(async () => {
-    if (!activeDepartment) return;
-    const subjects = await fetchSubjectsForDept(activeDepartment.id);
-    setSubjectsByDept((prev) => ({ ...prev, [activeDepartment.id]: subjects }));
-  }, [activeDepartment, fetchSubjectsForDept]);
+  const findSiblingsByName = useCallback(
+    (name: string): Array<{ tabId: KonuTabId; subject: FileSubject; dept: Department }> => {
+      const hits: Array<{ tabId: KonuTabId; subject: FileSubject; dept: Department }> = [];
+      for (const tab of KONU_TABS) {
+        const dept = resolveDepartment(departments, tab);
+        if (!dept) continue;
+        const match = (subjectsByDept[dept.id] ?? []).find((s) => sameSubjectName(s.name, name));
+        if (match) hits.push({ tabId: tab.id, subject: match, dept });
+      }
+      return hits;
+    },
+    [departments, subjectsByDept],
+  );
 
-  const tabCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
+  const aggregatedSubjects = useMemo((): AggregatedSubject[] => {
+    const byName = new Map<string, AggregatedSubject>();
     for (const tab of KONU_TABS) {
       const dept = resolveDepartment(departments, tab);
-      counts[tab.id] = dept ? (subjectsByDept[dept.id]?.length ?? 0) : 0;
+      if (!dept) continue;
+      for (const subject of subjectsByDept[dept.id] ?? []) {
+        const key = subject.name.trim().toLocaleLowerCase('tr');
+        const existing = byName.get(key);
+        if (existing) {
+          existing.services.push({ tab, subject, dept });
+          if (subject.isSystem) existing.isSystem = true;
+          if (subject.status === 'active') existing.status = 'active';
+        } else {
+          byName.set(key, {
+            name: subject.name,
+            code: subject.code,
+            isSystem: subject.isSystem,
+            status: subject.status,
+            primary: subject,
+            services: [{ tab, subject, dept }],
+          });
+        }
+      }
     }
-    return counts;
+    const rows = Array.from(byName.values()).map((row) => ({
+      ...row,
+      services: [...row.services].sort(
+        (a, b) => KONU_TABS.findIndex((t) => t.id === a.tab.id) - KONU_TABS.findIndex((t) => t.id === b.tab.id),
+      ),
+    }));
+    return sortByNameTR(rows);
   }, [departments, subjectsByDept]);
 
-  const activeSubjects = useMemo(() => {
-    if (!activeDepartment) return [];
-    return sortByNameTR(subjectsByDept[activeDepartment.id] ?? []);
-  }, [activeDepartment, subjectsByDept]);
-
   const filteredSubjects = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return activeSubjects;
-    return activeSubjects.filter(
-      (s) => s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q),
-    );
-  }, [activeSubjects, search]);
+    const q = search.trim().toLocaleLowerCase('tr');
+    if (!q) return aggregatedSubjects;
+    return aggregatedSubjects.filter((row) => {
+      if (row.name.toLocaleLowerCase('tr').includes(q)) return true;
+      if (row.code.toLocaleLowerCase('tr').includes(q)) return true;
+      return row.services.some((s) => s.tab.name.toLocaleLowerCase('tr').includes(q));
+    });
+  }, [aggregatedSubjects, search]);
+
+  const firstDeptCode = useMemo(() => {
+    for (const tab of KONU_TABS) {
+      const dept = resolveDepartment(departments, tab);
+      if (dept?.code) return dept.code;
+    }
+    return 'KONU';
+  }, [departments]);
+
+  const formDeptCode = useMemo(() => {
+    const firstLine = form.lineIds[0];
+    if (!firstLine) return firstDeptCode;
+    const tab = KONU_TABS.find((t) => t.id === firstLine);
+    if (!tab) return firstDeptCode;
+    return resolveDepartment(departments, tab)?.code ?? firstDeptCode;
+  }, [departments, firstDeptCode, form.lineIds]);
+
+  const canAdd = departments.length > 0;
 
   const openCreate = () => {
-    if (!activeDepartment) return;
     setEditing(null);
     setForm({ ...emptyForm });
     setError('');
     setShowModal(true);
   };
 
-  const openEdit = (s: FileSubject) => {
-    setEditing(s);
-    setForm({ code: s.code, name: s.name, status: s.status });
+  const openEdit = (row: AggregatedSubject) => {
+    setEditing(row.primary);
+    setForm({
+      code: row.code,
+      name: row.name,
+      status: row.status,
+      lineIds: row.services.map((s) => s.tab.id),
+    });
     setError('');
     setShowModal(true);
   };
 
+  const toggleLine = (id: KonuTabId) => {
+    setForm((p) => ({
+      ...p,
+      lineIds: p.lineIds.includes(id) ? p.lineIds.filter((x) => x !== id) : [...p.lineIds, id],
+    }));
+  };
+
   const handleSave = async () => {
-    if (!activeDepartment) {
-      setError('Bu sekme için departman kaydı bulunamadı');
-      return;
-    }
     const name = normalizeFormFreeText(form.name);
     if (!name) {
       setError('Konu adı zorunludur');
       return;
     }
-    const code = editing ? form.code : (form.code.trim() || suggestAutoCode(activeDepartment.code ?? 'KONU', name));
-    if (!code) {
-      setError('Konu adı zorunludur');
+    if (form.lineIds.length === 0) {
+      setError('En az bir operasyon hattı seçin');
       return;
     }
-    const siblings = subjectsByDept[activeDepartment.id] ?? [];
-    const dupName = siblings.find(
-      (s) => s.name.trim().toLowerCase() === name.toLowerCase() && (!editing || s.id !== editing.id),
-    );
-    if (dupName) {
-      setError('Bu hatta aynı isimde bir dosya konusu zaten mevcut');
+
+    const targetTabs = KONU_TABS.filter((t) => form.lineIds.includes(t.id));
+    const targetDepts = targetTabs
+      .map((tab) => ({ tab, dept: resolveDepartment(departments, tab) }))
+      .filter((row): row is { tab: (typeof KONU_TABS)[number]; dept: Department } => Boolean(row.dept));
+
+    if (targetDepts.length === 0) {
+      setError('Seçilen hatlar için departman kaydı bulunamadı');
       return;
     }
+
+    for (const { tab, dept } of targetDepts) {
+      const siblings = subjectsByDept[dept.id] ?? [];
+      const dup = siblings.find(
+        (s) =>
+          sameSubjectName(s.name, name)
+          && (!editing || !sameSubjectName(editing.name, s.name)),
+      );
+      if (dup) {
+        setError(`${tab.name} hattında aynı isimde bir dosya konusu zaten mevcut`);
+        return;
+      }
+    }
+
     setSaving(true);
     setError('');
     try {
-      if (editing) {
-        await axios.put(
-          `${API}/department-file-subjects/${editing.id}`,
-          { code, name, status: form.status },
-          { headers: authHeader() },
-        );
-      } else {
-        await axios.post(
-          `${API}/departments/${activeDepartment.id}/file-subjects`,
-          { code, name },
-          { headers: authHeader() },
-        );
+      const previousName = editing?.name ?? '';
+      const existing = editing ? findSiblingsByName(previousName) : [];
+      const existingByTab = new Map(existing.map((h) => [h.tabId, h]));
+
+      for (const { tab, dept } of targetDepts) {
+        const current = existingByTab.get(tab.id);
+        if (current) {
+          await axios.put(
+            `${API}/department-file-subjects/${current.subject.id}`,
+            { name, status: form.status },
+            { headers: authHeader() },
+          );
+        } else {
+          const code = suggestAutoCode(dept.code ?? 'KONU', name);
+          await axios.post(
+            `${API}/departments/${dept.id}/file-subjects`,
+            { code, name },
+            { headers: authHeader() },
+          );
+        }
       }
+
+      for (const hit of existing) {
+        if (form.lineIds.includes(hit.tabId)) continue;
+        if (hit.subject.isSystem) continue;
+        await axios.delete(`${API}/department-file-subjects/${hit.subject.id}`, {
+          headers: authHeader(),
+        });
+      }
+
       setShowModal(false);
-      await reloadActiveTab();
+      await loadDepartmentsAndSubjects();
     } catch (e: unknown) {
       const err = e as { response?: { data?: { message?: string } } };
       setError(err.response?.data?.message ?? 'Bir hata oluştu');
@@ -214,11 +328,19 @@ export default function DosyaKonulariPage() {
     }
   };
 
-  const handleToggleStatus = async (s: FileSubject) => {
-    const newStatus = s.status === 'active' ? 'inactive' : 'active';
+  const handleToggleStatus = async (row: AggregatedSubject) => {
+    const newStatus = row.status === 'active' ? 'inactive' : 'active';
     try {
-      await axios.put(`${API}/department-file-subjects/${s.id}`, { status: newStatus }, { headers: authHeader() });
-      await reloadActiveTab();
+      await Promise.all(
+        row.services.map((s) =>
+          axios.put(
+            `${API}/department-file-subjects/${s.subject.id}`,
+            { status: newStatus },
+            { headers: authHeader() },
+          ),
+        ),
+      );
+      await loadDepartmentsAndSubjects();
     } catch (e: unknown) {
       const err = e as { response?: { data?: { message?: string } } };
       showToast('error', getApiErrorMessage(err, 'Durum değiştirilemedi'));
@@ -229,9 +351,14 @@ export default function DosyaKonulariPage() {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      await axios.delete(`${API}/department-file-subjects/${deleteTarget.id}`, { headers: authHeader() });
+      const removable = deleteTarget.services.filter((s) => !s.subject.isSystem);
+      await Promise.all(
+        removable.map((s) =>
+          axios.delete(`${API}/department-file-subjects/${s.subject.id}`, { headers: authHeader() }),
+        ),
+      );
       setDeleteTarget(null);
-      await reloadActiveTab();
+      await loadDepartmentsAndSubjects();
     } catch (e: unknown) {
       const err = e as { response?: { data?: { message?: string } } };
       showToast('error', getApiErrorMessage(err, 'Silinemedi'));
@@ -240,25 +367,14 @@ export default function DosyaKonulariPage() {
     }
   };
 
-  const tabHint =
-    activeTab === 'ozel-musteri'
-      ? 'Özel müşteri dosyalarında seçilecek hizmet konuları'
-      : activeTab === 'danismanlik'
-        ? 'Danışmanlık hattı dosya konuları'
-        : activeTab === 'sovtaj'
-          ? 'Sovtaj hattı dosya konuları'
-          : activeTab === 'acil-yardim'
-            ? 'Acil yardım ihbar ve dosya konuları'
-            : 'Hasar onarım branş ve dosya konuları';
-
   return (
     <SettingsPageLayout
       title="Dosya Konuları"
-      description="Her operasyon hattının dosya konularını ayrı sekmelerde yönetin. Hasar, acil yardım, özel müşteri, danışmanlık ve sovtaj hatları buradan beslenir."
+      description="Tanımlı konular ve göründükleri hizmetler. Yeni konuda pop-uptan hizmet seçilir."
       backHref={TANIMLAR_BACK_HREF}
       backText={TANIMLAR_BACK_TEXT}
       headerExtra={
-        activeDepartment ? (
+        canAdd ? (
           <button
             type="button"
             onClick={openCreate}
@@ -273,114 +389,144 @@ export default function DosyaKonulariPage() {
       }
     >
       <div className="space-y-4">
-        <div className="rounded-xl border border-blue-100 bg-blue-50/60 px-4 py-3 text-xs text-blue-900 leading-relaxed">
-          Her sekme bir operasyon hattını temsil eder. Konular yalnızca seçili sekmede listelenir; sıra numarası
-          alfabetik sıraya göre otomatik atanır.
+        <div className="relative max-w-sm">
+          <svg
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            type="text"
+            placeholder="Konu veya hizmet ara..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full border border-slate-200 rounded-xl px-3 py-2 pl-9 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400"
+            data-testid="dosya-konu-arama"
+          />
         </div>
 
-        <DepartmentTabSelector
-          departments={KONU_TABS.map((t) => ({ id: t.id, name: t.name, color: t.color }))}
-          selectedId={activeTab}
-          onSelect={(t) => {
-            setActiveTab(t.id as KonuTabId);
-            setSearch('');
-          }}
-          counts={tabCounts}
-        />
-
-        {!activeDepartment && !loading && (
-          <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-            <strong>{activeTabMeta.name}</strong> hattı için departman kaydı bulunamadı.{' '}
-            <Link href="/panel/ayarlar/departmanlar" className="underline font-medium">
-              Departman Yönetimi
-            </Link>
-            {' '}ekranından oluşturabilir veya sayfayı yenileyebilirsiniz.
-          </div>
-        )}
-
-        {activeDepartment && (
-          <>
-            <DepartmentDefinitionToolbar
-              search={search}
-              onSearchChange={setSearch}
-              searchPlaceholder={`${activeTabMeta.name} konusu ara...`}
-              hierarchyChild={`${activeTabMeta.name} dosya konusu`}
-            />
-            <div className="flex items-center gap-1.5 -mt-1">
-              <span className="text-xs font-medium text-slate-600">{activeTabMeta.name}</span>
-              {tabHint ? <FieldHelpTip text={tabHint} /> : null}
-            </div>
-
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-              <SettingsTable
-                loading={loading}
-                empty={filteredSubjects.length === 0}
-                emptyText={
-                  search.trim()
-                    ? 'Aramaya uyan konu bulunamadı.'
-                    : `Henüz ${activeTabMeta.name} konusu tanımlanmamış.`
-                }
-              >
-                <SettingsTableHead>
-                  <SettingsRowIndexTh className="w-16" />
-                  <SettingsTableTh>Konu Adı</SettingsTableTh>
-                  <SettingsTableTh className="w-28">Durum</SettingsTableTh>
-                  <SettingsTableTh />
-                </SettingsTableHead>
-                <SettingsTableBody>
-                  {filteredSubjects.map((s, index) => (
-                    <SettingsTableRow key={s.id}>
-                      <SettingsRowIndexTd index={index} />
-                      <SettingsTableTd>
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-medium text-slate-900">{s.name}</span>
-                          {s.isSystem && (
-                            <span className="text-xs bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-full">Sistem</span>
-                          )}
-                        </div>
-                        <p className="text-xs text-slate-400 mt-0.5 font-mono">{s.code}</p>
-                      </SettingsTableTd>
-                      <SettingsTableTd>
-                        <button type="button" onClick={() => handleToggleStatus(s)}>
-                          <StatusBadge active={s.status === 'active'} />
-                        </button>
-                      </SettingsTableTd>
-                      <SettingsTableActions>
-                        <EditButton onClick={() => openEdit(s)} />
-                        {!s.isSystem && <DeleteButton onClick={() => setDeleteTarget(s)} />}
-                      </SettingsTableActions>
-                    </SettingsTableRow>
-                  ))}
-                </SettingsTableBody>
-              </SettingsTable>
-            </div>
-          </>
-        )}
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" data-testid="dosya-konu-liste">
+          <SettingsTable
+            loading={loading}
+            empty={filteredSubjects.length === 0}
+            emptyText={
+              search.trim()
+                ? 'Aramaya uyan konu bulunamadı.'
+                : 'Henüz dosya konusu tanımlanmamış.'
+            }
+          >
+            <SettingsTableHead>
+              <SettingsRowIndexTh className="w-16" />
+              <SettingsTableTh>Konu Adı</SettingsTableTh>
+              <SettingsTableTh>Hizmetler</SettingsTableTh>
+              <SettingsTableTh className="w-28">Durum</SettingsTableTh>
+              <SettingsTableTh />
+            </SettingsTableHead>
+            <SettingsTableBody>
+              {filteredSubjects.map((row, index) => (
+                <SettingsTableRow key={row.name}>
+                  <SettingsRowIndexTd index={index} />
+                  <SettingsTableTd>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium text-slate-900">{row.name}</span>
+                      {row.isSystem && (
+                        <span className="text-xs bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded-full">Sistem</span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-400 mt-0.5 font-mono">{row.code}</p>
+                  </SettingsTableTd>
+                  <SettingsTableTd>
+                    <div className="flex flex-wrap gap-1.5" data-testid="dosya-konu-hizmet-rozetleri">
+                      {row.services.map(({ tab }) => (
+                        <span
+                          key={tab.id}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700"
+                        >
+                          <span
+                            className="h-1.5 w-1.5 flex-shrink-0 rounded-full"
+                            style={{ background: tab.color }}
+                          />
+                          {tab.name}
+                        </span>
+                      ))}
+                    </div>
+                  </SettingsTableTd>
+                  <SettingsTableTd>
+                    <button type="button" onClick={() => void handleToggleStatus(row)}>
+                      <StatusBadge active={row.status === 'active'} />
+                    </button>
+                  </SettingsTableTd>
+                  <SettingsTableActions>
+                    <EditButton onClick={() => openEdit(row)} />
+                    {!row.isSystem && <DeleteButton onClick={() => setDeleteTarget(row)} />}
+                  </SettingsTableActions>
+                </SettingsTableRow>
+              ))}
+            </SettingsTableBody>
+          </SettingsTable>
+        </div>
       </div>
 
       <SettingsModal
         isOpen={showModal}
         onClose={() => setShowModal(false)}
-        title={editing ? 'Dosya Konusu Düzenle' : `Yeni ${activeTabMeta.name} Konusu`}
-        onSave={handleSave}
+        title={editing ? 'Dosya Konusu Düzenle' : 'Yeni Dosya Konusu'}
+        onSave={() => void handleSave()}
         saving={saving}
         error={error}
+        maxWidth="lg"
       >
-        {activeDepartment && (
-          <DepartmentContextBand
-            name={activeDepartment.name}
-            color={activeDepartment.color}
-            code={activeDepartment.code}
-            suffix="hattına eklenecek"
-          />
-        )}
+        <div>
+          <SettingsFieldLabel help="Sol menüdeki Asistans / Ek Hizmetler kırılımına göre işaretleyin. En az bir hizmet gerekir.">
+            Hizmetler *
+          </SettingsFieldLabel>
+          <div className="mt-1.5 space-y-2.5" data-testid="dosya-konu-hat-secimi">
+            {KONU_TAB_GROUPS.map((group) => (
+              <div key={group.label} className="rounded-lg border border-slate-200 overflow-hidden">
+                <div className="bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600">
+                  {group.label}
+                </div>
+                <div className="flex flex-wrap gap-2 bg-white px-3 py-2.5">
+                  {group.tabs.map((tab) => {
+                    const dept = resolveDepartment(departments, tab);
+                    const checked = form.lineIds.includes(tab.id);
+                    return (
+                      <label
+                        key={tab.id}
+                        className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm ${
+                          !dept
+                            ? 'cursor-not-allowed border-slate-100 text-slate-300'
+                            : checked
+                              ? 'cursor-pointer border-blue-300 bg-blue-50 text-blue-800'
+                              : 'cursor-pointer border-slate-200 text-slate-600'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          className="rounded accent-brand-600"
+                          checked={checked}
+                          disabled={!dept}
+                          onChange={() => toggleLine(tab.id)}
+                        />
+                        {tab.name}
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
         <div>
           <label className={labelCls}>Kod</label>
           <input
             className={`${inputCls} disabled:bg-slate-50`}
-            value={form.code}
+            value={editing ? form.code : 'Ad yazınca her hatta otomatik üretilir'}
             disabled
-            placeholder={editing ? 'KONU_KODU' : 'Ad yazınca otomatik üretilir'}
+            placeholder="Ad yazınca otomatik üretilir"
           />
         </div>
         <div>
@@ -394,14 +540,15 @@ export default function DosyaKonulariPage() {
                   p,
                   e.target.value,
                   !!editing,
-                  activeDepartment?.code ?? 'KONU',
+                  formDeptCode,
                 ),
               )
             }
             onBlur={() =>
-              setForm((p) => blurNameWithAutoCode(p, !!editing, activeDepartment?.code ?? 'KONU'))
+              setForm((p) => blurNameWithAutoCode(p, !!editing, formDeptCode))
             }
-            placeholder="Örn: Dahili Su, Yangın, Restorasyon"
+            placeholder="Örn. dahili su, yangın, restorasyon"
+            data-testid="dosya-konu-adi"
           />
         </div>
         {editing && (

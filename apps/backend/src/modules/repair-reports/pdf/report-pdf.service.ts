@@ -506,7 +506,8 @@ export class ReportPdfService {
           const salesTotal = itemSalesTotal(item);
           const unitPrice = isLumpsum ? (item.lumpSumPrice ?? 0) : item.salesUnitPrice;
           const qty = isLumpsum ? '—' : String(item.quantity);
-          const unit = isLumpsum ? 'Maktuen' : escHtml(item.unit);
+          const unitRaw = isLumpsum ? 'Maktuen' : String(item.unit ?? '').trim() || '—';
+          const unit = escHtml(unitRaw);
           const unitPriceStr = isLumpsum ? '—' : this.money(unitPrice);
           const catCode = (item.damageCategory ?? 'bina').toLowerCase();
           const catDotClass = catCode === 'esya'
@@ -530,7 +531,7 @@ export class ReportPdfService {
               <td class="mahal-cell">${escHtml(mahalBolge)}</td>
               <td class="job-desc-cell">${formatJobDescriptionCell(item)}</td>
               <td class="text-center">${qty}</td>
-              <td class="text-center">${unit}</td>
+              <td class="text-center unit-cell">${unit}</td>
               <td class="text-right">${this.money(supplierTotal)}</td>
               <td class="text-right">${this.money(salesTotal)}</td>
               <td class="text-right"><span class="${marginCls}">%${marginPct.toFixed(1)}</span></td>
@@ -546,7 +547,7 @@ export class ReportPdfService {
               <td class="job-desc-cell">${formatJobDescriptionCell(item, { includeDescription: false })}</td>
               <td class="desc-cell">${descNote ? escHtml(descNote) : '—'}</td>
               <td class="text-center">${qty}</td>
-              <td class="text-center">${unit}</td>
+              <td class="text-center unit-cell">${unit}</td>
               <td class="text-right">${unitPriceStr}</td>
               <td class="text-right amount-cell">${this.money(salesTotal)}</td>
             </tr>`;
@@ -562,24 +563,43 @@ export class ReportPdfService {
       return html;
     };
 
-    /** Üst kategori başlığı yok; bina/eşya toplamı özetten sonra basılır */
+    /**
+     * Üst kategori başlığı yok (hasar nedeni/iş grubu gibi yalnız toplam satırı).
+     * Bina / Eşya (Emtia) ayrımı varken her kovadan sonra kategori toplamı basılır.
+     */
     const appendCategorySection = (
-      items: ReportItem[],
+      part: { code: string; items: ReportItem[] },
+      withCategoryTotal: boolean,
     ): string => {
-      if (items.length === 0) return '';
-      return appendGroupedRows(items);
+      if (part.items.length === 0) return '';
+      let html = appendGroupedRows(part.items);
+      if (withCategoryTotal) {
+        const catTotal = part.items.reduce((s, i) => s + itemSalesTotal(i), 0);
+        html += `
+        <tr class="group-total-row category-total-row">
+          <td colspan="${subtotalColSpan}" class="text-right subtotal-label">${escHtml(pdfCategoryTotalLabel(part.code))}</td>
+          <td class="text-right subtotal-amount">${this.money(catTotal)}</td>
+        </tr>`;
+      }
+      return html;
     };
 
     const extraColSpan = viewType === 'internal' ? 10 : 9;
     const extraHeadingRow = extraCostItems.length
       ? `<tr class="extra-cost-heading-row"><td colspan="${extraColSpan}">${EXTRA_REPAIR_COST_HEADING}</td></tr>`
       : '';
-    const originalItemsHtml = originalCostItems.length === 0
-      ? ''
-      : partitionItemsByDamageCategory(originalCostItems).map((part) => appendCategorySection(part.items)).join('');
-    const extraItemsHtml = extraCostItems.length === 0
-      ? ''
-      : partitionItemsByDamageCategory(extraCostItems).map((part) => appendCategorySection(part.items)).join('');
+    const originalParts = partitionItemsByDamageCategory(originalCostItems);
+    const extraParts = partitionItemsByDamageCategory(extraCostItems);
+    const splitCategoriesInTable =
+      originalParts.length + extraParts.length >= 2
+      || originalParts.length >= 2
+      || extraParts.length >= 2;
+    const originalItemsHtml = originalParts
+      .map((part) => appendCategorySection(part, splitCategoriesInTable))
+      .join('');
+    const extraItemsHtml = extraParts
+      .map((part) => appendCategorySection(part, splitCategoriesInTable))
+      .join('');
     const itemsHtml =
       originalItemsHtml || extraItemsHtml
         ? `${originalItemsHtml}${extraHeadingRow}${extraItemsHtml}`
@@ -1192,6 +1212,18 @@ export class ReportPdfService {
     word-break: keep-all;
   }
 
+  /* Birim (Maktuen vb.) komşu hücreye taşmasın */
+  .items-table td.unit-cell {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    max-width: 3.2rem;
+    font-size: 7.5pt;
+    line-height: 1.25;
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+
   .items-table td:last-child { border-right: none; }
 
   .item-desc {
@@ -1237,6 +1269,13 @@ export class ReportPdfService {
     font-weight: 600;
     font-size: 9pt;
     color: #374151;
+  }
+  .group-total-row {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .category-total-row td {
+    background: #e8eef5 !important;
   }
 
   .subtotal-label { color: #475569; font-style: italic; }

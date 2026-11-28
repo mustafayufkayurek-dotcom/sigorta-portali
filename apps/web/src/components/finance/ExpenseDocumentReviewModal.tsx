@@ -7,6 +7,7 @@
  */
 import {
   EXPENSE_DOCUMENT_CONTINUE_REASON,
+  masrafBelgeNoDegistirEtiketi,
   type ExpenseDocumentDuplicateRow,
   type ExpenseDocumentReviewPayload,
   type ExpenseFileHakedisWarning,
@@ -19,6 +20,8 @@ export type ExpenseDocumentReviewModalProps = {
   open: boolean;
   review: ExpenseDocumentReviewPayload | null;
   saving?: boolean;
+  /** Formdaki Belge Türü — «Fiş No'yu Değiştir» etiketi buna göre. */
+  documentType?: string | null;
   onCancel: () => void;
   /** Belge no alanına dön; yeni numara yazılsın. */
   onEditDocumentNo: () => void;
@@ -97,6 +100,7 @@ export function ExpenseDocumentReviewModal({
   open,
   review,
   saving,
+  documentType,
   onCancel,
   onEditDocumentNo,
   onOpenExisting,
@@ -108,6 +112,7 @@ export function ExpenseDocumentReviewModal({
   const hakedis = review.hakedisWarnings ?? [];
   const firstDupId = duplicates[0]?.id;
   const hasDocs = duplicates.length > 0;
+  const editNoLabel = masrafBelgeNoDegistirEtiketi(documentType);
 
   return (
     <FinansModal
@@ -131,7 +136,7 @@ export function ExpenseDocumentReviewModal({
               testId="masraf-belge-iptal"
             />
             <FinansActionButton
-              label="Fiş No'yu Değiştir"
+              label={editNoLabel}
               variant="neutral"
               showPlus={false}
               onClick={onEditDocumentNo}

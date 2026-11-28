@@ -11,6 +11,8 @@ import {
   buildExpenseDocumentReviewPayload,
   expenseDocumentNosMatch,
   isValidExpenseDocumentOverrideReason,
+  masrafBelgeNoBasligi,
+  masrafBelgeNoDegistirEtiketi,
   normalizeExpenseDocumentNo,
   shouldReviewExpenseDocument,
 } from './expense-document-discipline.ts';
@@ -88,7 +90,7 @@ describe('masraf belge disiplini LOCK', () => {
     assert.match(ctrl, /document-review/);
     assert.match(dto, /documentConflictOverrideReason/);
     assert.match(popup, /Kaydetmeye Devam Et/);
-    assert.match(popup, /Fiş No'yu Değiştir/);
+    assert.match(popup, /masrafBelgeNoDegistirEtiketi/);
     assert.match(popup, /onEditDocumentNo/);
     assert.match(popup, /EXPENSE_DOCUMENT_CONTINUE_REASON/);
     assert.match(popup, /Vazgeç/);
@@ -102,13 +104,23 @@ describe('masraf belge disiplini LOCK', () => {
     assert.match(masraf, /masraf-belge-sahibi/);
     assert.match(masraf, /masraf-fis-no/);
     assert.match(masraf, /Belge Sahibi/);
-    assert.match(masraf, />\s*Fiş No\s*</);
+    assert.match(masraf, /masrafBelgeNoBasligi\(form\.documentType\)/);
+    assert.match(masraf, /MASRAF_BELGE_TURU_OPTIONS/);
     assert.match(claim, /ExpenseDocumentReviewModal/);
     assert.match(claim, /onEditDocumentNo/);
     assert.match(claim, /expenses\/document-review/);
     assert.match(claim, /claim-file-belge-sahibi/);
     assert.match(claim, /claim-file-fis-no/);
+    assert.match(claim, /masrafBelgeNoBasligi\(documentType\)/);
+    assert.match(claim, /MASRAF_BELGE_TURU_OPTIONS/);
     assert.match(shared, /kaydetmeye devam edebilirsiniz/i);
+    assert.match(shared, /MASRAF_BELGE_TURU_OPTIONS/);
+    assert.match(shared, /'Dekont'/);
+    assert.equal(masrafBelgeNoBasligi('Kasa Fişi'), 'Fiş No');
+    assert.equal(masrafBelgeNoBasligi('Fatura'), 'Fatura No');
+    assert.equal(masrafBelgeNoBasligi('Dekont'), 'Dekont No');
+    assert.equal(masrafBelgeNoBasligi(''), 'Fiş No');
+    assert.equal(masrafBelgeNoDegistirEtiketi('Dekont'), "Dekont No'yu Değiştir");
     // Sıra: Belge Sahibi → Tarih → Fiş No (Belge No eski yerinde kalmaz)
     const sahibiIdx = masraf.indexOf('masraf-belge-sahibi');
     const tarihIdx = masraf.indexOf('masraf-tarih-alan');

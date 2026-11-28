@@ -375,7 +375,24 @@ export class InboundRoutingService {
 
     const customerMatch = await this.resolveCustomer(extracted, message.fromName);
     const assistantCustomerMatch = await this.resolveAssistantCustomer(message.fromAddress);
-    const { city, district } = await this.resolveLocation(extracted.address);
+    const placeResolved = await this.resolveLocation(
+      [extracted.address, heuristic.districtHint, heuristic.cityHint]
+        .map((p) => String(p ?? '').trim())
+        .filter(Boolean)
+        .join(' · ') || null,
+    );
+    let city = placeResolved.city;
+    let district = placeResolved.district;
+    // Formda İlçe yazılıp adreste yoksa yine basılsın
+    if (!district?.trim() && heuristic.districtHint?.trim()) {
+      const hint = heuristic.districtHint.trim();
+      // «İstanbul / Kadıköy» gibi birleşik satırdan ilçe kopar
+      const slash = hint.split(/[/·|,]/).map((p) => p.trim()).filter(Boolean);
+      district = slash.length > 1 ? slash[slash.length - 1]! : hint;
+    }
+    if (!city?.trim() && heuristic.cityHint?.trim()) {
+      city = heuristic.cityHint.trim();
+    }
     const insuranceCompanyId = await this.resolveInsuranceCompanyId(extracted.policyNo);
     const departmentId = await this.resolveDepartmentId(message);
 

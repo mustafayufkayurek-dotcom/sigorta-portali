@@ -3,6 +3,27 @@
  * Dosya bağlı Hasar / Acil hakediş uyarısı kaydı kesmez; pencerede gösterilir.
  */
 
+/** Masraf formu Belge Türü — Ayarlar kataloğu değil; sabit seçenek. */
+export const MASRAF_BELGE_TURU_OPTIONS = ['Kasa Fişi', 'Fatura', 'Dekont'] as const;
+export type MasrafBelgeTuru = (typeof MASRAF_BELGE_TURU_OPTIONS)[number];
+
+/**
+ * Belge türüne göre numara alanı başlığı.
+ * Kasa Fişi → Fiş No · Fatura → Fatura No · Dekont → Dekont No
+ */
+export function masrafBelgeNoBasligi(documentType?: string | null): string {
+  const t = String(documentType ?? '').trim().toLocaleLowerCase('tr');
+  if (t === 'fatura') return 'Fatura No';
+  if (t === 'dekont') return 'Dekont No';
+  if (t === 'kasa fişi' || t === 'kasa fisi') return 'Fiş No';
+  return 'Fiş No';
+}
+
+/** Belge kontrol penceresi — «Fiş No'yu Değiştir» türüne göre. */
+export function masrafBelgeNoDegistirEtiketi(documentType?: string | null): string {
+  return `${masrafBelgeNoBasligi(documentType)}'yu Değiştir`;
+}
+
 export const EXPENSE_DOCUMENT_REVIEW_CODE = 'EXPENSE_DOCUMENT_REVIEW' as const;
 
 export const EXPENSE_DOCUMENT_DUPLICATE_MESSAGE =

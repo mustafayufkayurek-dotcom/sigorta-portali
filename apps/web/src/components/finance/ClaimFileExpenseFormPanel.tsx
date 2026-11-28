@@ -38,13 +38,16 @@ import { computeAlphabeticSortOrder } from '@/utils/definition-sort-order';
 import { ACIKLAMA_YARDIM } from '@/utils/aciklama-yardim';
 import { formatTryAmount } from '@/utils/format-try-amount';
 import {
+  MASRAF_BELGE_TURU_OPTIONS,
   financeOperationNo,
+  masrafBelgeNoBasligi,
   mergeMasrafOdemeKaynaklari,
   masrafPendingVendorOptionId,
   normalizeMasrafAciklamaForSave,
   parseMasrafPendingVendorId,
   resolveFinansIslemTarihiDonemDurum,
   type ExpenseDocumentReviewPayload,
+  type MasrafBelgeTuru,
 } from '@sigorta/shared';
 import { FinansTarihDonemUyariIkon } from '@/components/finance/FinansTarihDonemUyariIkon';
 import { pushFinansVerimlilikAnalizUyari } from '@/utils/finans-verimlilik-analiz-uyari';
@@ -118,7 +121,7 @@ export function ClaimFileExpenseFormPanel({
   const [categoryDraftError, setCategoryDraftError] = useState('');
   const [categoryDraftSaving, setCategoryDraftSaving] = useState(false);
   const [description, setDescription] = useState('');
-  const [documentType, setDocumentType] = useState<'' | 'Kasa Fişi' | 'Fatura'>('');
+  const [documentType, setDocumentType] = useState<'' | MasrafBelgeTuru>('');
   const [documentOwner, setDocumentOwner] = useState('');
   const [documentNo, setDocumentNo] = useState('');
   const [amount, setAmount] = useState('');
@@ -285,7 +288,11 @@ export function ClaimFileExpenseFormPanel({
       setExpenseCategoryId(draft.expenseCategoryId || '');
       setPartyAccountId(draft.partyAccountId || '');
       setDescription(draft.description || '');
-      setDocumentType((draft.documentType as '' | 'Kasa Fişi' | 'Fatura') || '');
+      setDocumentType(
+        (MASRAF_BELGE_TURU_OPTIONS as readonly string[]).includes(draft.documentType)
+          ? (draft.documentType as MasrafBelgeTuru)
+          : '',
+      );
       setDocumentOwner(draft.documentOwner || '');
       setDocumentNo(draft.documentNo || '');
       setAmount(draft.amount || '');
@@ -874,13 +881,16 @@ export function ClaimFileExpenseFormPanel({
               className={inputCls}
               value={documentType}
               onChange={(e) =>
-                setDocumentType(e.target.value as '' | 'Kasa Fişi' | 'Fatura')
+                setDocumentType(e.target.value as '' | MasrafBelgeTuru)
               }
               data-testid="claim-file-belge-turu"
             >
               <option value="">Seçiniz...</option>
-              <option value="Kasa Fişi">Kasa Fişi</option>
-              <option value="Fatura">Fatura</option>
+              {MASRAF_BELGE_TURU_OPTIONS.map((opt) => (
+                <option key={opt} value={opt}>
+                  {opt}
+                </option>
+              ))}
             </select>
           </div>
           <div>
@@ -935,7 +945,7 @@ export function ClaimFileExpenseFormPanel({
 
         <div>
           <label className={labelCls} htmlFor="claim-file-fis-no">
-            Fiş No
+            {masrafBelgeNoBasligi(documentType)}
           </label>
           <input
             id="claim-file-fis-no"
@@ -1279,6 +1289,7 @@ export function ClaimFileExpenseFormPanel({
         open={Boolean(docReview)}
         review={docReview}
         saving={saving}
+        documentType={documentType}
         onCancel={() => {
           setDocReview(null);
           setPendingSaveMode(null);

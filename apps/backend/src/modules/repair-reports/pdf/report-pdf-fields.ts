@@ -326,9 +326,10 @@ export function allocateExternalColWidths(
   const cause = 10;
   const mahal = maxMahal <= 10 ? 8 : maxMahal <= 18 ? 10 : 12;
   const qty = 5;
-  const unit = 6;
+  /** Maktuen / Adet taşmasın — 6% dar kalıyordu */
+  const unit = 8;
   const price = 8;
-  const amount = 13;
+  const amount = 12;
   const flex = 100 - group - cause - mahal - qty - unit - price - amount;
   const jobWeight = Math.max(maxJob, 8);
   const descWeight = Math.max(maxDesc, 6);

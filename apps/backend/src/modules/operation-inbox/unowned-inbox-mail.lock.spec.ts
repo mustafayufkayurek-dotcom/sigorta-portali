@@ -26,6 +26,9 @@ describe('sahiplenilmemiş gelen kutu maili LOCK', () => {
     assert.equal(smartInboxFileSubject(RAW, null), 'Konut Anahtar');
     assert.equal(smartInboxFileSubject(RAW, 'Konut Anahtar'), 'Konut Anahtar');
     assert.equal(smartInboxFileSubject(RAW, RAW), 'Konut Anahtar');
+    // AI placeholder konusu ham Remed satırını kesmez
+    assert.equal(smartInboxFileSubject(RAW, 'İhbar'), 'Konut Anahtar');
+    assert.equal(smartInboxFileSubject(RAW, 'Belirtilmemiş'), 'Konut Anahtar');
   });
 
   it('özet sırası dosya numarası, müşteri, sigortalı, konu ve ildir', () => {
@@ -65,6 +68,18 @@ describe('sahiplenilmemiş gelen kutu maili LOCK', () => {
     assert.equal(rows[4]?.value, 'Çankaya · Ankara');
   });
 
+  it('il var ilçe yoksa zincirden ilçeyi tamamlar', () => {
+    const place = threadFilePlace(
+      { city: 'İstanbul', district: null },
+      [{ city: 'İstanbul', district: 'Üsküdar' }, { city: 'Ankara', district: 'Çankaya' }],
+    );
+    assert.deepEqual(place, { city: 'İstanbul', district: 'Üsküdar' });
+    assert.equal(
+      unownedInboxSummaryRows({ city: place.city, district: place.district })[4]?.value,
+      'Üsküdar · İstanbul',
+    );
+  });
+
   it('il ve ilçe ilçe · il biçimindedir', () => {
     const rows = unownedInboxSummaryRows({
       city: 'İSTANBUL',
@@ -93,7 +108,8 @@ describe('sahiplenilmemiş gelen kutu maili LOCK', () => {
     assert.equal(unownedInboxHasSummaryFacts({}), false);
     assert.equal(unownedInboxHasSummaryFacts({ rawSubject: 'Masak Evrakları' }), false);
     assert.equal(unownedInboxHasSummaryFacts({ fileNo: 'RCS-1' }), true);
-    assert.equal(unownedInboxHasSummaryFacts({ insuredName: 'Ali Veli' }), true);
+    // Yalnız sigortalı adı yetmez — boş özet maili gitmesin
+    assert.equal(unownedInboxHasSummaryFacts({ insuredName: 'Ali Veli' }), false);
     assert.equal(unownedInboxHasSummaryFacts({ customerName: 'Remed' }), true);
     const src = readFileSync(join(here, 'operation-inbox-notification.service.ts'), 'utf8');
     const start = src.indexOf('async notifyUnownedEscalation');
@@ -128,5 +144,7 @@ describe('sahiplenilmemiş gelen kutu maili LOCK', () => {
     assert.match(routing, /fileNo:\s*suggestion\.mailFields\?\.fileNo/);
     assert.match(routing, /fromDisplayName/);
     assert.match(routing, /asistans_firmasi/);
+    assert.match(routing, /districtHint/);
+    assert.match(routing, /cityHint/);
   });
 });
