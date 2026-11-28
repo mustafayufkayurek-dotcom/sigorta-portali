@@ -11,6 +11,9 @@ import { fileURLToPath } from 'node:url';
 import {
   smartInboxFileSubject,
   threadFilePlace,
+  unownedInboxCustomerFromDisplayName,
+  unownedInboxCustomerFromFileNo,
+  unownedInboxCustomerName,
   unownedInboxHasSummaryFacts,
   unownedInboxSummaryRows,
 } from './unowned-inbox-mail.ts';
@@ -98,5 +101,32 @@ describe('sahiplenilmemiş gelen kutu maili LOCK', () => {
     const body = src.slice(start, end);
     assert.match(body, /if \(!unownedInboxHasSummaryFacts/);
     assert.match(body, /return;/);
+  });
+
+  it('RCS dosyada CRM düşse de Müşteri Adı Remed Assistance dolar', () => {
+    assert.equal(unownedInboxCustomerFromFileNo('RCS-20261955513'), 'Remed Assistance');
+    assert.equal(unownedInboxCustomerFromFileNo('2026YE1809/1'), null);
+    assert.equal(
+      unownedInboxCustomerName({ fileNo: 'RCS-20261955513' }),
+      'Remed Assistance',
+    );
+    assert.equal(
+      unownedInboxCustomerName({
+        assistantName: null,
+        customerName: null,
+        fileNo: 'RCS-20261955513',
+        fromDisplayName: 'Safran BH-Hasar Operasyon',
+      }),
+      'Remed Assistance',
+    );
+    assert.equal(
+      unownedInboxCustomerFromDisplayName('Safran BH-Hasar Operasyon'),
+      'Safran BH',
+    );
+    const routing = readFileSync(join(here, 'inbound-routing.service.ts'), 'utf8');
+    assert.match(routing, /unownedInboxCustomerName\(\{/);
+    assert.match(routing, /fileNo:\s*suggestion\.mailFields\?\.fileNo/);
+    assert.match(routing, /fromDisplayName/);
+    assert.match(routing, /asistans_firmasi/);
   });
 });

@@ -54,6 +54,10 @@ export interface InboundRoutingSuggestion {
   insuredPhone?: string | null;
   /** Mail + heuristic birleşik alanlar — modal ön-dolum / manuel düzeltme */
   mailFields?: InboundMailFields | null;
+  /** Formdan çıkan sigorta şirketi adı (müşteri adı yedeği) */
+  insurerName?: string | null;
+  /** Gönderen görünen adı (CRM düşerse müşteri yedeği) */
+  fromDisplayName?: string | null;
   warnings: string[];
   confidence: number;
   reasons: string[];
@@ -485,6 +489,8 @@ export class InboundRoutingService {
       insuredName: extracted.customerName?.trim() || null,
       insuredPhone: extracted.phone?.trim() || null,
       mailFields,
+      insurerName: heuristic.insurer?.trim() || null,
+      fromDisplayName: message.fromName?.trim() || null,
       warnings,
       confidence: Math.round(confidence * 100) / 100,
       reasons,
@@ -706,7 +712,9 @@ export class InboundRoutingService {
 
     const assistantName = suggestion.assistantCustomerMatch.status === 'found'
       ? suggestion.assistantCustomerMatch.customer?.name
-      : null;
+      : suggestion.assistantCustomerMatch.status === 'ambiguous'
+        ? suggestion.assistantCustomerMatch.candidates?.[0]?.name
+        : null;
     const matchedCustomer = suggestion.customerMatch.status === 'found'
       ? suggestion.customerMatch.customer?.name
       : null;
@@ -725,6 +733,9 @@ export class InboundRoutingService {
       customerName: unownedInboxCustomerName({
         assistantName,
         customerName: matchedCustomer,
+        fileNo: suggestion.mailFields?.fileNo,
+        insurerName: suggestion.insurerName,
+        fromDisplayName: suggestion.fromDisplayName || message.fromName,
       }),
       insuredName: suggestion.mailFields?.insuredName || suggestion.insuredName,
       fileSubject: suggestion.mailFields?.fileSubject,
@@ -825,7 +836,7 @@ export class InboundRoutingService {
       if (!profile.match(addr)) continue;
       const where: Prisma.CustomerWhereInput = {
         entityType: 'corporate',
-        subType: 'asistan_firmasi',
+        subType: { in: ['asistan_firmasi', 'asistans_firmasi'] },
         status: 'active',
         OR: [],
       };
@@ -833,16 +844,17 @@ export class InboundRoutingService {
         (where.OR as Prisma.CustomerWhereInput[]).push({ taxNumber: profile.taxNumber });
       }
       if (profile.nameHint) {
-        (where.OR as Prisma.CustomerWhereInput[]).push({
-          companyName: { contains: profile.nameHint, mode: 'insensitive' },
-        });
+        (where.OR as Prisma.CustomerWhereInput[]).push(
+          { companyName: { contains: profile.nameHint, mode: 'insensitive' } },
+          { shortName: { contains: profile.nameHint, mode: 'insensitive' } },
+        );
       }
       const rows = await this.prisma.customer.findMany({
         where,
-        select: { id: true, companyName: true, fullName: true },
+        select: { id: true, companyName: true, fullName: true, shortName: true },
         take: 5,
       });
-      const mapped = this.mapAssistantCustomerRows(rows);
+      const mapped = this.mapAssistantCustomerRows(rows, profile.nameHint);
       if (mapped) return mapped;
     }
 
@@ -850,7 +862,7 @@ export class InboundRoutingService {
     const byEmail = await this.prisma.customer.findMany({
       where: {
         entityType: 'corporate',
-        subType: 'asistan_firmasi',
+        subType: { in: ['asistan_firmasi', 'asistans_firmasi'] },
         status: 'active',
         OR: [
           { email: { equals: addr, mode: 'insensitive' } },
@@ -867,7 +879,7 @@ export class InboundRoutingService {
           },
         ],
       },
-      select: { id: true, companyName: true, fullName: true },
+      select: { id: true, companyName: true, fullName: true, shortName: true },
       take: 5,
     });
     const mappedEmail = this.mapAssistantCustomerRows(byEmail);
@@ -877,24 +889,47 @@ export class InboundRoutingService {
   }
 
   private mapAssistantCustomerRows(
-    rows: Array<{ id: string; companyName: string | null; fullName: string | null }>,
+    rows: Array<{
+      id: string;
+      companyName: string | null;
+      fullName: string | null;
+      shortName?: string | null;
+    }>,
+    nameHint?: string,
   ): CustomerMatchResult | null {
+    const label = (row: { companyName: string | null; fullName: string | null; shortName?: string | null }) =>
+      row.shortName?.trim()
+      || row.companyName?.trim()
+      || row.fullName?.trim()
+      || 'Asistan Firması';
+
     if (rows.length === 1) {
       const row = rows[0];
       return {
         status: 'found',
-        customer: {
-          id: row.id,
-          name: row.companyName ?? row.fullName ?? 'Asistan Firması',
-        },
+        customer: { id: row.id, name: label(row) },
       };
     }
     if (rows.length > 1) {
+      const hint = nameHint?.trim().toLocaleLowerCase('tr-TR');
+      if (hint) {
+        const preferred = rows.find((row) => {
+          const hay = `${row.shortName ?? ''} ${row.companyName ?? ''} ${row.fullName ?? ''}`
+            .toLocaleLowerCase('tr-TR');
+          return hay.includes(hint);
+        });
+        if (preferred) {
+          return {
+            status: 'found',
+            customer: { id: preferred.id, name: label(preferred) },
+          };
+        }
+      }
       return {
         status: 'ambiguous',
         candidates: rows.map((row) => ({
           id: row.id,
-          name: row.companyName ?? row.fullName ?? 'Asistan Firması',
+          name: label(row),
         })),
       };
     }

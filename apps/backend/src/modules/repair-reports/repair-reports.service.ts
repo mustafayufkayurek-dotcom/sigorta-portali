@@ -1782,15 +1782,26 @@ export class RepairReportsService {
       ...photoAttachments,
     ]);
     const money = (n: number) => `${Math.round(n).toLocaleString('tr-TR')} ₺`;
-    const waLines = [
-      `Onay bekleyen rapor ${report.reportNo}`,
-      `Dosya ${report.claimFile?.fileNo ?? ''}`,
-      `Satış ${money(totalSales)} · Maliyet ${money(totalCost)} · Kâr ${money(totalSales - totalCost)}`,
-      lineSummary,
-      'Resimler mailde ve panelde.',
-    ]
-      .filter(Boolean)
-      .join('\n');
+    const inspectionReport = isInspectionServiceKind(report.claimFile?.serviceKind);
+    const managerCustomerName = claimApprovalCustomerDisplayName(report.claimFile?.customer);
+    const waLines = inspectionReport
+      ? [
+          `Rapor İncelemenizi Bekliyor`,
+          `Dosya ${report.claimFile?.fileNo ?? ''}`,
+          managerCustomerName ? `Müşteri ${managerCustomerName}` : '',
+          'Rapor paneldedir.',
+        ]
+          .filter(Boolean)
+          .join('\n')
+      : [
+          `Onay bekleyen rapor ${report.reportNo}`,
+          `Dosya ${report.claimFile?.fileNo ?? ''}`,
+          `Satış ${money(totalSales)} · Maliyet ${money(totalCost)} · Kâr ${money(totalSales - totalCost)}`,
+          lineSummary,
+          'Resimler mailde ve panelde.',
+        ]
+          .filter(Boolean)
+          .join('\n');
 
     const approvers = await this.getApprovers();
     for (const approver of approvers) {
@@ -1798,8 +1809,10 @@ export class RepairReportsService {
       await this.createNotification(
         approver.id,
         'report_approval_requested',
-        'Onay Bekleyen Rapor',
-        `${report.reportNo} numaralı rapor onayınızı bekliyor.`,
+        inspectionReport ? 'Rapor İncelemenizi Bekliyor' : 'Onay Bekleyen Rapor',
+        inspectionReport
+          ? `${report.claimFile?.fileNo ?? report.reportNo} numaralı rapor incelemenizi bekliyor.`
+          : `${report.reportNo} numaralı rapor onayınızı bekliyor.`,
         reportId,
       );
       if (this.claimEventEmail && approver.email) {
@@ -1814,6 +1827,8 @@ export class RepairReportsService {
           salesLabel: money(totalSales),
           costLabel: money(totalCost),
           profitLabel: money(totalSales - totalCost),
+          inspection: inspectionReport,
+          customerName: managerCustomerName,
           attachments: managerAttachments,
         });
         if (!managerMail.sent) {

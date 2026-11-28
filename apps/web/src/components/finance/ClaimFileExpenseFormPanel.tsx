@@ -908,11 +908,6 @@ export function ClaimFileExpenseFormPanel({
                 <option key={item} value={item} />
               ))}
             </datalist>
-            <MasrafHatirlaChips
-              items={belgeSahibiHatirla}
-              testId="claim-file-belge-sahibi-hatirla-liste"
-              onPick={setDocumentOwner}
-            />
           </div>
         </div>
 

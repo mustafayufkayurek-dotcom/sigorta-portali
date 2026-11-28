@@ -568,7 +568,7 @@ export class ClaimEventEmailService {
     );
   }
 
-  /** Yönetici onayı — özet + resim ekleri. */
+  /** Yönetici onayı — özet + resim ekleri. Hasar Tespit: yalnız Dosya No + Müşteri Bilgileri. */
   async onManagerApprovalRequested(params: {
     recipientEmail: string;
     recipientName?: string | null;
@@ -580,25 +580,39 @@ export class ClaimEventEmailService {
     salesLabel: string;
     costLabel: string;
     profitLabel: string;
+    /** Hasar Tespit dosyası — onarım satış/maliyet satırları basılmaz */
+    inspection?: boolean;
+    customerName?: string | null;
     attachments?: Array<{ filename: string; content: Buffer; contentType?: string }>;
   }) {
     const to = params.recipientEmail?.trim();
     if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
       return { sent: false as const, errorMsg: 'Yönetici e-postası yok' };
     }
+    const inspection = Boolean(params.inspection);
+    const customerLabel = String(params.customerName ?? '').trim() || '—';
     const html = buildNotificationEmailHtml({
-      title: 'Rapor onayınızı bekliyor',
-      preheader: `${params.reportNo} onay kuyruğunda.`,
+      title: inspection ? 'Rapor İncelemenizi Bekliyor' : 'Rapor onayınızı bekliyor',
+      preheader: inspection
+        ? `${params.fileNo} inceleme kuyruğunda.`
+        : `${params.reportNo} onay kuyruğunda.`,
       greeting: params.recipientName ? `Sayın ${params.recipientName},` : undefined,
-      bodyNote: 'Özet aşağıda. İç rapor PDF ve resimler ekte; yoksa panelden bakın.',
-      rows: [
-        { label: 'Dosya No', value: params.fileNo },
-        { label: 'Rapor No', value: params.reportNo },
-        { label: 'Satış', value: params.salesLabel },
-        { label: 'Maliyet', value: params.costLabel },
-        { label: 'Kâr', value: params.profitLabel },
-        { label: 'İş kalemleri', value: params.lineSummary || '—' },
-      ],
+      bodyNote: inspection
+        ? 'Özet aşağıda. Rapor paneldedir; incelemenizi bekliyor.'
+        : 'Özet aşağıda. İç rapor PDF ve resimler ekte; yoksa panelden bakın.',
+      rows: inspection
+        ? [
+            { label: 'Dosya No', value: params.fileNo },
+            { label: 'Müşteri Bilgileri', value: customerLabel },
+          ]
+        : [
+            { label: 'Dosya No', value: params.fileNo },
+            { label: 'Rapor No', value: params.reportNo },
+            { label: 'Satış', value: params.salesLabel },
+            { label: 'Maliyet', value: params.costLabel },
+            { label: 'Kâr', value: params.profitLabel },
+            { label: 'İş kalemleri', value: params.lineSummary || '—' },
+          ],
       actionUrl: buildPanelUrl(this.appUrl, panelOnarimRaporuPath(params.claimFileId, params.reportId)),
       actionLabel: 'Raporu Aç',
     });
@@ -609,7 +623,10 @@ export class ClaimEventEmailService {
       content: a.content,
       contentType: a.contentType,
     }));
-    return this.email.sendEmail(to, `Onay bekleyen rapor: ${params.reportNo}`, html, {
+    const subject = inspection
+      ? `Rapor İncelemenizi Bekliyor: ${params.fileNo}`
+      : `Onay bekleyen rapor: ${params.reportNo}`;
+    return this.email.sendEmail(to, subject, html, {
       attachments,
     });
   }

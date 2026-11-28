@@ -1421,10 +1421,9 @@ export default function MasraflarPage() {
         description: plainMasrafDescription(form.description),
         receiptDocumentType: form.documentMode === 'belgeli' ? (form.documentType || null) : null,
         receiptDocumentNo: form.documentMode === 'belgeli' ? (form.documentNo.trim() || null) : null,
-        receiptDocumentOwner:
-          form.documentMode === 'belgeli'
-            ? (form.documentOwner.trim() ? toTitleCaseTR(form.documentOwner.trim()) : null)
-            : null,
+        receiptDocumentOwner: form.documentOwner.trim()
+          ? toTitleCaseTR(form.documentOwner.trim())
+          : null,
         vatIncluded: true,
         hasTaxDocument: hasTaxDocumentFromMode(form.documentMode),
         date: dateIso,
@@ -1518,7 +1517,7 @@ export default function MasraflarPage() {
 
       const remembered = rememberMasrafAciklama(form.description);
       setAciklamaHatirla(remembered);
-      if (form.documentMode === 'belgeli' && form.documentOwner.trim()) {
+      if (form.documentOwner.trim()) {
         setBelgeSahibiHatirla(rememberMasrafBelgeSahibi(form.documentOwner));
       }
 
@@ -1726,6 +1725,9 @@ export default function MasraflarPage() {
         if (!line.vatRate) blockers.push(`${label}KDV oranı seçin`);
       });
     }
+    if (form.documentMode === 'belgesiz' && !form.documentOwner.trim()) {
+      blockers.push('Belge sahibi yazın');
+    }
     if (!form.description.trim()) blockers.push('Açıklama yazın');
     const dateIso = normalizeTrDateValue(form.date);
     if (!isCompleteTrDateValue(dateIso)) {
@@ -1744,6 +1746,8 @@ export default function MasraflarPage() {
     form.expensePlan,
     form.date,
     form.description,
+    form.documentMode,
+    form.documentOwner,
     formFileEligible,
     kalemSatirlari,
     lineNeedsSubgroup,
@@ -2795,7 +2799,6 @@ export default function MasraflarPage() {
                           ...f,
                           documentMode: opt.id,
                           documentType: opt.id === 'belgesiz' ? '' : f.documentType,
-                          documentOwner: opt.id === 'belgesiz' ? '' : f.documentOwner,
                           documentNo: opt.id === 'belgesiz' ? '' : f.documentNo,
                         }))
                       }
@@ -2851,70 +2854,66 @@ export default function MasraflarPage() {
             ) : null}
 
             {form.documentMode === 'belgeli' ? (
-              <>
-                <div>
-                  <FieldLabel htmlFor="finans-masraf-belge-turu" className={fieldLabelCls}>
-                    Belge Türü
-                    {form.expenseLane === 'harici' ? requiredHint : null}
-                  </FieldLabel>
-                  <select
-                    id="finans-masraf-belge-turu"
-                    className={inputCls}
-                    value={form.documentType}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        documentType: e.target.value as typeof form.documentType,
-                      })
-                    }
-                    data-testid="masraf-belge-turu"
-                  >
-                    <option value="">Seçiniz...</option>
-                    {BELGE_TURU_OPTIONS.map((opt) => (
-                      <option key={opt} value={opt}>
-                        {opt}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <FieldLabel
-                    htmlFor="finans-masraf-belge-sahibi"
-                    className={fieldLabelCls}
-                    help="Fiş veya faturadaki satıcı / ünvan. Son yazdıklarınız hatırlanır; listeden seçebilirsiniz. Kamerayla okuyunca buraya düşer."
-                  >
-                    Belge Sahibi
-                  </FieldLabel>
-                  <input
-                    id="finans-masraf-belge-sahibi"
-                    className={inputCls}
-                    list="finans-masraf-belge-sahibi-hatirla"
-                    placeholder="Örn. manav"
-                    value={form.documentOwner}
-                    onChange={(e) => setForm({ ...form, documentOwner: e.target.value })}
-                    onBlur={() => {
-                      setForm((f) => {
-                        const v = f.documentOwner.trim();
-                        if (!v) return f;
-                        const next = toTitleCaseTR(v);
-                        return next === f.documentOwner ? f : { ...f, documentOwner: next };
-                      });
-                    }}
-                    data-testid="masraf-belge-sahibi"
-                    autoComplete="off"
-                  />
-                  <datalist id="finans-masraf-belge-sahibi-hatirla">
-                    {belgeSahibiHatirla.map((item) => (
-                      <option key={item} value={item} />
-                    ))}
-                  </datalist>
-                  <MasrafHatirlaChips
-                    items={belgeSahibiHatirla}
-                    testId="masraf-belge-sahibi-hatirla-liste"
-                    onPick={(value) => setForm((f) => ({ ...f, documentOwner: value }))}
-                  />
-                </div>
-              </>
+              <div>
+                <FieldLabel htmlFor="finans-masraf-belge-turu" className={fieldLabelCls}>
+                  Belge Türü
+                  {form.expenseLane === 'harici' ? requiredHint : null}
+                </FieldLabel>
+                <select
+                  id="finans-masraf-belge-turu"
+                  className={inputCls}
+                  value={form.documentType}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      documentType: e.target.value as typeof form.documentType,
+                    })
+                  }
+                  data-testid="masraf-belge-turu"
+                >
+                  <option value="">Seçiniz...</option>
+                  {BELGE_TURU_OPTIONS.map((opt) => (
+                    <option key={opt} value={opt}>
+                      {opt}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
+
+            {form.documentMode === 'belgeli' ? (
+              <div>
+                <FieldLabel
+                  htmlFor="finans-masraf-belge-sahibi"
+                  className={fieldLabelCls}
+                  help="Fiş veya faturadaki satıcı / ünvan. Yazarken önceki kayıtlar önerilir; alanın altında isim şeridi basılmaz."
+                >
+                  Belge Sahibi
+                </FieldLabel>
+                <input
+                  id="finans-masraf-belge-sahibi"
+                  className={inputCls}
+                  list="finans-masraf-belge-sahibi-hatirla"
+                  placeholder="Örn. manav"
+                  value={form.documentOwner}
+                  onChange={(e) => setForm({ ...form, documentOwner: e.target.value })}
+                  onBlur={() => {
+                    setForm((f) => {
+                      const v = f.documentOwner.trim();
+                      if (!v) return f;
+                      const next = toTitleCaseTR(v);
+                      return next === f.documentOwner ? f : { ...f, documentOwner: next };
+                    });
+                  }}
+                  data-testid="masraf-belge-sahibi"
+                  autoComplete="off"
+                />
+                <datalist id="finans-masraf-belge-sahibi-hatirla">
+                  {belgeSahibiHatirla.map((item) => (
+                    <option key={item} value={item} />
+                  ))}
+                </datalist>
+              </div>
             ) : null}
 
             <div data-testid="masraf-tarih-alan">
@@ -2939,6 +2938,41 @@ export default function MasraflarPage() {
                 onChange={(date) => setForm({ ...form, date })}
               />
             </div>
+
+            {form.documentMode === 'belgesiz' ? (
+              <div data-testid="masraf-belgesiz-belge-sahibi-alan">
+                <FieldLabel
+                  htmlFor="finans-masraf-belge-sahibi"
+                  className={fieldLabelCls}
+                  help="Belgesiz masrafta ödemenin yapıldığı kişi veya ünvan. Alanın altında isim şeridi basılmaz."
+                >
+                  Belge Sahibi {requiredHint}
+                </FieldLabel>
+                <input
+                  id="finans-masraf-belge-sahibi"
+                  className={inputCls}
+                  list="finans-masraf-belge-sahibi-hatirla"
+                  placeholder="Örn. usta adı"
+                  value={form.documentOwner}
+                  onChange={(e) => setForm({ ...form, documentOwner: e.target.value })}
+                  onBlur={() => {
+                    setForm((f) => {
+                      const v = f.documentOwner.trim();
+                      if (!v) return f;
+                      const next = toTitleCaseTR(v);
+                      return next === f.documentOwner ? f : { ...f, documentOwner: next };
+                    });
+                  }}
+                  data-testid="masraf-belge-sahibi"
+                  autoComplete="off"
+                />
+                <datalist id="finans-masraf-belge-sahibi-hatirla">
+                  {belgeSahibiHatirla.map((item) => (
+                    <option key={item} value={item} />
+                  ))}
+                </datalist>
+              </div>
+            ) : null}
 
             {form.documentMode === 'belgeli' ? (
               <div>
@@ -2987,17 +3021,41 @@ export default function MasraflarPage() {
                       <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
                         {kalemSatirlari.length > 1 ? `${idx + 1}. Satır` : 'Masraf Kalemi'}
                       </p>
-                      {kalemSatirlari.length > 1 && !editId ? (
+                      {!editId ? (
                         <button
                           type="button"
                           tabIndex={-1}
                           className="text-xs font-medium text-rose-700 hover:underline"
                           data-testid={`masraf-kalem-satir-sil-${idx + 1}`}
                           onClick={() => {
-                            setKalemSatirlari((rows) => rows.filter((r) => r.key !== line.key));
+                            setKalemSatirlari((rows) => {
+                              if (rows.length <= 1) {
+                                const cleared = newMasrafKalemSatiri();
+                                setForm((f) => ({
+                                  ...f,
+                                  expenseCategoryParentId: '',
+                                  expenseCategoryId: '',
+                                  amount: '',
+                                  vatRate: cleared.vatRate,
+                                }));
+                                return [cleared];
+                              }
+                              const next = rows.filter((r) => r.key !== line.key);
+                              const first = next[0];
+                              if (first) {
+                                setForm((f) => ({
+                                  ...f,
+                                  expenseCategoryParentId: first.expenseCategoryParentId,
+                                  expenseCategoryId: first.expenseCategoryId,
+                                  amount: first.amount,
+                                  vatRate: first.vatRate,
+                                }));
+                              }
+                              return next;
+                            });
                           }}
                         >
-                          Satırı Kaldır
+                          {kalemSatirlari.length > 1 ? 'Satırı Kaldır' : 'Satırı Temizle'}
                         </button>
                       ) : null}
                     </div>

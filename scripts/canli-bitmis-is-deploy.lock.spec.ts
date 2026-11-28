@@ -171,6 +171,7 @@ describe('canlı bitmiş iş kilit kapısı LOCK', () => {
       'claim-notification-at.lock.spec',
       'inbox-sync-single-run.lock.spec',
       'hasar-tespit-acilis-email.lock.spec',
+      'hasar-tespit-manager-mail.lock.spec',
       'hasar-tespit-hizmet-bedeli.lock.spec',
       'report-image-shared-key.lock.spec',
       'hasar-tespit-bedel.lock.spec',

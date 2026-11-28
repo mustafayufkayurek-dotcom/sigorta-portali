@@ -68,4 +68,26 @@ describe('Masraf modal katman LOCK', () => {
       /Tedarikçiler’deki aktif kartlar burada listelenir[\s\S]{0,40}<\/p>/,
     );
   });
+
+  it('Belgesiz masrafta tarih yanında Belge Sahibi istenir; altta isim şeridi yok', () => {
+    assert.match(masraf, /masraf-belgesiz-belge-sahibi-alan/);
+    assert.match(masraf, /documentMode === 'belgesiz' && !form\.documentOwner\.trim\(\)/);
+    assert.match(masraf, /Belge sahibi yazın/);
+    assert.doesNotMatch(masraf, /Ödeme Yapılan/);
+    assert.doesNotMatch(masraf, /masraf-belge-sahibi-hatirla-liste/);
+    assert.doesNotMatch(
+      masraf,
+      /MasrafHatirlaChips[\s\S]{0,120}masraf-belge-sahibi/,
+    );
+  });
+
+  it('Masraf satırı tek başına da temizlenir / kaldırılır', () => {
+    assert.match(masraf, /masraf-kalem-satir-sil-/);
+    assert.match(masraf, /Satırı Temizle/);
+    assert.match(masraf, /Satırı Kaldır/);
+    assert.doesNotMatch(
+      masraf,
+      /kalemSatirlari\.length > 1 && !editId/,
+    );
+  });
 });

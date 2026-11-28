@@ -79,12 +79,49 @@ export function unownedInboxHasSummaryFacts(facts: UnownedInboxMailFacts): boole
   return false;
 }
 
+/**
+ * Dosya no markasından müşteri firması.
+ * RCS-* Remed ihbarıdır; CRM eşleşmesi düşse de Müşteri Adı boş kalmaz.
+ */
+export function unownedInboxCustomerFromFileNo(fileNo?: string | null): string | null {
+  const n = String(fileNo ?? '').trim().toUpperCase();
+  if (/^RCS-/.test(n)) return 'Remed Assistance';
+  return null;
+}
+
+/** Gönderen görünen adından operasyon eki temizlenir (Safran BH-Hasar Operasyon → Safran BH). */
+export function unownedInboxCustomerFromDisplayName(fromName?: string | null): string | null {
+  let text = String(fromName ?? '').trim();
+  if (!text) return null;
+  text = text
+    .replace(/\s*[-–—]\s*Hasar\s+Operasyon.*$/i, '')
+    .replace(/\s+Hasar\s+Operasyon.*$/i, '')
+    .replace(/\s*[-–—]\s*Acil\s+Operasyon.*$/i, '')
+    .trim();
+  if (!text || text.length < 2) return null;
+  if (/@/.test(text)) return null;
+  return text;
+}
+
+/**
+ * Sahiplenilmemiş özet Müşteri Adı sırası:
+ * asistan CRM → müşteri CRM → RCS markası → sigorta şirketi → gönderen ünvanı.
+ * Sigortalı kişi adı buraya yazılmaz.
+ */
 export function unownedInboxCustomerName(input: {
   assistantName?: string | null;
   customerName?: string | null;
+  fileNo?: string | null;
+  insurerName?: string | null;
+  fromDisplayName?: string | null;
 }): string | null {
   const assistant = input.assistantName?.trim();
   if (assistant) return assistant;
   const customer = input.customerName?.trim();
-  return customer || null;
+  if (customer) return customer;
+  const fromFile = unownedInboxCustomerFromFileNo(input.fileNo);
+  if (fromFile) return fromFile;
+  const insurer = input.insurerName?.trim();
+  if (insurer) return insurer;
+  return unownedInboxCustomerFromDisplayName(input.fromDisplayName);
 }
