@@ -1,17 +1,17 @@
 {
   "updatedAt": "2026-11-28",
-  "label": "v732-musteri-belge-tespit-mail",
-  "description": "v732 full: Sahiplenilmemiş ihbarda müşteri adı (RCS→Remed); belgesiz Belge Sahibi; masraf satır silme; Hasar Tespit yönetici maili «Rapor İncelemenizi Bekliyor». Geri alma web v731 / backend v731.",
+  "label": "v733-pdf-ilce-dekont-konu",
+  "description": "v733 full: PDF birim/kategori toplam; ihbar ilçe tamamlama; masraf Dekont + belge no başlığı; tedarikçi tür listesi; Dosya Konuları konu+hizmet liste; ayarlar pop-up örtü. Geri alma web v732 / backend v732.",
   "composeProject": "sigorta-hasar-sistemi",
   "remoteHost": "94.138.216.18",
   "remoteAppDir": "/opt/app",
   "images": {
-    "backend": "app-backend:dalga2-agreement-hr-01-v732-amd64",
-    "web": "sigorta-web:dalga2-agreement-hr-01-v732-amd64"
+    "backend": "app-backend:dalga2-agreement-hr-01-v733-amd64",
+    "web": "sigorta-web:dalga2-agreement-hr-01-v733-amd64"
   },
   "rollbackImages": {
-    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v731-amd64",
-    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v731-amd64"
+    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v732-amd64",
+    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v732-amd64"
   },
   "mustPassSmokeRoutes": [
     "/giris",
@@ -29,6 +29,7 @@
     "/panel/ayarlar/ofis-hizmet-turleri",
     "/panel/ayarlar/tedarikci-hizmet-turleri",
     "/panel/ayarlar/evrak-turleri",
+    "/panel/ayarlar/dosya-konulari",
     "/panel/ayarlar/yetkilendirme",
     "/panel/harita",
     "/panel/operasyon",
