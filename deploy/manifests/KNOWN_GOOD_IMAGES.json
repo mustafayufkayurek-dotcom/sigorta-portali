@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-11-27",
-  "label": "v731-heic-ek-bos-ihbar-mail",
-  "description": "v731 full: Gelen kutu HEIC ek JPG’ye iner; dosya kimliği yoksa boş sahiplenilmemiş ihbar maili gitmez. Geri alma web v730 / backend v730.",
+  "updatedAt": "2026-11-28",
+  "label": "v732-musteri-belge-tespit-mail",
+  "description": "v732 full: Sahiplenilmemiş ihbarda müşteri adı (RCS→Remed); belgesiz Belge Sahibi; masraf satır silme; Hasar Tespit yönetici maili «Rapor İncelemenizi Bekliyor». Geri alma web v731 / backend v731.",
   "composeProject": "sigorta-hasar-sistemi",
   "remoteHost": "94.138.216.18",
   "remoteAppDir": "/opt/app",
   "images": {
-    "backend": "app-backend:dalga2-agreement-hr-01-v731-amd64",
-    "web": "sigorta-web:dalga2-agreement-hr-01-v731-amd64"
+    "backend": "app-backend:dalga2-agreement-hr-01-v732-amd64",
+    "web": "sigorta-web:dalga2-agreement-hr-01-v732-amd64"
   },
   "rollbackImages": {
-    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v730-amd64",
-    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v730-amd64"
+    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v731-amd64",
+    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v731-amd64"
   },
   "mustPassSmokeRoutes": [
     "/giris",
