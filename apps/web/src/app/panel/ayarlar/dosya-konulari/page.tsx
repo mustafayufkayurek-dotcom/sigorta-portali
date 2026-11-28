@@ -64,7 +64,11 @@ const KONU_TAB_GROUPS = [
   },
 ] as const;
 
-const KONU_TABS = KONU_TAB_GROUPS.flatMap((g) => g.tabs);
+const KONU_TABS = [
+  ...KONU_TAB_GROUPS[0].tabs,
+  ...KONU_TAB_GROUPS[1].tabs,
+  ...KONU_TAB_GROUPS[2].tabs,
+] as const;
 type KonuTabId = (typeof KONU_TABS)[number]['id'];
 type KonuTab = (typeof KONU_TABS)[number];
 
