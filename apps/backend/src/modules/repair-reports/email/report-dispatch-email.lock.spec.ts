@@ -7,6 +7,10 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import {
+  buildReportDispatchEmailHtml,
+  reportDispatchDepartmentBand,
+} from './report-dispatch-email.template.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const src = readFileSync(join(here, 'report-dispatch-email.template.ts'), 'utf8');
@@ -17,6 +21,8 @@ describe('onarım raporu teslim maili LOCK', () => {
     assert.match(src, /Rapor Bildirimi/);
     assert.match(src, /Dosya Değerlendirmeniz Bekleniyor/);
     assert.match(src, /Hasar Onarım Ve Restorasyon Departmanı/);
+    assert.match(src, /Ek Hizmetler · Hasar Tespit/);
+    assert.match(src, /reportDispatchDepartmentBand/);
     assert.match(src, /Sayın Eksperimiz/);
     assert.match(src, /Hasar Onarım Raporu/);
     assert.match(src, /CLAIM_APPROVAL_TESPIT_BODY/);
@@ -56,6 +62,24 @@ describe('onarım raporu teslim maili LOCK', () => {
     );
     assert.match(reports, /departmentFileSubject: \{ select: \{[^}]*name: true/);
     assert.doesNotMatch(service, /Hasar Onarım Raporu \(\$\{opts\.reportNo\}\) ektedir/);
+  });
+
+  it('Hasar Tespit müşteri mailinde departman bandı onarım yazmaz', () => {
+    assert.equal(reportDispatchDepartmentBand('Hasar Tespit Raporu'), 'Ek Hizmetler · Hasar Tespit');
+    assert.equal(
+      reportDispatchDepartmentBand('Hasar Onarım Raporu'),
+      'Hasar Onarım Ve Restorasyon Departmanı',
+    );
+    const html = buildReportDispatchEmailHtml({
+      reportNo: 'R-TESPIT-1',
+      documentTitle: 'Hasar Tespit Raporu',
+      fileNo: '2026 YE 1',
+      recipientSurname: 'Ayşe',
+    });
+    assert.match(html, /Ek Hizmetler · Hasar Tespit/);
+    assert.doesNotMatch(html, /Hasar Onarım Ve Restorasyon Departmanı/);
+    assert.match(html, /Hasar Tespit Raporu/);
+    assert.match(html, /Ayşe Hanım Merhaba/);
   });
 });
 

@@ -27,6 +27,11 @@ describe('dosya onay ekranı LOCK', () => {
     assert.match(page, /0\$\{local\.slice\(0, 3\)\} \$\{local\.slice\(3, 6\)\} \$\{local\.slice\(6, 8\)\} \$\{local\.slice\(8\)\}/);
     assert.match(page, /mailto:\$\{ownerEmail\}/);
     assert.match(page, /Dosya Değerlendirmeniz Bekleniyor/);
+    assert.match(page, /approvalDepartmentBand/);
+    assert.match(page, /isInspectionServiceKind/);
+    assert.match(page, /Ek Hizmetler · Hasar Tespit/);
+    assert.match(page, /Hasar Onarım Ve Restorasyon Departmanı/);
+    assert.match(page, /serviceKind: 'inspection'/);
     assert.match(page, /Lütfen Dosya Durumunu Bildirin/);
     assert.match(page, /Dosyayı Onayla/);
     assert.match(page, /Ret Gerekçesi/);

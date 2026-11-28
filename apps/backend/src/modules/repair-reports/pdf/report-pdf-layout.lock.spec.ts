@@ -44,8 +44,13 @@ describe('onarım raporu PDF düzen LOCK', () => {
     assert.match(pdfSrc, /\.subtotal-amount \{[^}]*font-style: italic/);
   });
 
-  it('tespit resimleri ayrı sayfada ızgara durur; yasal metin bölünmez', () => {
+  it('tespit resimleri ayrı sayfada ızgara durur; tıklanınca büyür; yasal metin bölünmez', () => {
     assert.match(pdfSrc, /photo-appendix/);
+    assert.match(pdfSrc, /photo-zoom-link/);
+    assert.match(pdfSrc, /Büyütmek için tıklayın/);
+    assert.match(pdfSrc, /photo-zoom-hint/);
+    assert.match(pdfSrc, /Detaylı inceleme için ilgili resme tıklayınız/);
+    assert.match(pdfSrc, /\.photo-zoom-hint[\s\S]*?text-align:\s*center/);
     assert.match(pdfSrc, /page-break-before: always/);
     assert.match(pdfSrc, /photo-frame/);
     assert.match(pdfSrc, /aspect-ratio: 4 \/ 3/);

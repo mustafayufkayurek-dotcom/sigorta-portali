@@ -113,16 +113,28 @@ function logoSrc(portalUrl?: string | null): string {
   }
 }
 
-/** Hasar Tespit dosyasında belge adı ve hitap tespit dilidir; onarım metni değişmez. */
+function isHasarTespitDocument(documentTitle?: string | null): boolean {
+  return String(documentTitle ?? '').trim() === 'Hasar Tespit Raporu';
+}
+
+/** Hasar Tespit dosyasında belge adı, departman bandı ve hitap tespit dilidir; onarım metni değişmez. */
+export function reportDispatchDepartmentBand(documentTitle?: string | null): string {
+  return isHasarTespitDocument(documentTitle)
+    ? 'Ek Hizmetler · Hasar Tespit'
+    : 'Hasar Onarım Ve Restorasyon Departmanı';
+}
+
 function dispatchWording(
   documentTitle?: string | null,
   recipientSurname?: string | null,
-): { belge: string; hitap: string; intro: string } {
-  if (String(documentTitle ?? '').trim() === 'Hasar Tespit Raporu') {
+): { belge: string; hitap: string; intro: string; department: string } {
+  const department = reportDispatchDepartmentBand(documentTitle);
+  if (isHasarTespitDocument(documentTitle)) {
     return {
       belge: 'Hasar Tespit Raporu',
       hitap: claimApprovalGreeting(recipientSurname),
       intro: CLAIM_APPROVAL_TESPIT_BODY,
+      department,
     };
   }
   return {
@@ -130,17 +142,23 @@ function dispatchWording(
     hitap: 'Sayın Eksperimiz,',
     intro:
       'İlgili dosyaya ait Hasar Onarım Raporu’nu bilgi ve değerlendirmenize sunarız. Değerlendirmenizi aşağıdaki bağlantı üzerinden iletmenizi rica ederiz.',
+    department,
   };
 }
 
-function resolveDispatchWording(data: ReportDispatchEmailData): { belge: string; hitap: string; intro: string } {
+function resolveDispatchWording(data: ReportDispatchEmailData): {
+  belge: string;
+  hitap: string;
+  intro: string;
+  department: string;
+} {
   const base = dispatchWording(data.documentTitle, data.recipientSurname);
   const hasCustom =
     data.messageGreeting != null
     || data.messageBody != null;
   if (!hasCustom) return base;
   // Açık mesaj gövdesi personelden; hitap alıcı adından (Görkem Bey Merhaba / Merhaba).
-  const soyadHitap = String(data.documentTitle ?? '').trim() === 'Hasar Tespit Raporu'
+  const soyadHitap = isHasarTespitDocument(data.documentTitle)
     ? claimApprovalGreeting(data.recipientSurname)
     : '';
   const customHitap = String(data.messageGreeting ?? '').trim();
@@ -148,6 +166,7 @@ function resolveDispatchWording(data: ReportDispatchEmailData): { belge: string;
     belge: base.belge,
     hitap: soyadHitap || customHitap || base.hitap,
     intro: String(data.messageBody ?? '').trim(),
+    department: base.department,
   };
 }
 
@@ -218,7 +237,7 @@ export function buildReportDispatchEmailHtml(data: ReportDispatchEmailData): str
           <tr>
             <td style="padding:14px 0 0;">
               <div class="m-dept" style="background:#102c44;color:#f6f9fc;font-size:12px;line-height:1.6;padding:12px 32px;">
-                Hasar Onarım Ve Restorasyon Departmanı
+                ${escapeHtml(wording.department)}
               </div>
             </td>
           </tr>

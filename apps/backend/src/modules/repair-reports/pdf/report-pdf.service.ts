@@ -804,8 +804,9 @@ export class ReportPdfService {
           const caption = (img.caption ?? '').trim();
           const alt = caption || 'Tespit';
           const src = img.dataUrl?.trim() || '';
+          // PDF okuyucuda tıklanınca tam boy açılır (data URL bağlantısı).
           const imgTag = src
-            ? `<div class="photo-frame"><img src="${src}" class="photo-img" alt="${escHtml(alt)}"/></div>`
+            ? `<div class="photo-frame"><a class="photo-zoom-link" href="${src}" title="Büyütmek için tıklayın"><img src="${src}" class="photo-img" alt="${escHtml(alt)}"/></a></div>`
             : `<div class="photo-error">Fotoğraf yüklenemedi</div>`;
           const captionHtml = caption
             ? `<div class="photo-caption">${escHtml(caption)}</div>`
@@ -818,6 +819,7 @@ export class ReportPdfService {
       photoGalleryHtml = `
         <div class="appendix-block photo-appendix">
         <div class="section-header">Tespit Resimleri (Rapor Eki)</div>
+        <p class="photo-zoom-hint">Detaylı inceleme için ilgili resme tıklayınız.</p>
         <table class="photo-gallery">
           ${rowsHtml}
         </table>
@@ -1674,6 +1676,22 @@ export class ReportPdfService {
     page-break-after: avoid;
   }
 
+  .photo-zoom-hint {
+    margin: 0;
+    padding: 8px 10px 6px;
+    border: 1px solid #e2e8f0;
+    border-top: none;
+    border-bottom: none;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 9pt;
+    font-weight: 600;
+    line-height: 1.45;
+    text-align: center;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
   .photo-gallery {
     width: 100%;
     table-layout: fixed;
@@ -1709,6 +1727,11 @@ export class ReportPdfService {
     border: none;
   }
 
+  .photo-zoom-link {
+    display: block;
+    text-decoration: none;
+    cursor: zoom-in;
+  }
   .photo-frame {
     width: 100%;
     aspect-ratio: 4 / 3;

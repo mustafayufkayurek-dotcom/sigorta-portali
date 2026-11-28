@@ -185,6 +185,7 @@ node --experimental-strip-types --test \
   packages/shared/src/file-expense-work-group-audit.lock.spec.ts \
   apps/web/src/lib/legal-public.lock.spec.ts \
   apps/backend/src/modules/repair-reports/email/report-dispatch-email.lock.spec.ts \
+  apps/web/src/app/onay/dosya-onay-ekrani.lock.spec.ts \
   packages/shared/src/repair-report-pdf-draft.lock.spec.ts \
   packages/shared/src/repair-report-expert.lock.spec.ts \
   apps/web/src/utils/operation-customer-display.lock.spec.ts \

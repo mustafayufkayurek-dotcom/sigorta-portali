@@ -3,8 +3,15 @@
 import { useEffect, useState, useCallback } from 'react';
 import axios from 'axios';
 import { Info, Mail, Phone } from 'lucide-react';
+import { isInspectionServiceKind } from '@sigorta/shared';
 
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000/api/v1';
+
+function approvalDepartmentBand(serviceKind?: string | null): string {
+  return isInspectionServiceKind(serviceKind)
+    ? 'Ek Hizmetler · Hasar Tespit'
+    : 'Hasar Onarım Ve Restorasyon Departmanı';
+}
 
 interface PageProps {
   params: { token: string };
@@ -32,6 +39,8 @@ function previewFacts() {
     phone: '+905336330713',
     expertOffice: 'Meridyen Ekspertiz Ltd.',
     reportFee: 185000,
+    /** Önizleme Hasar Tespit dilinde açılır (onarım bandı yazılmaz). */
+    serviceKind: 'inspection' as const,
   };
 }
 
@@ -213,10 +222,11 @@ function ApprovalPageInner({ token }: { token: string }) {
         : approved
           ? 'Dosya işleme alındı. Başka bir işlem gerekmez.'
           : 'Notunuz dosyada durur. Dosya sorumlusu bakar.';
+    const closedKind = data?.report?.claimFile?.serviceKind;
     return (
       <Frame preview={preview}>
         <p className="text-[11px] font-[650] tracking-[1.5px] text-[#64748b]">
-          Hasar Onarım Ve Restorasyon Departmanı
+          {approvalDepartmentBand(closedKind)}
         </p>
         <h1 className="mt-2 text-[25px] font-[650] leading-tight tracking-[-0.7px] text-[#182c45] sm:text-[28px]">{title}</h1>
         <p className="mt-2 max-w-xl text-sm leading-6 text-[#64748b]">{body}</p>
@@ -243,7 +253,7 @@ function ApprovalPageInner({ token }: { token: string }) {
     <Frame preview={preview}>
       <div className="mb-[26px]">
         <p className="text-[11px] font-[650] tracking-[1.5px] text-[#64748b]">
-          Hasar Onarım Ve Restorasyon Departmanı
+          {approvalDepartmentBand(preview ? sample.serviceKind : claimFile?.serviceKind)}
         </p>
         <h1 className="mb-2 mt-[9px] text-[25px] font-[650] leading-[1.2] tracking-[-0.7px] text-[#182c45] sm:text-[28px]">
           Dosya Değerlendirmeniz Bekleniyor
