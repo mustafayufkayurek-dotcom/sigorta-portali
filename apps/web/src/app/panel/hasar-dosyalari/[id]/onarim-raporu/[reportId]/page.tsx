@@ -6833,12 +6833,11 @@ export default function RepairReportPage() {
         defaultPhone={
           report.claimFile?.assignedSuppliers?.[0]?.phone
           ?? report.claimFile?.assignedSupplier?.phone
-          ?? resolveDigitalApprovalInsuredPhone({
+          ?? (resolveDigitalApprovalInsuredPhone({
             insuredPhone: report.claimFile?.insuredPhone,
             customerPhone: report.claimFile?.customer?.phone,
             customer: report.claimFile?.customer,
-          })
-          || null
+          }) || null)
         }
         onSaved={() => setFieldSurveyRefreshKey((k) => k + 1)}
       />
