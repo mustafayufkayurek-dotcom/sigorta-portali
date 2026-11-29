@@ -17,6 +17,8 @@ describe('FieldSurveyBriefsService — generatePdf sigortalı adı mapping', () 
       companyName: 'M-Nihal Sigorta Ekspertiz',
       phone: '05559998877',
       email: 'ekspertiz@ornek.com',
+      type: 'corporate',
+      subType: 'eksper_firmasi',
     },
   };
 
@@ -76,19 +78,26 @@ describe('FieldSurveyBriefsService — generatePdf sigortalı adı mapping', () 
     const [data] = generateMock.mock.calls[0];
     expect(data.customerName).toBe('Gerçek Sigortalı Adı');
     expect(data.fileNo).toBe('15598774220001');
+    // Kurumsal eksper kartı telefonu sigortalı yedeği olmaz
+    expect(data.customerPhone).toBeNull();
   });
 
-  it('insuredName boşsa customer kaydına düşer (geriye dönük uyumluluk)', async () => {
+  it('insuredName boşsa eksper ofis ünvanı sigortalı adı olmaz', async () => {
     const generateMock = jest.fn().mockResolvedValue(Buffer.from('pdf'));
     const service = buildService(generateMock);
     (service as any).findOne = jest.fn().mockResolvedValue({
       ...baseBrief,
-      claimFile: { ...baseClaimFile, insuredName: null },
+      claimFile: {
+        ...baseClaimFile,
+        insuredName: null,
+        customer: { ...baseClaimFile.customer, type: 'corporate', subType: 'eksper_firmasi' },
+      },
     });
 
     await service.generatePdf('cf-1', 'brief-1', 'supplier');
 
     const [data] = generateMock.mock.calls[0];
-    expect(data.customerName).toBe('M-Nihal Sigorta Ekspertiz');
+    expect(data.customerName).toBeNull();
+    expect(data.customerName).not.toContain('Ekspertiz');
   });
 });

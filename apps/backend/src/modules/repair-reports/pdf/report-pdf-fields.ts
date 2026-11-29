@@ -5,6 +5,11 @@
  * Sigortalı adı ≠ eksper ofisi ≠ sigorta şirketi ≠ dosya no ≠ tedarikçi.
  */
 
+import {
+  customerPhoneMayBeInsuredFallback,
+  resolveDigitalApprovalInsuredPhone,
+} from '@sigorta/shared';
+
 export type PdfClaimCustomer = {
   fullName?: string | null;
   firstName?: string | null;
@@ -131,12 +136,15 @@ export function resolvePdfInsuredName(src: PdfClaimFileSource | null | undefined
   return individualCustomerName(src?.customer);
 }
 
-/** Sigortalı telefon — dosyadaki telefon; yoksa müşteri kartı. */
+/** Sigortalı telefon — dosyadaki telefon; eksper/ofis kartı yedek olmaz. */
 export function resolvePdfInsuredPhone(src: PdfClaimFileSource | null | undefined): string {
-  const fromFile = trimOrEmpty(src?.insuredPhone);
-  if (fromFile) return fromFile;
-  const fromCustomer = trimOrEmpty(src?.customer?.phone);
-  if (fromCustomer) return fromCustomer;
+  const live = resolveDigitalApprovalInsuredPhone({
+    insuredPhone: src?.insuredPhone,
+    customerPhone: src?.customer?.phone,
+    customer: src?.customer,
+  });
+  if (live) return live;
+  if (!customerPhoneMayBeInsuredFallback(src?.customer)) return '';
   const fromContact = (src?.customer?.contacts ?? [])
     .map((c) => trimOrEmpty(c.phone))
     .find(Boolean);

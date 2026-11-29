@@ -18,6 +18,10 @@ import {
   SURVEY_OWNER_EXPLANATION_MESSAGE,
   surveyResponseIsNegative,
 } from './survey-submit.rule';
+import {
+  customerPhoneMayBeInsuredFallback,
+  resolveDigitalApprovalInsuredPhone,
+} from '@sigorta/shared';
 
 const SENT_OR_DONE = ['sent', 'completed'] as const;
 
@@ -104,7 +108,18 @@ export class SurveysService {
       include: {
         claimFile: {
           include: {
-            customer: { select: { fullName: true, firstName: true, lastName: true, phone: true } },
+            customer: {
+              select: {
+                fullName: true,
+                firstName: true,
+                lastName: true,
+                phone: true,
+                type: true,
+                entityType: true,
+                subType: true,
+                companyName: true,
+              },
+            },
             insuranceCompany: { select: { id: true, name: true } },
           },
         },
@@ -154,8 +169,18 @@ export class SurveysService {
     }
 
     const customer = ir.claimFile?.customer;
-    const insuredName = this.customerDisplayName(customer);
-    const phone = insuredPhone ?? customer?.phone ?? null;
+    const insuredName =
+      ir.claimFile?.insuredName?.trim()
+      || this.customerDisplayName(customer)
+      || (customerPhoneMayBeInsuredFallback(customer) ? customer?.companyName?.trim() || null : null);
+    const phone =
+      insuredPhone?.trim()
+      || resolveDigitalApprovalInsuredPhone({
+        insuredPhone: ir.claimFile?.insuredPhone,
+        customerPhone: customer?.phone,
+        customer,
+      })
+      || null;
     const insuranceCompanyId =
       ir.insuranceCompanyId ?? ir.claimFile?.insuranceCompany?.id ?? null;
 
@@ -189,15 +214,36 @@ export class SurveysService {
     const file = await this.prisma.claimFile.findUnique({
       where: { id: claimFileId },
       include: {
-        customer: { select: { fullName: true, firstName: true, lastName: true, phone: true } },
+        customer: {
+          select: {
+            fullName: true,
+            firstName: true,
+            lastName: true,
+            phone: true,
+            type: true,
+            entityType: true,
+            subType: true,
+            companyName: true,
+          },
+        },
       },
     });
     if (!file) throw new NotFoundException('Dosya bulunamadı');
 
     const insuredName =
-      file.insuredName?.trim() || this.customerDisplayName(file.customer);
+      file.insuredName?.trim()
+      || this.customerDisplayName(file.customer)
+      || (customerPhoneMayBeInsuredFallback(file.customer)
+        ? file.customer?.companyName?.trim() || null
+        : null);
     const phone =
-      insuredPhone?.trim() || file.insuredPhone || file.customer?.phone || null;
+      insuredPhone?.trim()
+      || resolveDigitalApprovalInsuredPhone({
+        insuredPhone: file.insuredPhone,
+        customerPhone: file.customer?.phone,
+        customer: file.customer,
+      })
+      || null;
 
     const campaign = await this.prisma.surveyCampaign.create({
       data: {

@@ -46,6 +46,7 @@ import {
   missingHizmetRequiredParty,
   customerContactCopyEmails,
   readOpenAddressPlace,
+  resolveDigitalApprovalInsuredPhone,
 } from '@sigorta/shared';
 import { loadHizmetKartlari } from '@/common/hizmet-karti-store';
 import { sanitizeSearchQuery } from '@/common/security/sanitize-search';
@@ -3002,12 +3003,16 @@ export class ClaimFilesService {
       });
     }
 
-    // SMS: Sigortalıya atama bildirim SMS'i gönder
+    // SMS: Sigortalıya atama bildirim SMS'i gönder (eksper/ofis kartı numarası gitmez)
     if (this.smsService && this.templateService) {
       const customer = updated.customer as any;
-      const customerPhone: string | undefined = customer?.phone;
+      const insuredSmsPhone = resolveDigitalApprovalInsuredPhone({
+        insuredPhone: (updated as any).insuredPhone,
+        customerPhone: customer?.phone,
+        customer,
+      });
 
-      if (customerPhone) {
+      if (insuredSmsPhone) {
         void (async () => {
           try {
             const template = await this.templateService!.getByType(TEMPLATE_TYPES.SMS_ASSIGNMENT);
@@ -3020,10 +3025,10 @@ export class ClaimFilesService {
               const companyInfo = (companySetting?.value ?? {}) as Record<string, string>;
 
               const customerName2 =
-                (customer?.fullName ??
-                customer?.companyName ??
-                `${customer?.firstName ?? ''} ${customer?.lastName ?? ''}`.trim()) ||
-                'Sayın Müşteri';
+                String((updated as any).insuredName ?? '').trim()
+                || (customer?.fullName ??
+                `${customer?.firstName ?? ''} ${customer?.lastName ?? ''}`.trim())
+                || 'Sayın Müşteri';
 
               const message = this.templateService!.interpolate(template.content, {
                 musteriAdi: customerName2,
@@ -3033,7 +3038,7 @@ export class ClaimFilesService {
               });
 
               await this.smsService!.sendCustomerAssignmentSms({
-                to: customerPhone,
+                to: insuredSmsPhone,
                 claimFileId: id,
                 templateContent: message,
               });

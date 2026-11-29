@@ -10,6 +10,10 @@ import { PrismaService } from '@/prisma/prisma.service';
 import { StorageService } from '@/modules/storage/storage.service';
 import { AuditLogsService } from '@/modules/audit-logs/audit-logs.service';
 import { buildWhatsAppMeUrl } from '@/common/utils/whatsapp-phone';
+import {
+  customerPhoneMayBeInsuredFallback,
+  resolveDigitalApprovalInsuredPhone,
+} from '@sigorta/shared';
 import { extractFieldSurveyFieldsFromImage } from './field-survey-scan.util';
 import { FieldSurveyScanResult } from './field-survey-scan.types';
 import { CreateFieldSurveyBriefDto } from './dto/create-field-survey-brief.dto';
@@ -204,9 +208,14 @@ export class FieldSurveyBriefsService {
     // Supplier: Sigortalı Adı Soyadı; telefon/e-posta/adres/eksper/dosya/poliçe ASLA
     // Kök neden: cf.customer, hasar dosyasının CRM kurumsal müşterisidir (örn. sözleşmeli
     // eksper/ekspertiz firması) — gerçek sigortalı değildir. Dosyanın kendi "Sigortalı adı"
-    // alanı (insuredName) öncelikli kaynak olmalı; customer sadece o alan boşsa yedek olur.
+    // alanı (insuredName) öncelikli kaynak olmalı; ofis kartı ad/telefon yedek olmaz.
+    const customerSafe = customerPhoneMayBeInsuredFallback(cf.customer);
     const customerDisplayName =
-      cf.insuredName?.trim() || cf.customer?.fullName || cf.customer?.companyName || null;
+      cf.insuredName?.trim()
+      || (customerSafe
+        ? (cf.customer?.fullName || cf.customer?.companyName || null)
+        : (cf.customer?.fullName || null))
+      || null;
 
     const buffer = await this.pdfService.generate(
       {
@@ -219,8 +228,14 @@ export class FieldSurveyBriefsService {
         customerName: customerDisplayName,
         customerPhone: isSupplier
           ? null
-          : (cf.insuredPhone ?? cf.customer?.phone ?? null),
-        customerEmail: isSupplier ? null : (cf.customer?.email ?? null),
+          : (resolveDigitalApprovalInsuredPhone({
+              insuredPhone: cf.insuredPhone,
+              customerPhone: cf.customer?.phone,
+              customer: cf.customer,
+            }) || null),
+        customerEmail: isSupplier
+          ? null
+          : (customerSafe ? (cf.customer?.email ?? null) : null),
         address: addr,
         expertName,
         expertPhone: isSupplier ? null : (brief.createdByUser?.phone ?? null),

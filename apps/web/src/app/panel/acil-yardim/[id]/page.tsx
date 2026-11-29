@@ -8,7 +8,7 @@ import {
   History,
   Wallet,
 } from 'lucide-react';
-import { resolveEmergencyOperationLabel, acilDigitalApprovalGateOk, resolveAcilInsuredName, resolveEmergencyFindingsDraft, isAcilLocksmithIssue, ACIL_STATUS_SEQUENCE_MESSAGE } from '@sigorta/shared';
+import { resolveEmergencyOperationLabel, acilDigitalApprovalGateOk, resolveAcilInsuredName, resolveEmergencyFindingsDraft, isAcilLocksmithIssue, ACIL_STATUS_SEQUENCE_MESSAGE, resolveDigitalApprovalInsuredPhone } from '@sigorta/shared';
 import { formatEmergencyFileAddress } from '@/utils/emergency-file-address';
 import { usePanelConfirm } from '@/components/ui/use-panel-confirm';
 import { FieldHelpTip } from '@/components/ui/FieldHelpTip';
@@ -386,18 +386,16 @@ function insuredLabel(vaka: EmergencyCase): string {
 }
 
 function insuredPhoneLabel(vaka: EmergencyCase): string {
-  // Sigortalı telefonu: customerPhone (backend inbound backfill) → müşteri kaydı → notlar.
-  // Yanlış alan eşlemesi yüzünden veri varken "—" gösterilmesin.
-  const directCandidates = [
-    vaka.customerPhone,
-    vaka.customer?.phone,
-    (vaka as { phone?: string | null }).phone,
-    (vaka as { insuredPhone?: string | null }).insuredPhone,
-  ];
-  for (const candidate of directCandidates) {
-    const phone = (candidate || '').trim();
-    if (phone && phone !== '—') return phone;
-  }
+  // Sigortalı telefonu: dosya/inbound numarası; asistans/ofis kartı yedek olmaz.
+  const live = resolveDigitalApprovalInsuredPhone({
+    insuredPhone:
+      (vaka as { insuredPhone?: string | null }).insuredPhone
+      || vaka.customerPhone
+      || (vaka as { phone?: string | null }).phone,
+    customerPhone: vaka.customer?.phone,
+    customer: vaka.customer,
+  }).trim();
+  if (live && live !== '—') return live;
   const note = (vaka.notes || '').trim();
   const m = note.match(/(?:sigortal[ıi]\s*)?(?:telefon|tel|gsm|cep)\s*[:：]\s*([+\d\s()\-/]{7,})/i)
     || note.match(/(?:\+90|0)?\s*\(?\d{3}\)?[\s\-./]?\d{3}[\s\-./]?\d{2}[\s\-./]?\d{2}/);

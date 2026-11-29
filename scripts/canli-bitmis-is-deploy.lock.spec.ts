@@ -80,6 +80,7 @@ describe('canlı bitmiş iş kilit kapısı LOCK', () => {
       'acil-vendor-whatsapp.lock.spec',
       'claim-whatsapp-message.lock.spec',
       'dijital-onay-whatsapp-message.lock.spec',
+      'insured-phone-fallback.lock.spec',
       'invoice-request-list.lock.spec',
       'relationship-type-usage.lock.spec',
       'customer-contacts-merge.lock.spec',

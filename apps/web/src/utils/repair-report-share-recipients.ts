@@ -1,3 +1,8 @@
+import {
+  customerPhoneMayBeInsuredFallback,
+  resolveDigitalApprovalInsuredPhone,
+} from '@sigorta/shared';
+
 export type ShareRecipient = {
   key: string;
   label: string;
@@ -49,6 +54,9 @@ export function buildRepairReportShareRecipients(
         firstName?: string | null;
         lastName?: string | null;
         phone?: string | null;
+        type?: string | null;
+        entityType?: string | null;
+        subType?: string | null;
         contacts?: { name?: string | null; role?: string | null; phone?: string | null; isPrimary?: boolean }[];
       } | null;
       assignedFieldUser?: { firstName?: string; lastName?: string; phone?: string | null } | null;
@@ -66,19 +74,33 @@ export function buildRepairReportShareRecipients(
   const list: ShareRecipient[] = [];
   const seen = new Set<string>();
 
+  const customerSafe = customerPhoneMayBeInsuredFallback(cf?.customer);
   const customerName =
-    cf?.customer?.fullName
-    ?? cf?.customer?.companyName
+    cf?.insuredName
+    ?? cf?.customer?.fullName
+    ?? (customerSafe ? cf?.customer?.companyName : null)
     ?? [cf?.customer?.firstName, cf?.customer?.lastName].filter(Boolean).join(' ')
-    ?? cf?.insuredName
     ?? undefined;
 
-  pushRecipient(list, seen, 'insured', 'Sigortalı', cf?.insuredPhone ?? cf?.customer?.phone, customerName);
+  pushRecipient(
+    list,
+    seen,
+    'insured',
+    'Sigortalı',
+    resolveDigitalApprovalInsuredPhone({
+      insuredPhone: cf?.insuredPhone,
+      customerPhone: cf?.customer?.phone,
+      customer: cf?.customer,
+    }),
+    customerName,
+  );
 
-  for (const contact of cf?.customer?.contacts ?? []) {
-    if (!contact.phone) continue;
-    const label = contact.role?.trim() ? toTitleCaseLabel(contact.role) : 'Sigortalı İletişim';
-    pushRecipient(list, seen, `contact-${contact.name ?? contact.phone}`, label, contact.phone, contact.name ?? undefined);
+  if (customerSafe) {
+    for (const contact of cf?.customer?.contacts ?? []) {
+      if (!contact.phone) continue;
+      const label = contact.role?.trim() ? toTitleCaseLabel(contact.role) : 'Sigortalı İletişim';
+      pushRecipient(list, seen, `contact-${contact.name ?? contact.phone}`, label, contact.phone, contact.name ?? undefined);
+    }
   }
 
   if (report.expertOffice?.phone) {

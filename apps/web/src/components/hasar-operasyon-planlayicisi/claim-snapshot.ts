@@ -18,6 +18,7 @@ import {
   EMPTY_HASAR_KAPANIS_BUTCE,
   pickHasarCancelHistory,
   plannerStepHiddenForServiceKind,
+  customerPhoneMayBeInsuredFallback,
   resolveDigitalApprovalInsuredPhone,
 } from '@sigorta/shared';
 import {
@@ -665,7 +666,9 @@ export function mapLiveSnapshot(
       op.claim.insuredName ??
       claimFile?.insuredName ??
       claimFile?.customer?.fullName ??
-      claimFile?.customer?.companyName ??
+      (customerPhoneMayBeInsuredFallback(claimFile?.customer)
+        ? claimFile?.customer?.companyName
+        : null) ??
       '—',
     insuredPhone: resolveDigitalApprovalInsuredPhone({
       insuredPhone: (op.claim.insuredPhone ?? '').trim() || (claimFile?.insuredPhone ?? '').trim(),

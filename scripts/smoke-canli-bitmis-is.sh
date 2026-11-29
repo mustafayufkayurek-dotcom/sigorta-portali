@@ -103,6 +103,7 @@ node --experimental-strip-types --test \
   packages/shared/src/acil-vendor-whatsapp.lock.spec.ts \
   apps/web/src/utils/claim-whatsapp-message.lock.spec.ts \
   packages/shared/src/dijital-onay-whatsapp-message.lock.spec.ts \
+  apps/web/src/utils/insured-phone-fallback.lock.spec.ts \
   apps/web/src/utils/invoice-request-list.lock.spec.ts \
   apps/web/src/utils/relationship-type-usage.lock.spec.ts \
   apps/web/src/utils/customer-open-address.lock.spec.ts \

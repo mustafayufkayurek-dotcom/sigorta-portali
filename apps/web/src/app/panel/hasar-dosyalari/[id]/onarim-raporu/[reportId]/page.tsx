@@ -34,7 +34,7 @@ import {
 } from '@/components/damage-reports/VendorQuotePopover';
 import { claimListFileNo } from '@/utils/claim-list-column-fields';
 import { resolveIhbarTarihi } from '@/app/panel/hasar-dosyalari/[id]/_components/DosyaBilgileriDetay';
-import { resolveFileExpertDisplay, REPAIR_REPORT_MAX_REVISION_MESSAGE, REPAIR_REPORT_MANAGER_APPROVE_LABEL, canApprovePendingRepairReport, canCreateRepairReportRevision, canStartRepairReportRevisionFromStatus, isRepairReportRevision, repairItemSalesTotal, repairItemSupplierTotal, repairItemResolvedSupplierTotal, repairReportRequiresPricedItems, hasarReportDocumentTitle, mergeRepairDamageCategories, repairDamageCategoryDisplay, repairDamageCategorySelectLabel, mahalSuggestionsForCategory, normalizeRepairDamageCategoryCode, MALI_MESULIYET_LOKASYON, MALI_MESULIYET_LOKASYON_ETIKET, formatMaliMesuliyetMahal, parseMaliMesuliyetMahal, maliMesuliyetDaireNoOk, EXTRA_REPAIR_COST_HEADING, EXTRA_REPAIR_COST_TOTAL_LABEL, type RepairDamageCategoryOption, type RepairMahalCatalogEntry } from '@sigorta/shared';
+import { resolveFileExpertDisplay, REPAIR_REPORT_MAX_REVISION_MESSAGE, REPAIR_REPORT_MANAGER_APPROVE_LABEL, canApprovePendingRepairReport, canCreateRepairReportRevision, canStartRepairReportRevisionFromStatus, isRepairReportRevision, repairItemSalesTotal, repairItemSupplierTotal, repairItemResolvedSupplierTotal, repairReportRequiresPricedItems, hasarReportDocumentTitle, mergeRepairDamageCategories, repairDamageCategoryDisplay, repairDamageCategorySelectLabel, mahalSuggestionsForCategory, normalizeRepairDamageCategoryCode, MALI_MESULIYET_LOKASYON, MALI_MESULIYET_LOKASYON_ETIKET, formatMaliMesuliyetMahal, parseMaliMesuliyetMahal, maliMesuliyetDaireNoOk, EXTRA_REPAIR_COST_HEADING, EXTRA_REPAIR_COST_TOTAL_LABEL, resolveDigitalApprovalInsuredPhone, type RepairDamageCategoryOption, type RepairMahalCatalogEntry } from '@sigorta/shared';
 import RepairItemsModal, {
   type SelectedRepairItem,
   DAMAGE_SIZE_OPTIONS,
@@ -6833,9 +6833,12 @@ export default function RepairReportPage() {
         defaultPhone={
           report.claimFile?.assignedSuppliers?.[0]?.phone
           ?? report.claimFile?.assignedSupplier?.phone
-          ?? report.claimFile?.customer?.phone
-          ?? report.claimFile?.insuredPhone
-          ?? null
+          ?? resolveDigitalApprovalInsuredPhone({
+            insuredPhone: report.claimFile?.insuredPhone,
+            customerPhone: report.claimFile?.customer?.phone,
+            customer: report.claimFile?.customer,
+          })
+          || null
         }
         onSaved={() => setFieldSurveyRefreshKey((k) => k + 1)}
       />

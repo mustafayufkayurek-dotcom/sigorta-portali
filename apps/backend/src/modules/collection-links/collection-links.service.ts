@@ -12,6 +12,10 @@ import { PaymentsService } from '../payments/payments.service';
 import { PaytrCallbackPayload, PaytrService } from './paytr.service';
 import { CreateCollectionLinkDto } from './dto/create-collection-link.dto';
 import { resolveAppUrl } from '@/common/utils/app-url';
+import {
+  customerPhoneMayBeInsuredFallback,
+  resolveDigitalApprovalInsuredPhone,
+} from '@sigorta/shared';
 
 const LINK_TTL_DAYS = 14;
 const ACTIVE_LINK_STATUSES = ['draft', 'sent', 'opened', 'processing'] as const;
@@ -74,14 +78,27 @@ export class CollectionLinksService {
       }
     }
 
+    const customerSafe = customerPhoneMayBeInsuredFallback(claimFile.customer);
     const payerName =
       dto.payerName?.trim() ||
       claimFile.insuredName ||
       claimFile.customer?.fullName ||
-      `${claimFile.customer?.firstName ?? ''} ${claimFile.customer?.lastName ?? ''}`.trim() ||
+      (customerSafe
+        ? `${claimFile.customer?.firstName ?? ''} ${claimFile.customer?.lastName ?? ''}`.trim()
+        : '') ||
       'Sigortalı';
-    const payerEmail = dto.payerEmail?.trim() || claimFile.customer?.email || 'odeme@meridyen-tr.com';
-    const payerPhone = dto.payerPhone?.trim() || claimFile.insuredPhone || claimFile.customer?.phone || '05000000000';
+    const payerEmail =
+      dto.payerEmail?.trim()
+      || (customerSafe ? claimFile.customer?.email : null)
+      || 'odeme@meridyen-tr.com';
+    const payerPhone =
+      dto.payerPhone?.trim()
+      || resolveDigitalApprovalInsuredPhone({
+        insuredPhone: claimFile.insuredPhone,
+        customerPhone: claimFile.customer?.phone,
+        customer: claimFile.customer,
+      })
+      || '05000000000';
 
     const tokenExpiresAt = new Date(Date.now() + LINK_TTL_DAYS * 24 * 60 * 60 * 1000);
     const publicToken = randomUUID();

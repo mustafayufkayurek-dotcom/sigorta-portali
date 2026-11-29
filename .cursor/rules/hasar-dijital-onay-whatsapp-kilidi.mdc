@@ -15,7 +15,8 @@ alwaysApply: true
 2. Gönderim `openWhatsAppChat` — yalnız link kaydı + kutu kapatma yok.
 3. Backend `resolveInsuredPhone` → `resolveDigitalApprovalInsuredPhone`: eksper / sigorta / broker / asistans kart telefonu yedek olmaz.
 4. Planlayıcı dijital onay: `defaultPhone={claim.insuredPhone}` (snapshot da eksper kartını yedeklemez).
-5. Mesaj `buildDijitalOnayWhatsAppMessage`: Sayın + dosya no + gerekçe; Hasar ve Acil ihbarda «Söz konusu talep olağan prosedür kapsamındadır»; onay sayfası (meridyen-tr.com); dosya sorumlusu adı ve cep (532 133 4144). Acil kapanışta hizmetin tamamlandığı cümlesi. Aynı kapı Acil Adres Ve Hizmet Talep ile Servis Onay Formu’na da gider.
+5. Aynı helper PDF sigortalı telefonu, keşif paylaşım (tedarikçi yoksa), atama SMS, rapor paylaşım, anket, tahsilat ve Acil telefon etiketinde de geçer; ofis kartı Sigortalı yedeği olmaz.
+6. Mesaj `buildDijitalOnayWhatsAppMessage`: Sayın + dosya no + gerekçe; Hasar ve Acil ihbarda «Söz konusu talep olağan prosedür kapsamındadır»; onay sayfası (meridyen-tr.com); dosya sorumlusu adı ve cep (532 133 4144). Acil kapanışta hizmetin tamamlandığı cümlesi. Aynı kapı Acil Adres Ve Hizmet Talep ile Servis Onay Formu’na da gider.
 
 ## Yasak (açık onay yoksa)
 
