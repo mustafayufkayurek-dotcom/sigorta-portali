@@ -2,8 +2,68 @@
  * Dijital onay WhatsApp metni — sigortalıya şüpheli işlem kalıbı olmasın.
  * Link durur; kim, dosya, neden ve dosya sorumlusu cep yazılır.
  */
+import { isAssistanceFirmCustomer } from './acil-assistance-silence.ts';
+import { isExpertFirmCustomer } from './repair-report-expert.ts';
 
 export type DijitalOnayWhatsAppKind = 'hasar' | 'acil_ihbar' | 'acil_kapanis' | 'mali_mesuliyet';
+
+type DigitalApprovalCustomer = {
+  subType?: string | null;
+  type?: string | null;
+  entityType?: string | null;
+  companyName?: string | null;
+  fullName?: string | null;
+};
+
+/** Ofis / portal kartı telefonu sigortalı numarası sayılmaz. */
+export function customerPhoneMayBeInsuredFallback(
+  customer?: DigitalApprovalCustomer | null,
+): boolean {
+  if (!customer) return false;
+  if (isExpertFirmCustomer(customer)) return false;
+  if (isAssistanceFirmCustomer(customer)) return false;
+  const sub = String(customer.subType ?? '').trim().toLocaleLowerCase('tr-TR');
+  if (
+    sub === 'sigorta_sirketi'
+    || sub === 'broker_firmasi'
+    || sub === 'acente'
+    || sub === 'acente_firmasi'
+  ) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Canlı sigortalı telefonu.
+ * Eksper / sigorta / broker / asistans kart telefonu yedek olmaz.
+ */
+export function resolveDigitalApprovalInsuredPhone(input: {
+  insuredPhone?: string | null;
+  customerPhone?: string | null;
+  customer?: DigitalApprovalCustomer | null;
+}): string {
+  const insured = String(input.insuredPhone ?? '').trim();
+  if (insured) return insured;
+  if (!customerPhoneMayBeInsuredFallback(input.customer)) return '';
+  return String(input.customerPhone ?? '').trim();
+}
+
+/**
+ * WhatsApp kutusu: önce canlı sigortalı / önerilen numara.
+ * Eski gönderim (whatsappPhone) yalnız canlı numara yoksa durur — güncelleme ezilir.
+ */
+export function digitalApprovalWhatsAppPrefillPhone(input: {
+  liveInsuredPhone?: string | null;
+  suggestedPhone?: string | null;
+  lastWhatsappPhone?: string | null;
+}): string {
+  const live =
+    String(input.liveInsuredPhone ?? '').trim()
+    || String(input.suggestedPhone ?? '').trim();
+  if (live) return live;
+  return String(input.lastWhatsappPhone ?? '').trim();
+}
 
 export function dijitalOnayWhatsAppKind(documentKind: string): DijitalOnayWhatsAppKind {
   if (documentKind === 'adres_hizmet_talep') return 'acil_ihbar';

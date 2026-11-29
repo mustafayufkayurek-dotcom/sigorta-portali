@@ -7,6 +7,15 @@ import { SubTabNav } from './sub-tab-nav';
 import { EvrakOzetPanel, type EvrakSubTab } from './EvrakOzetPanel';
 import { OperasyonEvrakToplamaPanel } from '@/components/hasar-operasyon-planlayicisi/OperasyonEvrakToplamaPanel';
 import { SozlesmelerSection } from './SozlesmelerSection';
+import { resolveDigitalApprovalInsuredPhone } from '@sigorta/shared';
+
+function claimInsuredPhone(claim: any): string {
+  return resolveDigitalApprovalInsuredPhone({
+    insuredPhone: claim?.insuredPhone,
+    customerPhone: claim?.customer?.phone,
+    customer: claim?.customer,
+  });
+}
 
 const EVRAK_SUB_TABS: { id: EvrakSubTab; label: string }[] = [
   { id: 'ozet', label: 'Özet' },
@@ -39,7 +48,7 @@ function SozlesmelerOnaylarPanel({
           entityType="claim_file"
           entityId={claimId}
           documentKind="muvafakatname"
-          defaultPhone={claim?.insuredPhone ?? claim?.customer?.phone}
+          defaultPhone={claimInsuredPhone(claim)}
         />
       </SectionCard>
 
@@ -81,7 +90,7 @@ export function EvraklarTab({
       {subTab === 'toplanan' && (
         <OperasyonEvrakToplamaPanel
           claimId={claimId}
-          insuredPhone={claim?.insuredPhone ?? claim?.customer?.phone}
+          insuredPhone={claimInsuredPhone(claim)}
           suppliers={(claim?.supplierAssignments ?? [])
             .map((a: { vendorId?: string; vendor?: { id?: string; name?: string; companyName?: string } }) => ({
               id: a.vendorId || a.vendor?.id || '',

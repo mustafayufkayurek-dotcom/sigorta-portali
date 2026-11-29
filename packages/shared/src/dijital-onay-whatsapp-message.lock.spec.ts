@@ -6,13 +6,47 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   buildDijitalOnayWhatsAppMessage,
+  customerPhoneMayBeInsuredFallback,
+  digitalApprovalWhatsAppPrefillPhone,
   dijitalOnayWhatsAppKind,
   formatDijitalOnayOwnerPhone,
+  resolveDigitalApprovalInsuredPhone,
 } from './dijital-onay-whatsapp-message.ts';
 
 const url = 'https://app.meridyen-tr.com/evrak/ornek';
 
 describe('dijital onay WhatsApp metni LOCK', () => {
+  it('eksper kartı telefonu sigortalı yedeği olmaz; eski WhatsApp numarası canlıyı ezmez', () => {
+    assert.equal(
+      customerPhoneMayBeInsuredFallback({ subType: 'eksper_firmasi', type: 'corporate' }),
+      false,
+    );
+    assert.equal(
+      resolveDigitalApprovalInsuredPhone({
+        insuredPhone: '905323210067',
+        customerPhone: '+905336356414',
+        customer: { subType: 'eksper_firmasi', type: 'corporate' },
+      }),
+      '905323210067',
+    );
+    assert.equal(
+      resolveDigitalApprovalInsuredPhone({
+        insuredPhone: '',
+        customerPhone: '+905336356414',
+        customer: { subType: 'eksper_firmasi', type: 'corporate' },
+      }),
+      '',
+    );
+    assert.equal(
+      digitalApprovalWhatsAppPrefillPhone({
+        liveInsuredPhone: '905323210067',
+        suggestedPhone: '905323210067',
+        lastWhatsappPhone: '+905336356414',
+      }),
+      '905323210067',
+    );
+  });
+
   it('Hasar, Acil ihbar ve kapanış ekrandaki cümleleri basar', () => {
     assert.equal(dijitalOnayWhatsAppKind('muvafakatname'), 'hasar');
     assert.equal(dijitalOnayWhatsAppKind('adres_hizmet_talep'), 'acil_ihbar');

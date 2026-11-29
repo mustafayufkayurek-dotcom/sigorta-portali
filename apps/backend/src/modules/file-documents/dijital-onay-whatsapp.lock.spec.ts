@@ -11,6 +11,7 @@ describe('file-documents dijital onay WhatsApp', () => {
 
   it('gönderimde sigortalı telefonu yedekler ve mesaj döner', () => {
     assert.match(service, /resolveInsuredPhone/);
+    assert.match(service, /resolveDigitalApprovalInsuredPhone/);
     assert.match(service, /suggestedPhone/);
     assert.match(service, /dto\.phone \?\? ''\)\.trim\(\) \|\|/);
     assert.match(service, /return \{ waUrl, link, message, phone \}/);

@@ -10,7 +10,11 @@ import {
   getFileDocuments,
   sendWhatsapp,
 } from '@/utils/fileDocumentApi';
-import { ACIL_ADRES_HIZMET_TALEP_OLUSTUR, ACIL_ADRES_HIZMET_TALEP_TITLE } from '@sigorta/shared';
+import {
+  ACIL_ADRES_HIZMET_TALEP_OLUSTUR,
+  ACIL_ADRES_HIZMET_TALEP_TITLE,
+  digitalApprovalWhatsAppPrefillPhone,
+} from '@sigorta/shared';
 
 function CheckIcon({ className = '' }) {
   return (
@@ -47,7 +51,12 @@ interface Props {
 }
 
 function insuredPhoneOf(doc: FileDocument, fallback?: string | null) {
-  return (doc.whatsappPhone || fallback || doc.suggestedPhone || '').trim();
+  // Canlı sigortalı önce; eski gönderim (whatsappPhone) güncellemeyi ezmez.
+  return digitalApprovalWhatsAppPrefillPhone({
+    liveInsuredPhone: fallback,
+    suggestedPhone: doc.suggestedPhone,
+    lastWhatsappPhone: doc.whatsappPhone,
+  });
 }
 
 function WhatsAppModal({

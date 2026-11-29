@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
 import { SmsService } from '@/modules/notifications/sms/sms.service';
+import { hasarRandevuAlici } from '@sigorta/shared';
 
 @Injectable()
 export class AdjustersService {
@@ -471,17 +472,25 @@ export class AdjustersService {
     const address = appointment.location
       ?? appointment.claimFile.propertyAddress?.addressLine
       ?? 'Belirtilmemiş';
-    const customerName =
-      appointment.claimFile.customer?.fullName ??
-      appointment.claimFile.customer?.companyName ??
-      'Sigortalı';
-    const fileNo = appointment.claimFile.fileNo;
+    const claim = appointment.claimFile;
+    const alici = hasarRandevuAlici({
+      siteContactName: claim.siteContactName,
+      siteContactPhone: claim.siteContactPhone,
+      insuredName: claim.insuredName,
+      insuredPhone: claim.insuredPhone,
+      customerPhone: claim.customer?.phone,
+      customer: claim.customer,
+    });
+    const customerName = alici.name
+      || claim.insuredName
+      || 'Sigortalı';
+    const fileNo = claim.fileNo;
+    const customerPhone = alici.phone;
 
     const customerMsg = `Sayın ${customerName}, ${dateStr} tarihinde ${timeStr} saatinde randevunuz planlanmıştır. Adres: ${address}`;
     const vendorMsg = `${fileNo} nolu dosya için ${dateStr} ${timeStr} saatinde saha ziyareti randevusu oluşturulmuştur. Adres: ${address}`;
 
     if (channel === 'sms') {
-      const customerPhone = appointment.claimFile.customer?.phone;
       if (customerPhone) {
         await this.smsService.send(requestingUserId, customerPhone, customerMsg, 'appointment_sms', appointmentId);
       }
@@ -494,9 +503,9 @@ export class AdjustersService {
       });
       return { success: true, message: 'SMS bildirimleri gönderildi' };
     } else {
-      // WhatsApp: müşteri için deep link döndür
+      // WhatsApp: sigortalı / irtibat için deep link (eksper kartı değil)
       const waUrl = this.smsService.buildWhatsAppUrl(
-        appointment.claimFile.customer?.phone ?? undefined,
+        customerPhone || undefined,
         customerMsg,
       );
       await this.prisma.appointment.update({

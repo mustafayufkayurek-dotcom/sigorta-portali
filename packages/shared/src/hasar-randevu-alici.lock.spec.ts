@@ -31,6 +31,16 @@ describe('hasar randevu alıcı kilidi', () => {
     assert.equal(alici.phone, '5321334144');
   });
 
+  it('eksper kartı telefonu randevu sigortalı yedeği olmaz', () => {
+    const alici = hasarRandevuAlici({
+      insuredName: 'İsmail Sait Kulacaoğlu',
+      insuredPhone: '',
+      customerPhone: '+905336356414',
+      customer: { subType: 'eksper_firmasi', type: 'corporate' },
+    });
+    assert.equal(alici.phone, '');
+  });
+
   it('tespit planı maili irtibat kutusuna gider; yetkiliye düşmez', () => {
     assert.deepEqual(
       hasarRandevuMailAlici({
@@ -68,9 +78,18 @@ describe('hasar randevu alıcı kilidi', () => {
       join(here, '../../../apps/backend/src/modules/claim-files/claim-operation-center.service.ts'),
       'utf8',
     );
+    const adjusters = readFileSync(
+      join(here, '../../../apps/backend/src/modules/adjusters/adjusters.service.ts'),
+      'utf8',
+    );
     assert.match(steps, /hasarRandevuAlici/);
     assert.match(planner, /hasarRandevuAlici/);
     assert.match(ops, /hasarRandevuAlici/);
+    assert.match(adjusters, /hasarRandevuAlici/);
+    assert.doesNotMatch(
+      adjusters.slice(adjusters.indexOf('sendAppointmentNotification'), adjusters.indexOf('haversineMeters')),
+      /claimFile\.customer\?\.phone \?\? undefined/,
+    );
     assert.doesNotMatch(steps.slice(steps.indexOf('function StepInsuredAppointment'), steps.indexOf('function StepInspector')), /phone=\{claim\.insuredPhone\}/);
   });
 });

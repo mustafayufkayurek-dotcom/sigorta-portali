@@ -18,6 +18,7 @@ import {
   EMPTY_HASAR_KAPANIS_BUTCE,
   pickHasarCancelHistory,
   plannerStepHiddenForServiceKind,
+  resolveDigitalApprovalInsuredPhone,
 } from '@sigorta/shared';
 import {
   computePlannerStepStatuses,
@@ -666,11 +667,11 @@ export function mapLiveSnapshot(
       claimFile?.customer?.fullName ??
       claimFile?.customer?.companyName ??
       '—',
-    insuredPhone:
-      op.claim.insuredPhone ??
-      claimFile?.insuredPhone ??
-      claimFile?.customer?.phone ??
-      '',
+    insuredPhone: resolveDigitalApprovalInsuredPhone({
+      insuredPhone: (op.claim.insuredPhone ?? '').trim() || (claimFile?.insuredPhone ?? '').trim(),
+      customerPhone: claimFile?.customer?.phone,
+      customer: claimFile?.customer,
+    }),
     insurer: claimFile?.insuranceCompany?.name ?? '—',
     insurerEmail: (claimFile?.insuranceCompany?.contactEmail ?? '').trim(),
     expertOfficeName: expertOffice.name,

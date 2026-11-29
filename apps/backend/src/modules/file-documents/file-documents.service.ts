@@ -14,7 +14,7 @@ import {
 import { buildAppPath } from '@/common/utils/app-url';
 import { buildWhatsAppMeUrl } from '@/common/utils/whatsapp-phone';
 import { toTitleCaseTR } from '@/common/utils/text-helpers';
-import { mapInboundLossTypeToMeridyen, canCreateHasarInvoiceRequest, isHasarVendorContractWaived, ACIL_ADRES_HIZMET_TALEP_KIND, ACIL_SERVIS_ONAY_KIND, isAcilDigitalFormKind, resolveAcilInsuredName, buildDijitalOnayWhatsAppMessage, dijitalOnayWhatsAppKind, evaluatePublicApprovalToken, publicApprovalTokenErrorMessage, PUBLIC_APPROVAL_TOKEN_CLOSED_MESSAGE, parsePreApprovalJobs, preApprovalApprovalLines, PRE_APPROVAL_DIGITAL_KIND, muvafakatShowsMagdur, maliMesuliyetKonumYazi } from '@sigorta/shared';
+import { mapInboundLossTypeToMeridyen, canCreateHasarInvoiceRequest, isHasarVendorContractWaived, ACIL_ADRES_HIZMET_TALEP_KIND, ACIL_SERVIS_ONAY_KIND, isAcilDigitalFormKind, resolveAcilInsuredName, buildDijitalOnayWhatsAppMessage, dijitalOnayWhatsAppKind, resolveDigitalApprovalInsuredPhone, evaluatePublicApprovalToken, publicApprovalTokenErrorMessage, PUBLIC_APPROVAL_TOKEN_CLOSED_MESSAGE, parsePreApprovalJobs, preApprovalApprovalLines, PRE_APPROVAL_DIGITAL_KIND, muvafakatShowsMagdur, maliMesuliyetKonumYazi } from '@sigorta/shared';
 import { randomUUID } from 'crypto';
 import {
   CreateFileDocumentDto,
@@ -568,14 +568,21 @@ export class FileDocumentsService {
     return { insuredName: '', fileNo: '', ownerName: '', ownerPhone: '' };
   }
 
-  /** Dijital onay WhatsApp — dosyadaki sigortalı / müşteri telefonu */
+  /** Dijital onay WhatsApp — dosyadaki sigortalı telefonu (eksper kartı yedek olmaz) */
   async resolveInsuredPhone(entityType: string, entityId: string): Promise<string> {
     if (entityType === 'claim_file') {
       const cf = await this.prisma.claimFile.findUnique({
         where: { id: entityId },
-        select: { insuredPhone: true, customer: { select: { phone: true } } },
+        select: {
+          insuredPhone: true,
+          customer: { select: { phone: true, subType: true, type: true, entityType: true } },
+        },
       });
-      return (cf?.insuredPhone || cf?.customer?.phone || '').trim();
+      return resolveDigitalApprovalInsuredPhone({
+        insuredPhone: cf?.insuredPhone,
+        customerPhone: cf?.customer?.phone,
+        customer: cf?.customer,
+      });
     }
     if (entityType === 'emergency_case') {
       const ec = await this.prisma.emergencyCase.findUnique({

@@ -8,6 +8,8 @@ import {
   PUBLIC_APPROVAL_TOKEN_CLOSED_MESSAGE,
   PUBLIC_APPROVAL_TOKEN_MAX_MS,
   buildDijitalOnayWhatsAppMessage,
+  digitalApprovalWhatsAppPrefillPhone,
+  resolveDigitalApprovalInsuredPhone,
   claimFileReportGrandTotal,
   evaluatePublicApprovalToken,
   isMaliMesuliyetLokasyon,
@@ -34,7 +36,9 @@ export class MaliMesuliyetService {
         fileNo: true,
         insuredName: true,
         insuredPhone: true,
-        customer: { select: { phone: true, fullName: true } },
+        customer: {
+          select: { phone: true, fullName: true, subType: true, type: true, entityType: true },
+        },
       },
     });
     if (!claim) throw new NotFoundException('Hasar dosyası bulunamadı');
@@ -75,11 +79,22 @@ export class MaliMesuliyetService {
             rejectedAt: muvafakat.rejectedAt,
             rejectReason: muvafakat.rejectReason,
             whatsappSentAt: muvafakat.whatsappSentAt,
-            suggestedPhone: muvafakat.whatsappPhone || claim.insuredPhone || claim.customer?.phone || '',
+            suggestedPhone: digitalApprovalWhatsAppPrefillPhone({
+              liveInsuredPhone: resolveDigitalApprovalInsuredPhone({
+                insuredPhone: claim.insuredPhone,
+                customerPhone: claim.customer?.phone,
+                customer: claim.customer,
+              }),
+              lastWhatsappPhone: muvafakat.whatsappPhone,
+            }),
           }
         : {
             status: MALI_MESULIYET_MUVAFAKAT_BEKLIYOR,
-            suggestedPhone: claim.insuredPhone || claim.customer?.phone || '',
+            suggestedPhone: resolveDigitalApprovalInsuredPhone({
+              insuredPhone: claim.insuredPhone,
+              customerPhone: claim.customer?.phone,
+              customer: claim.customer,
+            }),
           },
       fileNo: claim.fileNo,
       insuredName: claim.insuredName || claim.customer?.fullName || '',
@@ -182,16 +197,23 @@ export class MaliMesuliyetService {
         fileNo: true,
         insuredName: true,
         insuredPhone: true,
-        customer: { select: { fullName: true, phone: true } },
+        customer: {
+          select: { fullName: true, phone: true, subType: true, type: true, entityType: true },
+        },
         assignedOfficeUser: { select: { firstName: true, lastName: true, phone: true } },
       },
     });
+    const liveInsured = resolveDigitalApprovalInsuredPhone({
+      insuredPhone: claim?.insuredPhone,
+      customerPhone: claim?.customer?.phone,
+      customer: claim?.customer,
+    });
     const phone =
       String(phoneRaw ?? '').trim()
-      || issued.whatsappPhone
-      || claim?.insuredPhone
-      || claim?.customer?.phone
-      || '';
+      || digitalApprovalWhatsAppPrefillPhone({
+        liveInsuredPhone: liveInsured,
+        lastWhatsappPhone: issued.whatsappPhone,
+      });
     if (!phone) throw new BadRequestException('Sigortalı telefon numarası bulunamadı');
     const owner = claim?.assignedOfficeUser;
     const message = buildDijitalOnayWhatsAppMessage({

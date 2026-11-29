@@ -609,10 +609,11 @@ export class ClaimOperationCenterService {
       insuredName,
       insuredPhone: claim.insuredPhone,
       customerPhone: claim.customer?.phone,
+      customer: claim.customer,
     });
     const vars = {
       musteriAdi: insuredName,
-      musteriTelefon: claim.insuredPhone ?? claim.customer?.phone ?? '',
+      musteriTelefon: alici.phone,
       dosyaNo: claim.fileNo,
       isTanimi: claim.claimSubject?.name ?? claim.lossType ?? 'Hasar Tespiti',
       hasarAdresi: address,
