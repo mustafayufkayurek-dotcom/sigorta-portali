@@ -1,11 +1,11 @@
 ---
-description: Canlı web v734 / backend v734
+description: Canlı web v735 / backend v735
 alwaysApply: true
 ---
 
-# Canlı (28.11.2026)
+# Canlı (29.11.2026)
 
-Canlı: web **v734** · backend **v734**. Geri alma: web **v733** / backend **v733**.
+Canlı: web **v735** · backend **v735**. Geri alma: web **v734** / backend **v734**.
 
 Her alımda üç önlem birlikte:
 
@@ -16,6 +16,8 @@ Her alımda üç önlem birlikte:
 Alım yalnız Mustafa «canlıya al» deyince.
 
 ## Alınan
+
+**v735 (full):** Dijital onay / Evraklar / mali mesuliyet / randevu WhatsApp’ta eksper kartı telefonu kesilir; canlı sigortalı numarası kalır; eski gönderim güncellemeyi ezmez. Kilitler smoke listesinde. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v734** / backend **v734**.
 
 **v734 (full):** Hasar Tespit müşteri maili ve onay sayfası «Ek Hizmetler · Hasar Tespit» bandı; PDF tespit resimlerinde «Detaylı inceleme için ilgili resme tıklayınız» (ortalı) + tıklayınca büyütme. Kilitler smoke listesinde. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v733** / backend **v733**.
 
@@ -345,4 +347,4 @@ Alım yalnız Mustafa «canlıya al» deyince.
 
 Şu an bekleyen alım yok.
 
-Canlı web **v734** · backend **v734**.
+Canlı web **v735** · backend **v735**.
