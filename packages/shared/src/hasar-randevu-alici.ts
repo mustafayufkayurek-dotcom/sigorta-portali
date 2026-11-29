@@ -1,8 +1,19 @@
 /** Tespit/onarım randevu yazısı müşteri yetkilisine değil, dosyadaki irtibata gider. */
 
-import { resolveDigitalApprovalInsuredPhone } from './dijital-onay-whatsapp-message.ts';
-
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const OFFICE_CUSTOMER_SUB_TYPES = new Set([
+  'eksper_firmasi',
+  'eksper',
+  'asistan_firmasi',
+  'asistans_firmasi',
+  'asistan',
+  'asistans',
+  'sigorta_sirketi',
+  'broker_firmasi',
+  'acente',
+  'acente_firmasi',
+]);
 
 export type HasarRandevuAliciInput = {
   siteContactName?: string | null;
@@ -21,6 +32,20 @@ export type HasarRandevuAliciInput = {
   } | null;
 };
 
+function randevuInsuredPhone(input: HasarRandevuAliciInput | null | undefined): string {
+  const insured = trimText(input?.insuredPhone);
+  if (insured) return insured;
+  const customer = input?.customer;
+  if (!customer) return '';
+  const sub = String(customer.subType ?? '').trim().toLocaleLowerCase('tr-TR');
+  if (OFFICE_CUSTOMER_SUB_TYPES.has(sub)) return '';
+  if (!sub) {
+    const kind = String(customer.type ?? customer.entityType ?? '').trim().toLowerCase();
+    if (kind === 'corporate' || kind === 'kurumsal') return '';
+  }
+  return trimText(input?.customerPhone);
+}
+
 export type HasarRandevuAlici = {
   name: string;
   phone: string;
@@ -35,11 +60,7 @@ export function hasarRandevuAlici(input: HasarRandevuAliciInput | null | undefin
   const irtibatAd = trimText(input?.siteContactName);
   const irtibatTel = trimText(input?.siteContactPhone);
   const insuredName = trimText(input?.insuredName);
-  const insuredPhone = resolveDigitalApprovalInsuredPhone({
-    insuredPhone: input?.insuredPhone,
-    customerPhone: input?.customerPhone,
-    customer: input?.customer,
-  });
+  const insuredPhone = randevuInsuredPhone(input);
   if (irtibatTel) {
     return { name: irtibatAd || insuredName, phone: irtibatTel, viaIrtibat: true };
   }

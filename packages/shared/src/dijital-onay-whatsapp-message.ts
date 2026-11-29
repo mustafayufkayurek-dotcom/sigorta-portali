@@ -2,8 +2,6 @@
  * Dijital onay WhatsApp metni — sigortalıya şüpheli işlem kalıbı olmasın.
  * Link durur; kim, dosya, neden ve dosya sorumlusu cep yazılır.
  */
-import { isAssistanceFirmCustomer } from './acil-assistance-silence.ts';
-import { isExpertFirmCustomer } from './repair-report-expert.ts';
 
 export type DijitalOnayWhatsAppKind = 'hasar' | 'acil_ihbar' | 'acil_kapanis' | 'mali_mesuliyet';
 
@@ -15,21 +13,30 @@ type DigitalApprovalCustomer = {
   fullName?: string | null;
 };
 
+const OFFICE_CUSTOMER_SUB_TYPES = new Set([
+  'eksper_firmasi',
+  'eksper',
+  'asistan_firmasi',
+  'asistans_firmasi',
+  'asistan',
+  'asistans',
+  'sigorta_sirketi',
+  'broker_firmasi',
+  'acente',
+  'acente_firmasi',
+]);
+
 /** Ofis / portal kartı telefonu sigortalı numarası sayılmaz. */
 export function customerPhoneMayBeInsuredFallback(
   customer?: DigitalApprovalCustomer | null,
 ): boolean {
   if (!customer) return false;
-  if (isExpertFirmCustomer(customer)) return false;
-  if (isAssistanceFirmCustomer(customer)) return false;
   const sub = String(customer.subType ?? '').trim().toLocaleLowerCase('tr-TR');
-  if (
-    sub === 'sigorta_sirketi'
-    || sub === 'broker_firmasi'
-    || sub === 'acente'
-    || sub === 'acente_firmasi'
-  ) {
-    return false;
+  if (OFFICE_CUSTOMER_SUB_TYPES.has(sub)) return false;
+  // Eski eksper açılış: subType boş + kurumsal kart = ofis, sigortalı değil
+  if (!sub) {
+    const kind = String(customer.type ?? customer.entityType ?? '').trim().toLowerCase();
+    if (kind === 'corporate' || kind === 'kurumsal') return false;
   }
   return true;
 }
