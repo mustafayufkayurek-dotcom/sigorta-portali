@@ -155,7 +155,7 @@ export class SmsService {
     });
   }
 
-  buildWhatsAppUrl(phone: string | undefined, message: string): string {
+  buildWhatsAppUrl(phone: string | undefined, message: string): string | null {
     return buildWhatsAppMeUrl(phone, message);
   }
 }

@@ -621,7 +621,7 @@ export class ExternalApprovalsService {
     return buildAppPath(this.config, `/onay/${token}`);
   }
 
-  private buildWhatsAppUrl(token: string, reportNo: string, phone?: string, inspection = false): string {
+  private buildWhatsAppUrl(token: string, reportNo: string, phone?: string, inspection = false): string | null {
     const url = this.buildPublicUrl(token);
     const message = `${reportNo} numaralı ${raporTuruKucuk(inspection)}nu onaylamanız bekleniyor: ${url}`;
     return buildWhatsAppMeUrl(phone, message);

@@ -80,7 +80,7 @@ export class WhatsAppService {
   /**
    * Fallback: WhatsApp web URL'si oluştur
    */
-  buildWhatsAppUrl(phone: string, message: string): string {
+  buildWhatsAppUrl(phone: string, message: string): string | null {
     return buildWhatsAppMeUrl(phone, message);
   }
 }

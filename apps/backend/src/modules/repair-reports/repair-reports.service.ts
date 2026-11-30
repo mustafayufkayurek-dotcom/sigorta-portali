@@ -1357,10 +1357,6 @@ export class RepairReportsService {
 
     const baseUrl = buildAppPath(this.config, '');
     const url = `${baseUrl}/onay/${approval.token}`;
-    const docTitle = hasarReportDocumentTitle(
-      report.claimFile?.serviceKind,
-      report.claimFile?.consultancyServiceType,
-    );
     return {
       url,
       whatsappUrl: null as string | null,
