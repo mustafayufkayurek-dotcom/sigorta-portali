@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-11-29",
-  "label": "v735-dijital-onay-telefon",
-  "description": "v735 full: Dijital onay/Evraklar/mali mesuliyet/randevu WhatsApp eksper kartı telefonunu keser; canlı sigortalı kalır. Geri alma web v734 / backend v734.",
+  "updatedAt": "2026-11-30",
+  "label": "v736-sigortali-telefon-yedek",
+  "description": "v736 full: PDF/keşif/atama SMS/paylaşım/anket/tahsilat/Acil — eksper kartı telefonu Sigortalı yedeği olmaz. Geri alma web v735 / backend v735.",
   "composeProject": "sigorta-hasar-sistemi",
   "remoteHost": "94.138.216.18",
   "remoteAppDir": "/opt/app",
   "images": {
-    "backend": "app-backend:dalga2-agreement-hr-01-v735-amd64",
-    "web": "sigorta-web:dalga2-agreement-hr-01-v735-amd64"
+    "backend": "app-backend:dalga2-agreement-hr-01-v736-amd64",
+    "web": "sigorta-web:dalga2-agreement-hr-01-v736-amd64"
   },
   "rollbackImages": {
-    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v734-amd64",
-    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v734-amd64"
+    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v735-amd64",
+    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v735-amd64"
   },
   "mustPassSmokeRoutes": [
     "/giris",
