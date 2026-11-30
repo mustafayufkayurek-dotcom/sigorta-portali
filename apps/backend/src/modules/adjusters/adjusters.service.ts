@@ -512,7 +512,7 @@ export class AdjustersService {
         where: { id: appointmentId },
         data: { notifiedAt: new Date() },
       });
-      return { success: true, waUrl, message: 'WhatsApp linki oluşturuldu' };
+      return { success: true, waUrl: waUrl ?? undefined, message: 'WhatsApp linki oluşturuldu' };
     }
   }
 
