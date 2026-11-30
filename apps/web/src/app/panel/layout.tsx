@@ -22,6 +22,7 @@ import { NavigationGuardProvider } from '@/contexts/NavigationGuardContext';
 import { RightPanelDockHost } from '@/components/ui/right-panel-dock-host';
 import { TopProgressBar } from '@/components/ui/TopProgressBar';
 import { GlobalActivityStrip } from '@/components/ui/GlobalActivityStrip';
+import { ConnectionWaitBanner } from '@/components/ui/ConnectionWaitBanner';
 import { LoadingScreen } from '@/components/ui/LoadingIndicator';
 import { SidebarNavTooltip } from '@/components/ui/SidebarNavTooltip';
 import { isAssistanceCompanyRoleCode } from '@sigorta/shared';
@@ -2293,6 +2294,7 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
         <main className={`min-w-0 flex-1 overflow-x-clip ${isPortalUser ? 'pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-0' : 'pb-[env(safe-area-inset-bottom)]'}`}>
           <div className={`mx-auto min-w-0 w-full px-3 sm:px-4 ${PANEL_MAIN_TOP}`}>
             <TopProgressBar />
+            <ConnectionWaitBanner />
             {contextBackLink && (
               <Link
                 href={contextBackLink.href}

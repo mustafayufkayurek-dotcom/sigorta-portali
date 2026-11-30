@@ -32,7 +32,10 @@ describe('ui kalite LOCK — Madde 11 & 16 görünüm / cep', () => {
     assert.match(layout, /<ErrorBoundary key=\{pathname\}>/);
     const boundary = read('apps/web/src/components/ErrorBoundary.tsx');
     assert.match(boundary, /Beklenmeyen Bir Hata Oluştu/);
+    assert.match(boundary, /Bağlantı Bekleniyor/);
     assert.match(boundary, /Tekrar Dene/);
+    const layoutConn = read('apps/web/src/app/panel/layout.tsx');
+    assert.match(layoutConn, /ConnectionWaitBanner/);
     const hasar = read('apps/web/src/app/panel/hasar-dosyalari/[id]/page.tsx');
     assert.match(hasar, /HasarDosyaKabukSkeleton/);
     const confirm = read('apps/web/src/components/ui/PanelConfirmDialog.tsx');

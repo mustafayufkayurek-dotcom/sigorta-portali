@@ -1,10 +1,11 @@
 'use client';
 
-import { Suspense, useEffect, useState, useCallback } from 'react';
+import { Suspense, useEffect, useState, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import axios from 'axios';
 import { API, authHeader } from '@/utils/api';
+import { createInFlightGuard, runBusyAction } from '@/utils/in-flight-guard';
 import { useToast } from '@/contexts/ToastContext';
 import { FinansSubpageBreadcrumb } from '@/components/finance/FinansSubpageBreadcrumb';
 import {
@@ -137,6 +138,9 @@ function FaturalarPageContent() {
   const [editing, setEditing] = useState<any | null>(null);
   const [editDraft, setEditDraft] = useState({ invoiceNo: '', invoiceDate: '', notes: '', editReason: '' });
   const [editSaving, setEditSaving] = useState(false);
+  const [statusBusyId, setStatusBusyId] = useState<string | null>(null);
+  const statusGuardRef = useRef(createInFlightGuard());
+  const notifyGuardRef = useRef(createInFlightGuard());
   const tableColumns = usePanelTableColumns('table-cols:finans-faturalar-v2', INVOICE_TABLE_COLUMNS);
   const rowActions = usePortalRowActionPrefs('row-actions:finans-faturalar-v1', FINANS_FATURA_ROW_ACTIONS);
 
@@ -196,24 +200,32 @@ function FaturalarPageContent() {
       showToast('info', 'Bu fatura zaten iptal.');
       return;
     }
-    try {
-      await axios.patch(`${API}/invoices/${inv.id}/status`, { status }, { headers: authHeader() });
-      showToast('success', `Fatura durumu "${label}" olarak güncellendi.`);
-      load();
-    } catch (err: any) {
-      if (axios.isAxiosError(err) && err.response?.status === 401) { router.push('/giris'); return; }
-      showToast('error', err?.response?.data?.message ?? 'Hata oluştu.');
-    }
+    await runBusyAction(
+      statusGuardRef.current,
+      async () => {
+        try {
+          await axios.patch(`${API}/invoices/${inv.id}/status`, { status }, { headers: authHeader() });
+          showToast('success', `Fatura durumu "${label}" olarak güncellendi.`);
+          load();
+        } catch (err: any) {
+          if (axios.isAxiosError(err) && err.response?.status === 401) { router.push('/giris'); return; }
+          showToast('error', err?.response?.data?.message ?? 'Hata oluştu.');
+        }
+      },
+      (busy) => setStatusBusyId(busy ? inv.id : null),
+    );
   };
 
   const handleNotifyOwner = async (id: string) => {
-    try {
-      const r = await axios.post(`${API}/invoices/${id}/notify-owner`, {}, { headers: authHeader() });
-      showToast('success', fileOwnerNotifyToast(r.data?.data ?? {}));
-    } catch (err: any) {
-      if (axios.isAxiosError(err) && err.response?.status === 401) { router.push('/giris'); return; }
-      showToast('error', err?.response?.data?.message ?? 'Bildirim gönderilemedi.');
-    }
+    await runBusyAction(notifyGuardRef.current, async () => {
+      try {
+        const r = await axios.post(`${API}/invoices/${id}/notify-owner`, {}, { headers: authHeader() });
+        showToast('success', fileOwnerNotifyToast(r.data?.data ?? {}));
+      } catch (err: any) {
+        if (axios.isAxiosError(err) && err.response?.status === 401) { router.push('/giris'); return; }
+        showToast('error', err?.response?.data?.message ?? 'Bildirim gönderilemedi.');
+      }
+    }, (busy) => setStatusBusyId(busy ? id : null));
   };
 
   const openEdit = (inv: any) => {
@@ -519,6 +531,7 @@ function FaturalarPageContent() {
                                 rowId={inv.id}
                                 pinnedIds={rowActions.pinnedIds}
                                 status={inv.status}
+                                busy={statusBusyId === inv.id}
                                 onPrint={() => printFinanceSlip({
                                   title: `Fatura ${inv.invoiceNo ?? ''}`.trim(),
                                   fileNo: invoiceIssuedFileNo(inv),

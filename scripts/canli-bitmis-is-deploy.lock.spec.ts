@@ -89,6 +89,7 @@ describe('canlı bitmiş iş kilit kapısı LOCK', () => {
       'hasar-dosya-yukleme.lock.spec',
       'attendance-load-error.lock.spec',
       'ui-action-timeout.lock.spec',
+      'busy-action.lock.spec',
       'panel-table-scroll.lock.spec',
       'panel-cep-duzen.lock.spec',
       'office-list-table.lock.spec',

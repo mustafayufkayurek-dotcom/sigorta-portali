@@ -24,6 +24,7 @@ import { FieldSurveyBriefModal } from '@/components/field-survey/FieldSurveyBrie
 import { FieldSurveyBriefList } from '@/components/field-survey/FieldSurveyBriefList';
 import { getApiErrorMessage } from '@/utils/api-error';
 import { UI_ACTION_TIMEOUT_MESSAGE, isUiActionTimeout, withUiActionTimeout } from '@/utils/ui-action-timeout';
+import { createInFlightGuard, runBusyAction } from '@/utils/in-flight-guard';
 import { OpsFirstRunNotice } from '@/components/operasyon/OpsFirstRunNotice';
 import { OPS_NOTICE } from '@/utils/ops-first-run-notice';
 import VendorQuoteModal, { readVendorPriceMemory, writeVendorPriceMemory } from '@/components/damage-reports/VendorQuoteModal';
@@ -4959,6 +4960,9 @@ export default function RepairReportPage() {
   const [dosyaBilgiOpen, setDosyaBilgiOpen] = useState(true);
   const [showRequestApprovalModal, setShowRequestApprovalModal] = useState(false);
   const [requestingApproval, setRequestingApproval] = useState(false);
+  const requestApprovalGuard = useRef(createInFlightGuard());
+  const [pdfBusy, setPdfBusy] = useState(false);
+  const pdfGuard = useRef(createInFlightGuard());
   const [approvalMessageText, setApprovalMessageText] = useState('');
   const [approvalMessageSeed, setApprovalMessageSeed] = useState('');
   const [approvalPdfPreviewing, setApprovalPdfPreviewing] = useState(false);
@@ -5583,39 +5587,40 @@ export default function RepairReportPage() {
   };
 
   const handleRequestApproval = async () => {
-    try {
-      await itemsTableRef.current?.prepareGlobalSave();
-      await itemsTableRef.current?.saveAllDirtyRows();
-    } catch {
-      return;
-    }
-    let reportForValidation = report;
-    try {
-      const rRes = await axios.get(`${API}/repair-reports/${reportId}`, { headers: authHeader() });
-      reportForValidation = rRes.data.data;
-      setReport(reportForValidation);
-    } catch {
-      /* yerel rapor */
-    }
-    const findingsText = getEffectiveFindingsText(reportForValidation, pendingFields, bulgularTextareaRef.current);
-    const validation = validateApprovalRequirements(reportForValidation, findingsText);
-    if (!validation.ok) {
-      if (validation.findingsError) setFindingsError(validation.findingsError);
-      if (validation.itemsError) setItemsApprovalError(validation.itemsError);
-      return;
-    }
-    const hasImages = (reportForValidation?.images?.length ?? 0) > 0;
-    if (!hasImages && !confirmSendWithoutImages) return;
-    let payload: { to: string[]; cc: string[]; bcc: string[] };
-    try {
-      payload = buildRecipientPayload(approvalRecipients);
-    } catch (err: any) {
-      notify('warning', err?.message || 'En az bir Kime alıcısı seçilmelidir.');
-      return;
-    }
-
+    if (!requestApprovalGuard.current.tryStart()) return;
     setRequestingApproval(true);
     try {
+      try {
+        await itemsTableRef.current?.prepareGlobalSave();
+        await itemsTableRef.current?.saveAllDirtyRows();
+      } catch {
+        return;
+      }
+      let reportForValidation = report;
+      try {
+        const rRes = await axios.get(`${API}/repair-reports/${reportId}`, { headers: authHeader() });
+        reportForValidation = rRes.data.data;
+        setReport(reportForValidation);
+      } catch {
+        /* yerel rapor */
+      }
+      const findingsText = getEffectiveFindingsText(reportForValidation, pendingFields, bulgularTextareaRef.current);
+      const validation = validateApprovalRequirements(reportForValidation, findingsText);
+      if (!validation.ok) {
+        if (validation.findingsError) setFindingsError(validation.findingsError);
+        if (validation.itemsError) setItemsApprovalError(validation.itemsError);
+        return;
+      }
+      const hasImages = (reportForValidation?.images?.length ?? 0) > 0;
+      if (!hasImages && !confirmSendWithoutImages) return;
+      let payload: { to: string[]; cc: string[]; bcc: string[] };
+      try {
+        payload = buildRecipientPayload(approvalRecipients);
+      } catch (err: any) {
+        notify('warning', err?.message || 'En az bir Kime alıcısı seçilmelidir.');
+        return;
+      }
+
       if (Object.keys(pendingFields).length > 0) {
         await axios.put(`${API}/repair-reports/${reportId}`, pendingFields, { headers: authHeader() });
         setPendingFields({});
@@ -5655,8 +5660,10 @@ export default function RepairReportPage() {
         message = String(payload.message[0]);
       }
       notify('error', message);
+    } finally {
+      requestApprovalGuard.current.end();
+      setRequestingApproval(false);
     }
-    finally { setRequestingApproval(false); }
   };
 
   const handleManagerApprove = async () => {
@@ -6209,44 +6216,46 @@ export default function RepairReportPage() {
       notify('error', 'Oturum süresi doldu. Sayfayı yenileyin veya tekrar giriş yapın.');
       return;
     }
-    try {
-      const res = await authAxios<Blob>({
-        method: 'GET',
-        url: `${API}/repair-reports/${reportId}/pdf?view=${view}`,
-        responseType: 'blob',
-        timeout: 120_000,
-      });
-      const failure = await readPdfPreviewFailure(res.data as Blob, String(res.headers['content-type'] ?? ''));
-      if (failure) {
-        notify('error', failure === 'PDF önizleme açılamadı.' ? 'PDF indirilemedi.' : failure);
-        return;
+    await runBusyAction(pdfGuard.current, async () => {
+      try {
+        const res = await authAxios<Blob>({
+          method: 'GET',
+          url: `${API}/repair-reports/${reportId}/pdf?view=${view}`,
+          responseType: 'blob',
+          timeout: 120_000,
+        });
+        const failure = await readPdfPreviewFailure(res.data as Blob, String(res.headers['content-type'] ?? ''));
+        if (failure) {
+          notify('error', failure === 'PDF önizleme açılamadı.' ? 'PDF indirilemedi.' : failure);
+          return;
+        }
+        const url = URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
+        const a = document.createElement('a');
+        const suffix = view === 'internal' ? 'Ic' : 'Dis';
+        a.href = url; a.download = `hasar-raporu-${suffix}-${reportId}.pdf`;
+        a.click(); URL.revokeObjectURL(url);
+        setShowShareMenu(false);
+        notify('success', 'PDF indiriliyor…');
+      } catch (e: any) {
+        let message = 'PDF indirilemedi. Lütfen tekrar deneyin.';
+        if (isUiActionTimeout(e)) {
+          message = UI_ACTION_TIMEOUT_MESSAGE;
+        } else if (axios.isAxiosError(e) && e.response?.data instanceof Blob) {
+          try {
+            const text = await e.response.data.text();
+            const parsed = JSON.parse(text)?.message;
+            if (typeof parsed === 'string' && parsed.trim()) message = parsed;
+            else if (/502|504|Gateway Time-out|Bad Gateway/i.test(text)) {
+              message = 'PDF henüz hazırlanamadı. Lütfen birkaç saniye sonra tekrar deneyin.';
+            }
+          } catch { /* ignore */ }
+        } else if (e?.response?.data?.message) {
+          message = e.response.data.message;
+        }
+        notify('error', message);
+        console.error(e);
       }
-      const url = URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
-      const a = document.createElement('a');
-      const suffix = view === 'internal' ? 'Ic' : 'Dis';
-      a.href = url; a.download = `hasar-raporu-${suffix}-${reportId}.pdf`;
-      a.click(); URL.revokeObjectURL(url);
-      setShowShareMenu(false);
-      notify('success', 'PDF indiriliyor…');
-    } catch (e: any) {
-      let message = 'PDF indirilemedi. Lütfen tekrar deneyin.';
-      if (isUiActionTimeout(e)) {
-        message = UI_ACTION_TIMEOUT_MESSAGE;
-      } else if (axios.isAxiosError(e) && e.response?.data instanceof Blob) {
-        try {
-          const text = await e.response.data.text();
-          const parsed = JSON.parse(text)?.message;
-          if (typeof parsed === 'string' && parsed.trim()) message = parsed;
-          else if (/502|504|Gateway Time-out|Bad Gateway/i.test(text)) {
-            message = 'PDF henüz hazırlanamadı. Lütfen birkaç saniye sonra tekrar deneyin.';
-          }
-        } catch { /* ignore */ }
-      } else if (e?.response?.data?.message) {
-        message = e.response.data.message;
-      }
-      notify('error', message);
-      console.error(e);
-    }
+    }, setPdfBusy);
   };
 
   const openPdfPreview = async (view: 'internal' | 'external') => {
@@ -6255,32 +6264,34 @@ export default function RepairReportPage() {
       notify('error', 'Oturum süresi doldu. Sayfayı yenileyin veya tekrar giriş yapın.');
       return;
     }
-    try {
-      const res = await authAxios<Blob>({
-        method: 'GET',
-        url: `${API}/repair-reports/${reportId}/pdf?view=${view}`,
-        responseType: 'blob',
-        timeout: 120_000,
-      });
-      const failure = await readPdfPreviewFailure(res.data as Blob, String(res.headers['content-type'] ?? ''));
-      if (failure) {
-        notify('error', failure);
-        return;
+    await runBusyAction(pdfGuard.current, async () => {
+      try {
+        const res = await authAxios<Blob>({
+          method: 'GET',
+          url: `${API}/repair-reports/${reportId}/pdf?view=${view}`,
+          responseType: 'blob',
+          timeout: 120_000,
+        });
+        const failure = await readPdfPreviewFailure(res.data as Blob, String(res.headers['content-type'] ?? ''));
+        if (failure) {
+          notify('error', failure);
+          return;
+        }
+        const opened = await presentPdfPreview(res.data, title);
+        if (!opened) notify('error', 'PDF önizleme açılamadı.');
+      } catch (e: unknown) {
+        let message = 'PDF önizleme açılamadı.';
+        if (isUiActionTimeout(e)) message = UI_ACTION_TIMEOUT_MESSAGE;
+        else if (axios.isAxiosError(e) && e.response?.data instanceof Blob) {
+          try {
+            const text = await e.response.data.text();
+            const parsed = JSON.parse(text)?.message;
+            if (typeof parsed === 'string' && parsed.trim()) message = parsed;
+          } catch { /* ignore */ }
+        }
+        notify('error', message);
       }
-      const opened = await presentPdfPreview(res.data, title);
-      if (!opened) notify('error', 'PDF önizleme açılamadı.');
-    } catch (e: unknown) {
-      let message = 'PDF önizleme açılamadı.';
-      if (isUiActionTimeout(e)) message = UI_ACTION_TIMEOUT_MESSAGE;
-      else if (axios.isAxiosError(e) && e.response?.data instanceof Blob) {
-        try {
-          const text = await e.response.data.text();
-          const parsed = JSON.parse(text)?.message;
-          if (typeof parsed === 'string' && parsed.trim()) message = parsed;
-        } catch { /* ignore */ }
-      }
-      notify('error', message);
-    }
+    }, setPdfBusy);
   };
 
   if (loading || !report) return <div className="text-slate-400 py-16 text-center">Yükleniyor...</div>;
@@ -6409,22 +6420,24 @@ export default function RepairReportPage() {
         <div className="flex items-center border border-slate-200 rounded-lg overflow-hidden text-xs">
           <button
             type="button"
+            disabled={pdfBusy}
             onClick={() => {
               setViewMode('internal');
               void openPdfPreview('internal');
             }}
-            className={`px-3 py-1.5 transition-colors ${effectiveViewMode === 'internal' ? 'bg-slate-800 text-white' : 'text-slate-500 hover:bg-slate-50'}`}
+            className={`px-3 py-1.5 transition-colors disabled:opacity-50 ${effectiveViewMode === 'internal' ? 'bg-slate-800 text-white' : 'text-slate-500 hover:bg-slate-50'}`}
             title="Tam görünüm PDF önizlemesi — TDR, Marj ve Kâr dahil"
           >
             Tam Görünüm
           </button>
           <button
             type="button"
+            disabled={pdfBusy}
             onClick={() => {
               setViewMode('external');
               void openPdfPreview('external');
             }}
-            className={`px-3 py-1.5 border-l border-slate-200 transition-colors ${effectiveViewMode === 'external' ? 'bg-slate-800 text-white' : 'text-slate-500 hover:bg-slate-50'}`}
+            className={`px-3 py-1.5 border-l border-slate-200 transition-colors disabled:opacity-50 ${effectiveViewMode === 'external' ? 'bg-slate-800 text-white' : 'text-slate-500 hover:bg-slate-50'}`}
             title="Müşteri görünümü PDF önizlemesi — TDR, Marj ve Kâr gizli"
           >
             Müşteri Görünümü
@@ -6434,19 +6447,21 @@ export default function RepairReportPage() {
       <div className="relative" ref={shareMenuRef}>
         <button
           type="button"
+          disabled={pdfBusy}
           onClick={() => setShowShareMenu((v) => !v)}
-          className="text-xs bg-slate-700 text-white px-3 py-1.5 rounded-lg hover:bg-slate-800 flex items-center gap-1.5"
+          className="text-xs bg-slate-700 text-white px-3 py-1.5 rounded-lg hover:bg-slate-800 flex items-center gap-1.5 disabled:opacity-50"
         >
           <IconDocumentDownload />
-          Paylaş
+          {pdfBusy ? 'PDF Hazırlanıyor…' : 'Paylaş'}
           <IconChevronDown />
         </button>
         {showShareMenu && (
           <div className="absolute right-0 top-full mt-1.5 w-52 rounded-xl border border-slate-200 bg-white py-1 shadow-xl z-20">
             <button
               type="button"
+              disabled={pdfBusy}
               onClick={() => void handleDownloadPdf('external')}
-              className="flex w-full items-center gap-2 px-3 py-2 text-xs text-slate-700 hover:bg-slate-50"
+              className="flex w-full items-center gap-2 px-3 py-2 text-xs text-slate-700 hover:bg-slate-50 disabled:opacity-50"
             >
               <IconDocumentDownload className="w-4 h-4 text-slate-500" />
               PDF (Müşteri)
@@ -6454,8 +6469,9 @@ export default function RepairReportPage() {
             {!isFieldStaff && (
               <button
                 type="button"
+                disabled={pdfBusy}
                 onClick={() => void handleDownloadPdf('internal')}
-                className="flex w-full items-center gap-2 px-3 py-2 text-xs text-slate-700 hover:bg-slate-50"
+                className="flex w-full items-center gap-2 px-3 py-2 text-xs text-slate-700 hover:bg-slate-50 disabled:opacity-50"
               >
                 <IconDocumentDownload className="w-4 h-4 text-indigo-500" />
                 PDF (İç)

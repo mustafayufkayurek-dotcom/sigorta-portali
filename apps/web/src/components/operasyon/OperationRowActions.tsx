@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
 import { Eye, FileText, History, Mail, MessageCircle, Pencil, Trash2 } from 'lucide-react';
 import { API, authHeader } from '@/utils/api';
+import { createInFlightGuard, runBusyAction } from '@/utils/in-flight-guard';
 import { useToast } from '@/contexts/ToastContext';
 import { PinnableRowActions } from '@/components/portal/PinnableRowActions';
 import { defaultPinnedActionIds, OPS_ROW_ACTIONS } from '@/components/portal/portal-row-action-prefs';
@@ -38,6 +39,7 @@ export function OperationRowActions({
   const router = useRouter();
   const { showToast } = useToast();
   const [pdfBusy, setPdfBusy] = useState(false);
+  const pdfGuard = useRef(createInFlightGuard());
   const pins = pinnedIds ?? defaultPinnedActionIds(OPS_ROW_ACTIONS);
 
   const detailHref =
@@ -66,67 +68,66 @@ export function OperationRowActions({
       router.push(`/panel/hasar-dosyalari/${id}/onarim-raporu`);
       return;
     }
-    setPdfBusy(true);
-    try {
-      const res = await axios.get(`${API}/repair-reports/${reportId}/pdf?view=external`, {
-        headers: authHeader(),
-        responseType: 'blob',
-      });
-      const contentType = String(res.headers?.['content-type'] ?? '');
-      if (contentType.includes('application/json') || contentType.includes('text/')) {
-        const text = await (res.data as Blob).text();
+    await runBusyAction(pdfGuard.current, async () => {
+      try {
+        const res = await axios.get(`${API}/repair-reports/${reportId}/pdf?view=external`, {
+          headers: authHeader(),
+          responseType: 'blob',
+        });
+        const contentType = String(res.headers?.['content-type'] ?? '');
+        if (contentType.includes('application/json') || contentType.includes('text/')) {
+          const text = await (res.data as Blob).text();
+          let msg = 'PDF oluşturulamadı';
+          try {
+            const parsed = JSON.parse(text) as { message?: string | string[] };
+            msg = Array.isArray(parsed.message) ? parsed.message.join(', ') : (parsed.message ?? msg);
+          } catch {
+            msg = text.slice(0, 180) || msg;
+          }
+          showToast('error', msg);
+          return;
+        }
+        const blob = new Blob([res.data], { type: 'application/pdf' });
+        if (blob.size < 32) {
+          showToast('error', 'PDF oluşmadı veya boş döndü.');
+          return;
+        }
+        const head = await blob.slice(0, 5).text();
+        if (!head.startsWith('%PDF')) {
+          showToast('error', 'Sunucu PDF yerine hata döndü.');
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `onarim-raporu-${fileNo}.pdf`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('success', 'PDF oluşturuldu ve indirildi.');
+      } catch (e: unknown) {
         let msg = 'PDF oluşturulamadı';
-        try {
-          const parsed = JSON.parse(text) as { message?: string | string[] };
-          msg = Array.isArray(parsed.message) ? parsed.message.join(', ') : (parsed.message ?? msg);
-        } catch {
-          msg = text.slice(0, 180) || msg;
+        if (axios.isAxiosError(e)) {
+          const data = e.response?.data;
+          if (data instanceof Blob) {
+            try {
+              const parsed = JSON.parse(await data.text()) as { message?: string | string[] };
+              msg = Array.isArray(parsed.message) ? parsed.message.join(', ') : (parsed.message ?? e.message);
+            } catch {
+              msg = e.message;
+            }
+          } else {
+            msg = (data as { message?: string | string[] })?.message
+              ? Array.isArray((data as { message: string | string[] }).message)
+                ? ((data as { message: string[] }).message).join(', ')
+                : String((data as { message: string }).message)
+              : e.message;
+          }
+        } else if (e instanceof Error) {
+          msg = e.message;
         }
         showToast('error', msg);
-        return;
       }
-      const blob = new Blob([res.data], { type: 'application/pdf' });
-      if (blob.size < 32) {
-        showToast('error', 'PDF oluşmadı veya boş döndü.');
-        return;
-      }
-      const head = await blob.slice(0, 5).text();
-      if (!head.startsWith('%PDF')) {
-        showToast('error', 'Sunucu PDF yerine hata döndü.');
-        return;
-      }
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `onarim-raporu-${fileNo}.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('success', 'PDF oluşturuldu ve indirildi.');
-    } catch (e: unknown) {
-      let msg = 'PDF oluşturulamadı';
-      if (axios.isAxiosError(e)) {
-        const data = e.response?.data;
-        if (data instanceof Blob) {
-          try {
-            const parsed = JSON.parse(await data.text()) as { message?: string | string[] };
-            msg = Array.isArray(parsed.message) ? parsed.message.join(', ') : (parsed.message ?? e.message);
-          } catch {
-            msg = e.message;
-          }
-        } else {
-          msg = (data as { message?: string | string[] })?.message
-            ? Array.isArray((data as { message: string | string[] }).message)
-              ? ((data as { message: string[] }).message).join(', ')
-              : String((data as { message: string }).message)
-            : e.message;
-        }
-      } else if (e instanceof Error) {
-        msg = e.message;
-      }
-      showToast('error', msg);
-    } finally {
-      setPdfBusy(false);
-    }
+    }, setPdfBusy);
   };
 
   const openEmail = () => {

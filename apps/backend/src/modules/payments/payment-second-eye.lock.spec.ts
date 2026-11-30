@@ -25,6 +25,7 @@ describe('ödeme ikinci göz LOCK', () => {
     );
     assert.match(planner, /financeSent/);
     assert.match(planner, /Finansa gittikten sonra Ödendi işlemini finans personeli yapar/);
-    assert.match(planner, /disabled=\{locked\}/);
+    // Finansa gittikten / ödenmiş kayıtta kilit; kayıt sırasında çift tıklama da kesilir
+    assert.match(planner, /disabled=\{locked \|\| vendorPayBusy\}/);
   });
 });

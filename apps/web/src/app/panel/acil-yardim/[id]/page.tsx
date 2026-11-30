@@ -550,6 +550,7 @@ export default function AcilDosyaDetayPage() {
   const [inspectionPhotoCount, setInspectionPhotoCount] = useState(0);
   const [sendingApprovalReport, setSendingApprovalReport] = useState(false);
   const [openingApprovalReport, setOpeningApprovalReport] = useState(false);
+  const [vendorPayBusy, setVendorPayBusy] = useState(false);
   const [plannerApprovalChannel, setPlannerApprovalChannel] = useState<PlannerApprovalChannel>('email');
   const [plannerApprovalText, setPlannerApprovalText] = useState('Riziko adreste; ');
   const plannerApprovalTextRef = useRef('Riziko adreste; ');
@@ -1741,6 +1742,7 @@ export default function AcilDosyaDetayPage() {
 
   async function handleSendAssistanceApproval() {
     if (!vaka) return;
+    if (sendingApprovalReport) return;
     setSendingApprovalReport(true);
     try {
       const findingsOk = await saveFindingsText();
@@ -2910,11 +2912,16 @@ export default function AcilDosyaDetayPage() {
           },
           onCloseFile: () => { void handleCloseFile(); },
           onFinance: () => { void handleSendToFinance(); },
+          vendorPayBusy,
           onVendorPaid: (v) => {
+            if (vendorPayBusy) return;
+            setVendorPayBusy(true);
             void persistFlow(appendFlowHistory(
               { ...flow, vendorPaid: v },
               v ? 'Tedarikçi hakediş: ödendi (onaylı kayıt)' : 'Tedarikçi hakediş: ödenmedi (onaylı kayıt)',
-            )).then(() => load());
+            ))
+              .then(() => load())
+              .finally(() => setVendorPayBusy(false));
           },
           onClosureSurvey: () => requestInsuredWhatsAppSend('closure_survey'),
           onCustomerNotifyChannel: (v) => {

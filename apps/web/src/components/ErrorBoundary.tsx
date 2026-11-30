@@ -35,9 +35,15 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="min-h-[40vh] flex items-center justify-center bg-slate-50 p-6">
           <div className="max-w-md w-full bg-white rounded-xl border border-slate-200 p-8 text-center">
-            <h2 className="text-lg font-semibold text-slate-900 mb-2">Beklenmeyen Bir Hata Oluştu</h2>
+            <h2 className="text-lg font-semibold text-slate-900 mb-2">
+              {/network|fetch|timeout|bağlantı|offline/i.test(this.state.error?.message ?? '')
+                ? 'Bağlantı Bekleniyor'
+                : 'Beklenmeyen Bir Hata Oluştu'}
+            </h2>
             <p className="text-sm text-slate-600 mb-6">
-              Sayfa yüklenirken sorun oluştu. Lütfen tekrar deneyin. Sorun sürerse sayfayı yenileyin.
+              {/network|fetch|timeout|bağlantı|offline/i.test(this.state.error?.message ?? '')
+                ? 'İnternet zayıf veya sunucu geç yanıt veriyor. Lütfen tekrar deneyin.'
+                : 'Sayfa yüklenirken sorun oluştu. Lütfen tekrar deneyin. Sorun sürerse sayfayı yenileyin.'}
             </p>
             {this.state.error?.message ? (
               <p className="mb-6 break-words text-xs text-slate-500" data-testid="panel-hata-ayrinti">

@@ -150,6 +150,7 @@ export type PlannerStepBodyProps = {
   /** Admin veya Acil vekaletli finans — dosya sorumlusu görmez */
   canOpenFinancePage?: boolean;
   onVendorPaid?: (v: boolean) => void;
+  vendorPayBusy?: boolean;
   onClosureSurvey?: () => void;
   onApprovalChannel: (v: ApprovalChannel) => void;
   onApprovalState: (v: ApprovalState) => void;
@@ -286,6 +287,7 @@ function VendorPayConfirm(p: PlannerStepBodyProps) {
   const alisLabel = p.alis.trim() || '—';
   const paidBy = (p.vendorPaidByName || p.vendorOdeme?.recordedByName || '').trim();
   const paidAt = p.vendorPaidAt || p.vendorOdeme?.recordedAt;
+  const vendorPayBusy = Boolean(p.vendorPayBusy);
   return (
     <Card title="Tedarikçi Ödemesi">
       <p className="text-[11px] text-slate-500">
@@ -295,14 +297,14 @@ function VendorPayConfirm(p: PlannerStepBodyProps) {
       <div className="mt-2 flex gap-2" data-testid="acil-odeme-evet-hayir">
         <Btn
           primary={shown === true}
-          disabled={locked}
+          disabled={locked || vendorPayBusy}
           onClick={() => setDraft(true)}
         >
           Ödendi
         </Btn>
         <Btn
           primary={shown === false}
-          disabled={locked}
+          disabled={locked || vendorPayBusy}
           onClick={() => setDraft(false)}
         >
           Ödenmedi
@@ -321,15 +323,16 @@ function VendorPayConfirm(p: PlannerStepBodyProps) {
           <div className="mt-2 flex gap-1.5">
             <Btn
               primary
+              disabled={vendorPayBusy}
               onClick={() => {
-                if (draft === null) return;
+                if (draft === null || vendorPayBusy) return;
                 p.onVendorPaid?.(draft);
                 setDraft(null);
               }}
             >
-              Evet, Kaydı Onayla
+              {vendorPayBusy ? 'Kaydediliyor…' : 'Evet, Kaydı Onayla'}
             </Btn>
-            <Btn onClick={() => setDraft(null)}>Vazgeç</Btn>
+            <Btn disabled={vendorPayBusy} onClick={() => setDraft(null)}>Vazgeç</Btn>
           </div>
         </div>
       ) : (

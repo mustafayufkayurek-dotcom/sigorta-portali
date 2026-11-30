@@ -268,6 +268,7 @@ export function InvoiceRowActions({
   rowId,
   pinnedIds,
   status,
+  busy = false,
   onPrint,
   onNotifyOwner,
   onEdit,
@@ -278,6 +279,7 @@ export function InvoiceRowActions({
   rowId?: string;
   pinnedIds?: string[];
   status: string;
+  busy?: boolean;
   onPrint: () => void;
   onNotifyOwner?: () => void;
   onEdit?: () => void;
@@ -302,6 +304,7 @@ export function InvoiceRowActions({
           id: 'print',
           label: 'Yazdır',
           onClick: onPrint,
+          disabled: busy,
           icon: <Printer className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden />,
         },
         {
@@ -309,6 +312,7 @@ export function InvoiceRowActions({
           label: 'Dosya Sorumlusuna Bildir',
           onClick: () => onNotifyOwner?.(),
           hidden: !onNotifyOwner,
+          disabled: busy,
           icon: <Send className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden />,
         },
         {
@@ -316,13 +320,15 @@ export function InvoiceRowActions({
           label: 'Düzenle',
           onClick: () => onEdit?.(),
           hidden: !onEdit || frozen,
+          disabled: busy,
           icon: <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden />,
         },
         {
           id: 'pay',
-          label: 'Ödendi',
+          label: busy ? 'Kaydediliyor…' : 'Ödendi',
           onClick: () => onMarkPaid?.(),
           hidden: !(canPay && onMarkPaid),
+          disabled: busy,
           icon: <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden />,
         },
         {
@@ -330,6 +336,7 @@ export function InvoiceRowActions({
           label: 'Düzeltme Gerekli',
           onClick: () => onRequestCorrection?.(),
           hidden: !onRequestCorrection,
+          disabled: busy,
           icon: <Pencil className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden />,
         },
         {
@@ -337,6 +344,7 @@ export function InvoiceRowActions({
           label: 'İptal Et',
           onClick: () => onCancel?.(),
           hidden: !onCancel || frozen,
+          disabled: busy,
           danger: true,
           icon: <XCircle className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden />,
         },

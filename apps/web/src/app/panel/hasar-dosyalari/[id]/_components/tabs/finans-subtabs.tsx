@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import axios from 'axios';
+import { createInFlightGuard, runBusyAction } from '@/utils/in-flight-guard';
 import { toTitleCaseTR } from '@/utils/text-helpers';
 import { TrDateInput } from '@/components/ui/TrDateInput';
 import { OnlineCollectionLinksPanel } from '@/components/finance/OnlineCollectionLinksPanel';
@@ -52,6 +53,8 @@ export function ButceTab({ claimId, claimCity }: { claimId: string; claimCity?: 
   const [itemForm, setItemForm] = useState({ vendorId: '', category: 'labor', description: '', unit: 'adet', quantity: '1', unitPrice: '', vatRate: '18' });
   const [costForm, setCostForm] = useState({ vendorId: '', category: 'labor', expenseCategoryParentId: '', expenseCategoryId: '', description: '', amount: '', vatRate: '18', entryDate: new Date().toISOString().split('T')[0] });
   const [saving, setSaving] = useState(false);
+  const [actionBusy, setActionBusy] = useState(false);
+  const actionGuardRef = useRef(createInFlightGuard());
   const [itemManualVendor, setItemManualVendor] = useState(false);
   const [costManualVendor, setCostManualVendor] = useState(false);
   const [groupByCategory, setGroupByCategory] = useState(false);
@@ -121,13 +124,15 @@ export function ButceTab({ claimId, claimCity }: { claimId: string; claimCity?: 
   };
 
   const handleSubmitVersion = async (id: string) => {
-    try {
-      await axios.post(`${API}/budget-versions/${id}/submit`, {}, { headers: authHeader() });
-      load();
-      showToast('success', 'Bütçe Onaya Gönderildi');
-    } catch (e: any) {
-      showToast('error', e?.response?.data?.message ?? 'Bütçe onaya gönderilemedi');
-    }
+    await runBusyAction(actionGuardRef.current, async () => {
+      try {
+        await axios.post(`${API}/budget-versions/${id}/submit`, {}, { headers: authHeader() });
+        load();
+        showToast('success', 'Bütçe Onaya Gönderildi');
+      } catch (e: any) {
+        showToast('error', e?.response?.data?.message ?? 'Bütçe onaya gönderilemedi');
+      }
+    }, setActionBusy);
   };
 
   const REVIEW_STATUS_LABEL: Record<string, string> = {
@@ -137,13 +142,15 @@ export function ButceTab({ claimId, claimCity }: { claimId: string; claimCity?: 
   };
 
   const handleReviewVersion = async (id: string, status: string) => {
-    try {
-      await axios.post(`${API}/budget-versions/${id}/review`, { status }, { headers: authHeader() });
-      load();
-      showToast('success', REVIEW_STATUS_LABEL[status] ?? 'Bütçe Durumu Güncellendi');
-    } catch (e: any) {
-      showToast('error', e?.response?.data?.message ?? 'Bütçe durumu güncellenemedi');
-    }
+    await runBusyAction(actionGuardRef.current, async () => {
+      try {
+        await axios.post(`${API}/budget-versions/${id}/review`, { status }, { headers: authHeader() });
+        load();
+        showToast('success', REVIEW_STATUS_LABEL[status] ?? 'Bütçe Durumu Güncellendi');
+      } catch (e: any) {
+        showToast('error', e?.response?.data?.message ?? 'Bütçe durumu güncellenemedi');
+      }
+    }, setActionBusy);
   };
 
   const handleAddItem = async () => {
@@ -271,18 +278,19 @@ export function ButceTab({ claimId, claimCity }: { claimId: string; claimCity?: 
                   Bütçe taslağı hazır — yönetici onayına gönderin.
                 </p>
                 <FinansActionButton
-                  label="Onaya Gönder"
+                  label={actionBusy ? 'Gönderiliyor…' : 'Onaya Gönder'}
                   onClick={() => handleSubmitVersion(activeVersion.id)}
                   variant="success"
+                  disabled={actionBusy || saving}
                 />
               </div>
             )}
             {activeVersion.status === 'submitted' && (
               <div className="mb-4 flex flex-wrap gap-2 rounded-lg border border-blue-100 bg-blue-50/50 px-3 py-2.5">
                 <p className="text-xs text-blue-800 w-full mb-1">Yönetici onayı bekleniyor</p>
-                <FinansActionButton label="Onayla" onClick={() => handleReviewVersion(activeVersion.id, 'approved')} variant="success" />
-                <FinansActionButton label="Reddet" onClick={() => handleReviewVersion(activeVersion.id, 'rejected')} variant="neutral" />
-                <FinansActionButton label="Revizyon İste" onClick={() => handleReviewVersion(activeVersion.id, 'revision')} variant="neutral" />
+                <FinansActionButton label={actionBusy ? 'Kaydediliyor…' : 'Onayla'} onClick={() => handleReviewVersion(activeVersion.id, 'approved')} variant="success" disabled={actionBusy} />
+                <FinansActionButton label="Reddet" onClick={() => handleReviewVersion(activeVersion.id, 'rejected')} variant="neutral" disabled={actionBusy} />
+                <FinansActionButton label="Revizyon İste" onClick={() => handleReviewVersion(activeVersion.id, 'revision')} variant="neutral" disabled={actionBusy} />
               </div>
             )}
 
@@ -702,6 +710,8 @@ export function FaturalarTab({ claimId, claim }: { claimId: string; claim: any }
     notes: '',
   });
   const [saving, setSaving] = useState(false);
+  const [statusBusyId, setStatusBusyId] = useState<string | null>(null);
+  const statusGuardRef = useRef(createInFlightGuard());
 
   const computedAmounts = useMemo(() => {
     const subtotal = parseFloat(form.subtotalAmount) || 0;
@@ -791,11 +801,17 @@ export function FaturalarTab({ claimId, claim }: { claimId: string; claim: any }
 
   const handleStatusChange = async (id: string, status: string) => {
     if (status === 'cancelled' && !(await confirm('Bu faturayı iptal etmek istediğinize emin misiniz?'))) return;
-    try {
-      await axios.patch(`${API}/invoices/${id}/status`, { status }, { headers: authHeader() });
-      load();
-      showToast('success', INVOICE_STATUS_CHANGE_LABEL[status] ?? 'Fatura Durumu Güncellendi');
-    } catch (e: any) { showToast('error', e?.response?.data?.message ?? 'Hata'); }
+    await runBusyAction(
+      statusGuardRef.current,
+      async () => {
+        try {
+          await axios.patch(`${API}/invoices/${id}/status`, { status }, { headers: authHeader() });
+          load();
+          showToast('success', INVOICE_STATUS_CHANGE_LABEL[status] ?? 'Fatura Durumu Güncellendi');
+        } catch (e: any) { showToast('error', e?.response?.data?.message ?? 'Hata'); }
+      },
+      (busy) => setStatusBusyId(busy ? id : null),
+    );
   };
 
   if (loading) return <div className="py-12 text-center text-slate-400 text-sm">Yükleniyor…</div>;
@@ -1021,17 +1037,17 @@ export function FaturalarTab({ claimId, claim }: { claimId: string; claim: any }
                   </td>
                   <td className="px-3 py-2.5">
                     {inv.status === 'draft' && (
-                      <button type="button" onClick={() => handleStatusChange(inv.id, 'sent')} className="text-xs text-brand-600 hover:underline mr-2">
+                      <button type="button" disabled={statusBusyId === inv.id} onClick={() => handleStatusChange(inv.id, 'sent')} className="text-xs text-brand-600 hover:underline mr-2 disabled:opacity-50">
                         Gönder
                       </button>
                     )}
                     {inv.status === 'sent' && (
-                      <button type="button" onClick={() => handleStatusChange(inv.id, 'paid')} className="text-xs text-green-600 hover:underline mr-2">
-                        Ödendi
+                      <button type="button" disabled={statusBusyId === inv.id} onClick={() => handleStatusChange(inv.id, 'paid')} className="text-xs text-green-600 hover:underline mr-2 disabled:opacity-50">
+                        {statusBusyId === inv.id ? 'Kaydediliyor…' : 'Ödendi'}
                       </button>
                     )}
                     {!['cancelled', 'paid'].includes(inv.status) && (
-                      <button type="button" onClick={() => handleStatusChange(inv.id, 'cancelled')} className="text-xs text-status-danger hover:underline">
+                      <button type="button" disabled={statusBusyId === inv.id} onClick={() => handleStatusChange(inv.id, 'cancelled')} className="text-xs text-status-danger hover:underline disabled:opacity-50">
                         İptal
                       </button>
                     )}
