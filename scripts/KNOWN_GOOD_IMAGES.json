@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-11-27",
-  "label": "v726-masraf-tedarikci-hatirla",
-  "description": "v726 full: Masraf Yeni Tedarikçi sayfada kalır (Ofis kartı); Açıklama ve Belge Sahibi hatırlama satırları. Geri alma web v725 / backend v725.",
+  "updatedAt": "2026-11-30",
+  "label": "v737-operasyon-finans-arayuz",
+  "description": "v737 full: operasyon/finans/arayüz ve regresyon kilitleri (WhatsApp wa.me, rapor onaya senkron, mail/hakediş/AI, UI kalite). Geri alma web v736 / backend v736.",
   "composeProject": "sigorta-hasar-sistemi",
   "remoteHost": "94.138.216.18",
   "remoteAppDir": "/opt/app",
   "images": {
-    "backend": "app-backend:dalga2-agreement-hr-01-v726-amd64",
-    "web": "sigorta-web:dalga2-agreement-hr-01-v726-amd64"
+    "backend": "app-backend:dalga2-agreement-hr-01-v737-amd64",
+    "web": "sigorta-web:dalga2-agreement-hr-01-v737-amd64"
   },
   "rollbackImages": {
-    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v725-amd64",
-    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v725-amd64"
+    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v736-amd64",
+    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v736-amd64"
   },
   "mustPassSmokeRoutes": [
     "/giris",
@@ -27,7 +27,9 @@
     "/panel/carilerim",
     "/panel/ayarlar/tanimlar",
     "/panel/ayarlar/ofis-hizmet-turleri",
+    "/panel/ayarlar/tedarikci-hizmet-turleri",
     "/panel/ayarlar/evrak-turleri",
+    "/panel/ayarlar/dosya-konulari",
     "/panel/ayarlar/yetkilendirme",
     "/panel/harita",
     "/panel/operasyon",
