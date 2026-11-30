@@ -333,10 +333,7 @@ export class FieldSurveyBriefsService {
   private buildWhatsAppUrl(summaryText: string, pdfUrl: string, phone?: string): string {
     const message = `${summaryText}\n\n${pdfUrl}`;
     // Yalnız telefon normalizasyonu — çift 90 / trunk-0 hatası; FSB ürün/UX değişmez
-    return (
-      buildWhatsAppMeUrl(phone, message) ??
-      `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`
-    );
+    return buildWhatsAppMeUrl(phone, message) ?? '';
   }
 
   private async uploadPhoto(file: Express.Multer.File): Promise<string> {

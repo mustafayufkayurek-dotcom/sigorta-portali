@@ -25,6 +25,7 @@ import {
 import { ManagementDashboard } from '@/features/dashboard/components/management-dashboard';
 import { MissingShortNameBanner } from '@/components/customers/MissingShortNameBanner';
 import { AcilSilentAssistanceStrip } from '@/components/crm/AcilSilentAssistanceStrip';
+import { SystemSetupChecklistCard } from '@/components/dashboard/SystemSetupChecklistCard';
 import { usePanelAccess } from '@/hooks/usePanelAccess';
 import { resolveDashboardLayout } from '@/features/dashboard/registry/role-dashboard-layout';
 
@@ -123,6 +124,7 @@ export default function PanelPage() {
         />
 
         <MissingShortNameBanner />
+        <SystemSetupChecklistCard />
 
         {/* Tespit uyarı bandı — saha ile aynı yöntem; yalnız office_staff */}
         <OfficeInspectionReminder />
@@ -164,6 +166,8 @@ export default function PanelPage() {
         showAcilAction={showAcilYardim}
         singlePrimaryAction={false}
       />
+
+      <SystemSetupChecklistCard />
 
       <PrimaryKpiGroup staggerIndex={0} hideFinance={!showFinanceWidgets} hideAcil={hideAcil} />
 

@@ -230,7 +230,7 @@ export default function SozlesmePage() {
         {/* Contract content */}
         <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
           <div className="px-6 py-4 border-b border-slate-100 bg-slate-50/50">
-            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Sözleşme İçeriği</p>
+            <p className="text-xs font-semibold text-slate-500 tracking-wide">Sözleşme İçeriği</p>
           </div>
           <div
             className="p-6 text-sm leading-relaxed"

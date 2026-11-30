@@ -1726,16 +1726,22 @@ export function HasarFileHakedisPanel({
                 </div>
               </div>
 
-              {!docked ? (
-                <div className="px-4 pt-2">
+              <div className="px-4 pt-2 space-y-2">
+                <OpsFirstRunNotice
+                  noticeId={OPS_NOTICE.hasarHakedisGider.id}
+                  title={OPS_NOTICE.hasarHakedisGider.title}
+                  body={OPS_NOTICE.hasarHakedisGider.body}
+                  testId="hasar-hakedis-ilk-kullanim-seridi"
+                />
+                {!docked ? (
                   <OpsFirstRunNotice
                     noticeId={OPS_NOTICE.sagPanelKaydir.id}
                     title={OPS_NOTICE.sagPanelKaydir.title}
                     body={OPS_NOTICE.sagPanelKaydir.body}
                     testId="sag-panel-kaydir-seridi"
                   />
-                </div>
-              ) : null}
+                ) : null}
+              </div>
 
               <div className="mt-3">
                 <BudgetStrip sozlesme={stripSozlesme} kullanilan={stripKullanilan} kalan={stripKalan} />

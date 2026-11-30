@@ -79,7 +79,7 @@ export const OPERATION_STAGES: Record<OperationStageId, OperationStageMeta> = {
   },
   saha_tamamlandi: {
     id: 'saha_tamamlandi',
-    label: 'Onarım Aşamasında',
+    label: 'Saha Tamamlandı · Ofis Onayında',
     tone: 'blue',
     nextAction: 'Rapor yazımına başla',
   },

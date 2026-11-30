@@ -1,6 +1,10 @@
 'use client';
 
 import { useId, useMemo, useState } from 'react';
+import {
+  mailRecipientRoleTone,
+  mailRecipientRoleToneClass,
+} from '@sigorta/shared';
 import { enforceSingleApprovalTo } from '@/utils/report-recipient-single-to';
 
 export type MailContact = {
@@ -84,7 +88,20 @@ export function ReportRecipientPicker({
                   }
                 }} />
               <label htmlFor={id} className="min-w-0 flex-1 cursor-pointer">
-                <span className="block text-sm font-medium text-slate-900">{row.name} <span className="text-xs font-normal text-slate-500">· {row.role}</span></span>
+                <span className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-medium text-slate-900">{row.name}</span>
+                  {row.role ? (
+                    <span
+                      data-testid="mail-recipient-role"
+                      data-role={row.role}
+                      className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${mailRecipientRoleToneClass(mailRecipientRoleTone(row.role))}`}
+                    >
+                      {row.role}
+                    </span>
+                  ) : (
+                    <span className="text-[11px] font-semibold text-status-danger">Rol zorunlu</span>
+                  )}
+                </span>
                 <span className="block break-all text-xs text-slate-600">{row.email}</span>
               </label>
               <select aria-label={`${row.name} için alıcı türü`} disabled={disabled || !current}

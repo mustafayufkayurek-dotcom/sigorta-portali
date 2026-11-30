@@ -119,7 +119,11 @@ disk_gate 'web derleme'
 echo '=== docker build web ==='
 WEB_BUILD_FLAGS=''
 if [ \"\${NO_CACHE:-}\" = '1' ]; then WEB_BUILD_FLAGS='--no-cache'; fi
-docker build -f Dockerfile.web -t $WEB_IMAGE \$WEB_BUILD_FLAGS --build-arg NEXT_PUBLIC_API_URL=$API_URL .
+docker build -f Dockerfile.web -t $WEB_IMAGE \$WEB_BUILD_FLAGS \
+  --build-arg NEXT_PUBLIC_API_URL=$API_URL \
+  --build-arg NEXT_PUBLIC_APP_VERSION=$WEB_VERSION \
+  --build-arg NEXT_PUBLIC_BACKEND_VERSION=$BACKEND_VERSION \
+  --build-arg NEXT_PUBLIC_APP_ENV=CANLI .
 docker builder prune -af >/dev/null 2>&1 || true
 disk_gate 'servis değişimi'
 db_gate

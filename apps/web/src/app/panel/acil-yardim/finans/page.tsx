@@ -240,7 +240,7 @@ function FinansPageInner() {
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
               <thead>
-                <tr className="text-left text-[11px] uppercase tracking-wide text-slate-400">
+                <tr className="text-left text-[11px] tracking-wide text-slate-400">
                   <th className="pb-2 pr-3">Dosya</th>
                   <th className="pb-2 pr-3">Tedarikçi</th>
                   <th className="pb-2 pr-3">Tutar</th>

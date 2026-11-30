@@ -57,7 +57,7 @@ function AuthPdfFrame({ url, title }: { url: string; title: string }) {
     let cancelled = false;
     let objectUrl: string | null = null;
     void fetchAuthImageBlob(url).then((blob) => {
-      if (cancelled || !blob) return;
+      if (cancelled || !blob || blob.size < 32) return;
       objectUrl = URL.createObjectURL(blob);
       setSrc(objectUrl);
     });
@@ -67,7 +67,7 @@ function AuthPdfFrame({ url, title }: { url: string; title: string }) {
     };
   }, [url]);
   if (!src) {
-    return <p className="p-8 text-center text-sm text-gray-400">Yükleniyor...</p>;
+    return <p className="p-8 text-center text-sm text-gray-400">Önizleme yükleniyor…</p>;
   }
   return (
     <iframe
@@ -334,16 +334,12 @@ export function EntityDocumentsTab({
 
   const openCad = async (doc: Doc) => {
     try {
-      const signedPath =
-        mode === 'vendor'
-          ? `${API}/vendor-documents/${doc.id}/signed-url`
-          : `${API}/entity-documents/${doc.id}/signed-url`;
-      const r = await axios.get(signedPath, { headers: authHeader() });
-      const url = r.data?.data?.url as string | undefined;
-      if (!url) {
+      const blob = await fetchAuthImageBlob(streamUrl(doc.id, 'full'));
+      if (!blob || blob.size < 32) {
         showToast('error', 'CAD açılamadı');
         return;
       }
+      const url = URL.createObjectURL(blob);
       setCadFileUrl(url);
       setCadViewerDoc(doc);
     } catch (err: unknown) {

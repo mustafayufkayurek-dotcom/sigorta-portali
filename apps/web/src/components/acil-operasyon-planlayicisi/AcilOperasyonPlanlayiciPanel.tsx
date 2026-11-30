@@ -375,7 +375,7 @@ export const AcilOperasyonPlanlayiciPanel = forwardRef<AcilOperasyonPlanlayiciHa
           data-testid="acil-siradaki-is"
         >
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Sıradaki İş</p>
+            <p className="text-[11px] font-semibold tracking-wide text-slate-400">Sıradaki İş</p>
             <p className="mt-0.5 text-sm font-semibold text-slate-900">{nextJob.title}</p>
             <p className="mt-0.5 text-xs text-slate-500">{nextJob.detail}</p>
           </div>

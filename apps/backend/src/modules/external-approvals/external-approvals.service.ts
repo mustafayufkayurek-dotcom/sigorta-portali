@@ -624,7 +624,7 @@ export class ExternalApprovalsService {
   private buildWhatsAppUrl(token: string, reportNo: string, phone?: string, inspection = false): string {
     const url = this.buildPublicUrl(token);
     const message = `${reportNo} numaralı ${raporTuruKucuk(inspection)}nu onaylamanız bekleniyor: ${url}`;
-    return buildWhatsAppMeUrl(phone, message) ?? `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
+    return buildWhatsAppMeUrl(phone, message);
   }
 
   private async sendExpertApprovedStaffEmail(approvalId: string) {

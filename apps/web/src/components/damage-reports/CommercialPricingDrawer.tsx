@@ -416,17 +416,17 @@ export function CommercialPricingDrawer({
           <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1 grid grid-cols-3 gap-1.5 text-center">
               <div>
-                <p className="text-[9px] font-medium uppercase tracking-wide text-slate-400">Satış</p>
+                <p className="text-[9px] font-medium tracking-wide text-slate-400">Satış</p>
                 <p className="mt-0.5 truncate text-xs font-bold tabular-nums">{money(revisedSales)}</p>
               </div>
               <div>
-                <p className="text-[9px] font-medium uppercase tracking-wide text-slate-400">Kâr</p>
+                <p className="text-[9px] font-medium tracking-wide text-slate-400">Kâr</p>
                 <p className={`mt-0.5 truncate text-xs font-bold tabular-nums ${revisedProfit >= 0 ? 'text-status-success' : 'text-status-danger'}`}>
                   {money(revisedProfit)}
                 </p>
               </div>
               <div>
-                <p className="text-[9px] font-medium uppercase tracking-wide text-slate-400">Marj</p>
+                <p className="text-[9px] font-medium tracking-wide text-slate-400">Marj</p>
                 <p className={`mt-0.5 truncate text-xs font-bold tabular-nums ${revisedMarginPct >= 0 ? 'text-status-success' : 'text-status-danger'}`}>
                   %{revisedMarginPct.toFixed(1).replace('.', ',')}
                 </p>

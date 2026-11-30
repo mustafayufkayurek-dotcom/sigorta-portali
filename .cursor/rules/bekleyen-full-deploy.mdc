@@ -1,11 +1,11 @@
 ---
-description: Canlı web v736 / backend v736
+description: Canlı web v737 / backend v737 (alım sırası)
 alwaysApply: true
 ---
 
 # Canlı (30.11.2026)
 
-Canlı: web **v736** · backend **v736**. Geri alma: web **v735** / backend **v735**.
+Canlı: web **v736** · backend **v736** (alım: **v737**). Geri alma: web **v735** / backend **v735**.
 
 Her alımda üç önlem birlikte:
 
@@ -347,6 +347,6 @@ Alım yalnız Mustafa «canlıya al» deyince.
 
 ## Sırada (henüz alınmadı — yalnız «canlıya al» deyince)
 
-Şu an bekleyen alım yok.
+**v737 adayı (hazır, alınmadı):** UI kalite paketi — uppercase kaldırıldı; ana sayfa Sistem Kurulum Kontrol Listesi; Hasar/Rapor/Hakediş/Acil ilk kullanım şeritleri; modal Esc/örtü kapanışı; `ui-kalite.lock.spec.ts` + smoke yeşil. Alım öncesi commit gerekir (ağaç şu an kirli; `assert-deploy-source` durur). Geri alma planı: web **v736** / backend **v736**.
 
 Canlı web **v736** · backend **v736**.

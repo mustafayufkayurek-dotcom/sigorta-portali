@@ -5583,14 +5583,28 @@ export default function RepairReportPage() {
   };
 
   const handleRequestApproval = async () => {
-    const findingsText = getEffectiveFindingsText(report, pendingFields, bulgularTextareaRef.current);
-    const validation = validateApprovalRequirements(report, findingsText);
+    try {
+      await itemsTableRef.current?.prepareGlobalSave();
+      await itemsTableRef.current?.saveAllDirtyRows();
+    } catch {
+      return;
+    }
+    let reportForValidation = report;
+    try {
+      const rRes = await axios.get(`${API}/repair-reports/${reportId}`, { headers: authHeader() });
+      reportForValidation = rRes.data.data;
+      setReport(reportForValidation);
+    } catch {
+      /* yerel rapor */
+    }
+    const findingsText = getEffectiveFindingsText(reportForValidation, pendingFields, bulgularTextareaRef.current);
+    const validation = validateApprovalRequirements(reportForValidation, findingsText);
     if (!validation.ok) {
       if (validation.findingsError) setFindingsError(validation.findingsError);
       if (validation.itemsError) setItemsApprovalError(validation.itemsError);
       return;
     }
-    const hasImages = (report?.images?.length ?? 0) > 0;
+    const hasImages = (reportForValidation?.images?.length ?? 0) > 0;
     if (!hasImages && !confirmSendWithoutImages) return;
     let payload: { to: string[]; cc: string[]; bcc: string[] };
     try {
@@ -5696,8 +5710,16 @@ export default function RepairReportPage() {
     } catch {
       /* kayıt hatası zaten bildirilir */
     }
-    const findingsText = getEffectiveFindingsText(report, pendingFields, bulgularTextareaRef.current);
-    const validation = validateApprovalRequirements(report, findingsText);
+    let reportForValidation = report;
+    try {
+      const rRes = await axios.get(`${API}/repair-reports/${reportId}`, { headers: authHeader() });
+      reportForValidation = rRes.data.data;
+      setReport(reportForValidation);
+    } catch {
+      /* yerel rapor */
+    }
+    const findingsText = getEffectiveFindingsText(reportForValidation, pendingFields, bulgularTextareaRef.current);
+    const validation = validateApprovalRequirements(reportForValidation, findingsText);
 
     if (validation.findingsError) {
       setFindingsError(validation.findingsError);
@@ -5716,8 +5738,8 @@ export default function RepairReportPage() {
     setConfirmSendWithoutImages(false);
 
     const documentTitle = hasarReportDocumentTitle(
-      report?.claimFile?.serviceKind,
-      report?.claimFile?.consultancyServiceType,
+      reportForValidation?.claimFile?.serviceKind,
+      reportForValidation?.claimFile?.consultancyServiceType,
     );
     if (documentTitle === 'Hasar Tespit Raporu' && fileExpert.missing) {
       const okWithoutExpert = await askConfirm(
@@ -7423,12 +7445,20 @@ export default function RepairReportPage() {
                       ? vendorPhones
                       : [whatsAppPhone.replace(/\D/g, '')].filter(Boolean);
                     if (phones.length === 0) {
-                      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`, '_blank');
-                    } else {
-                      for (const digits of phones) {
-                        const wa = toWhatsAppLink(digits, message);
-                        if (wa) window.open(wa, '_blank');
+                      notify('error', 'Sigortalı telefonu eksik/geçersiz');
+                      return;
+                    }
+                    let opened = 0;
+                    for (const digits of phones) {
+                      const wa = toWhatsAppLink(digits, message);
+                      if (wa) {
+                        window.open(wa, '_blank');
+                        opened += 1;
                       }
+                    }
+                    if (!opened) {
+                      notify('error', 'Sigortalı telefonu eksik/geçersiz');
+                      return;
                     }
                     setShowWhatsApp(false);
                   } catch (e: any) {

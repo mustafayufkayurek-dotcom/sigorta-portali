@@ -1,3 +1,22 @@
+# Yazılım koruma anayasası (Mustafa · 30.11.2026)
+
+## KURAL 1 (BOZMAMA)
+Onaylı ve çalışan hiçbir fonksiyonu, ekranı veya iş mantığını «sadeleştirme» veya «iyileştirme» adı altında silme, küçültme veya değiştirme. Yalnız talep edilen spesifik hatayı çöz.
+
+## KURAL 2 (İLETİŞİM)
+Kullanıcıya teknik mimari planlar, uzun açıklamalar veya vizyon metinleri yazma. Sorunu tespit et, düzelt ve hangi dosyanın kilitlendiğini söyle.
+
+## KURAL 3 (TEK KAYNAK)
+Sigortalı telefon/e-posta bilgileri, dosya durum geçişleri ve finansal yetkiler tek bir merkezi fonksiyondan yönetilmek zorundadır (`resolveDigitalApprovalInsuredPhone` / durum helper’ları / finans yetki kilitleri). Ofis kartı Sigortalı yedeği olmaz.
+
+## KURAL 4 (AI SINIRI)
+Yapay zeka modülleri veritabanına doğrudan kayıt atamaz, onay veremez veya dışarıya mail/mesaj gönderemez. Yalnız taslak doldurur; son onay personeldedir.
+
+## KURAL 5 (TÜRKÇE VE TASARIM)
+CSS’de zorunlu büyük harf (`uppercase`) kullanma. Tüm sayfalar Hasar sayfasının ana tasarım kabuğunu (layout) ve tablo standartlarını kullanmalıdır. Placeholder örnekleri küçük kalır (`Örn. duvar işleri`).
+
+---
+
 # Görünüm birliği — amatör durmasın
 
 Mustafa teknik konuşmaz. Boşluk, ikon, renk kodu, “enterprise / Tailwind” sorma. Niyet: kullanıcı ekrana bakınca el yapımı deneme değil, aynı şirketin düzgün işi görsün.
@@ -23,6 +42,9 @@ Acil durum basamak geçiş mantığı, saha personeli evrak/fotoğraf sahiplik k
 
 ## Kilit — Finans yetki ve iz kalkanı (v620)
 Acil finans rol kontrolü, tekil ödeme/dekont sahiplik denetimleri, Hasar çift hakediş kontrolü, ödenmiş kayıt dondurma sistemi ve finansal tarihçe (audit log) iz notları kalıcı ve kilitli kurallardır. Gelecekteki hiçbir talepte bu yapılar silinemez, esnetilemez veya eski sürüme döndürülemez.
+
+## Kilit — Sürüm etiketi ve önbellek (v737+)
+Sol menü altında sürüm + LOKAL/CANLI etiketi durur. Yeni canlı sürümde personel eski ekranda kalırsa «Yenile» uyarısı çıkar. Bu yapı silinemez.
 
 İş kuralı, silme, para, canlıya alma — yalnız bunları sor.
 Türkçe.

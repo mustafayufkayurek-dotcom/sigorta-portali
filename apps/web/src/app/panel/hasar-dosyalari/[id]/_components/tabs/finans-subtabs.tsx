@@ -1732,7 +1732,7 @@ export function EkstraIslerTab({ claimId }: { claimId: string }) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="sm:col-span-2">
               <FinansFieldLabel required>İş Tanımı</FinansFieldLabel>
-              <input type="text" value={form.title} onChange={e => setForm({...form, title: e.target.value})} onBlur={(e) => { const v = toTitleCaseTR(e.target.value.trim()); if (v) setForm({...form, title: v}); }} className={finansInputClass} placeholder="Örn: Mutfak Dolap Değişimi" />
+              <input type="text" value={form.title} onChange={e => setForm({...form, title: e.target.value})} onBlur={(e) => { const v = toTitleCaseTR(e.target.value.trim()); if (v) setForm({...form, title: v}); }} className={finansInputClass} placeholder="Örn. mutfak dolap değişimi" />
             </div>
             <div>
               <FinansFieldLabel>Anlaşma Tarihi</FinansFieldLabel>

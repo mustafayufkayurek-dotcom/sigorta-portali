@@ -40,13 +40,14 @@ describe('normalizeWhatsAppPhone', () => {
 });
 
 describe('buildWhatsAppMeUrl', () => {
-  it('api.whatsapp.com send linki üretir', () => {
+  it('wa.me/90… linki üretir', () => {
     expect(buildWhatsAppMeUrl('05326470118', 'Merhaba')).toBe(
-      `https://api.whatsapp.com/send?phone=905326470118&text=${encodeURIComponent('Merhaba')}`,
+      `https://wa.me/905326470118?text=${encodeURIComponent('Merhaba')}`,
     );
   });
 
-  it('wa.me kullanmaz', () => {
-    expect(buildWhatsAppMeUrl('05326470118')).not.toContain('wa.me');
+  it('geçersiz numarada link üretmez', () => {
+    expect(buildWhatsAppMeUrl('', 'Merhaba')).toBeNull();
+    expect(buildWhatsAppMeUrl(null, 'Merhaba')).toBeNull();
   });
 });

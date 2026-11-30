@@ -5,6 +5,10 @@ import {
   TEMPLATE_TYPES,
 } from '@/modules/notifications/sms/message-template.service';
 import { buildWhatsAppMeUrl } from '@/common/utils/whatsapp-phone';
+import {
+  customerPhoneMayBeInsuredFallback,
+  resolveDigitalApprovalInsuredPhone,
+} from '@sigorta/shared';
 import { ClaimEventEmailService } from '@/modules/notifications/email/claim-event-email.service';
 import { RepairReportsService } from '@/modules/repair-reports/repair-reports.service';
 import {
@@ -190,11 +194,17 @@ export class ClaimOperationCenterService {
     ]);
 
     const insuredName =
-      claim.insuredName ??
-      claim.customer?.fullName ??
-      claim.customer?.companyName ??
-      null;
-    const insuredPhone = claim.insuredPhone ?? claim.customer?.phone ?? null;
+      claim.insuredName?.trim()
+      || claim.customer?.fullName
+      || (customerPhoneMayBeInsuredFallback(claim.customer)
+        ? claim.customer?.companyName
+        : null)
+      || null;
+    const insuredPhone = resolveDigitalApprovalInsuredPhone({
+      insuredPhone: claim.insuredPhone,
+      customerPhone: claim.customer?.phone,
+      customer: claim.customer,
+    }) || null;
     const address = claim.propertyAddress
       ? [
           claim.propertyAddress.addressLine,

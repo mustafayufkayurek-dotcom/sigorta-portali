@@ -20,7 +20,7 @@ export function LegalDocumentPage({
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-4 py-8">
-        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{LEGAL_CONTROLLER_NAME}</p>
+        <p className="text-xs font-medium tracking-wide text-slate-500">{LEGAL_CONTROLLER_NAME}</p>
         <p className="mt-1 text-xs text-slate-400">{LEGAL_CONTROLLER_NOTE}</p>
         <h1 className="mt-3 text-2xl font-semibold text-slate-900">{title}</h1>
         <div className="mt-6 space-y-6">

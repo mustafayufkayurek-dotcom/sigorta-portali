@@ -403,7 +403,7 @@ function FinanceVatBlock({
   const satisParts = calcVatBreakdown(parseTrAmount(satis) ?? Number.NaN, satisVatMode ?? 'dahil');
   const col = (title: string, parts: ReturnType<typeof calcVatBreakdown>, testId: string) => (
     <div data-testid={testId}>
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{title}</p>
+      <p className="text-[10px] font-semibold tracking-wide text-slate-400">{title}</p>
       {parts ? (
         <dl className="mt-1 space-y-0.5">
           <div className="flex justify-between gap-2">
@@ -702,7 +702,7 @@ export function PlannerStepBody(p: PlannerStepBodyProps) {
             Ana müşteriye göre yöntem değişir. Genel zorunluluk yoktur.
           </p>
           <fieldset className="mt-2 space-y-1.5" data-testid="acil-ana-musteri-kanal">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Bu Müşteri İçin Haberleşme</p>
+            <p className="text-[10px] font-semibold tracking-wide text-slate-400">Bu Müşteri İçin Haberleşme</p>
             {([
               { id: 'whatsapp' as const, label: 'WhatsApp' },
               { id: 'email' as const, label: 'E-posta' },
@@ -726,7 +726,7 @@ export function PlannerStepBody(p: PlannerStepBodyProps) {
             </span>
           </div>
           <div className="mt-3 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Sunum Özeti</p>
+            <p className="text-[10px] font-semibold tracking-wide text-slate-400">Sunum Özeti</p>
             <p className="mt-1 text-[11px] text-slate-500">Kime: {p.file.customerEmail || p.file.customer}</p>
             <p className="text-[11px] text-slate-500">Talep: {p.approvalRequestedAt}</p>
             <p className="text-[11px] text-slate-500">Karar: {p.approvalDecidedAt ?? 'Bekleniyor'}</p>

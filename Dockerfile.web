@@ -27,6 +27,13 @@ RUN find ./apps/web -name '._*' -delete && find ./apps/web -name '.DS_Store' -de
 
 ARG NEXT_PUBLIC_API_URL=https://app.meridyen-tr.com/api/v1
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
+ARG NEXT_PUBLIC_APP_VERSION=v736
+ARG NEXT_PUBLIC_BACKEND_VERSION=v736
+ARG NEXT_PUBLIC_APP_ENV=CANLI
+ENV NEXT_PUBLIC_APP_VERSION=${NEXT_PUBLIC_APP_VERSION}
+ENV NEXT_PUBLIC_BACKEND_VERSION=${NEXT_PUBLIC_BACKEND_VERSION}
+ENV NEXT_PUBLIC_APP_ENV=${NEXT_PUBLIC_APP_ENV}
+RUN printf '%s\n' "{\"version\":\"${NEXT_PUBLIC_APP_VERSION}\",\"backend\":\"${NEXT_PUBLIC_BACKEND_VERSION}\",\"env\":\"${NEXT_PUBLIC_APP_ENV}\"}" > ./apps/web/public/app-release.json
 
 # Ensure standalone output
 WORKDIR /app/apps/web

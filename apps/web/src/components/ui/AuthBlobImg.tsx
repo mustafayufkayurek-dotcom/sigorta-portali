@@ -33,8 +33,11 @@ export function AuthBlobImg({ url, alt, className, fallback, style }: Props) {
 
   if (!src) {
     return (
-      <span className="flex h-full w-full items-center justify-center bg-slate-100 px-2 text-center text-[10px] font-medium text-slate-500">
-        {fallback ?? 'Yükleniyor…'}
+      <span
+        className="flex h-full w-full items-center justify-center bg-slate-100 px-2 text-center text-[10px] font-medium text-slate-500"
+        data-testid="auth-blob-img-fallback"
+      >
+        {fallback ?? 'Görüntü yükleniyor…'}
       </span>
     );
   }

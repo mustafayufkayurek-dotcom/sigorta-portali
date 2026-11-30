@@ -2,7 +2,12 @@
 
 import { HelpCircle } from 'lucide-react';
 import { SidebarNavTooltip } from '@/components/ui/SidebarNavTooltip';
-import { PANEL_BACKEND_VERSION, PANEL_WEB_VERSION } from '@/config/panel-build-info';
+import {
+  PANEL_APP_ENV,
+  PANEL_BACKEND_VERSION,
+  PANEL_WEB_VERSION,
+  panelVersionLabel,
+} from '@/config/panel-build-info';
 import {
   GUIDE_CONTENT_VERSION,
   resolvePanelUserGuide,
@@ -15,7 +20,7 @@ type PanelSidebarGuideFooterProps = PanelGuideContext & {
 };
 
 /**
- * Sidebar alt — Yardım. Menü aç/kapa yalnız üst hamburger.
+ * Sidebar alt — Yardım + sürüm/ortam etiketi. Menü aç/kapa yalnız üst hamburger.
  */
 export function PanelSidebarGuideFooter(props: PanelSidebarGuideFooterProps) {
   const { collapsed, ...ctx } = props;
@@ -27,15 +32,16 @@ export function PanelSidebarGuideFooter(props: PanelSidebarGuideFooterProps) {
   };
 
   const versionText = collapsed
-    ? PANEL_WEB_VERSION
-    : `Web ${PANEL_WEB_VERSION} · ${PANEL_BACKEND_VERSION.replace(/^v/, 'v')} · Kılavuz ${GUIDE_CONTENT_VERSION}`;
+    ? panelVersionLabel(true)
+    : `${PANEL_APP_ENV} · Web ${PANEL_WEB_VERSION} · ${PANEL_BACKEND_VERSION} · Kılavuz ${GUIDE_CONTENT_VERSION}`;
 
   const versionLine = (
     <p
       className={`truncate pb-0.5 pt-0.5 text-center text-[10px] font-medium text-slate-400 dark:text-slate-500 ${
         collapsed ? 'px-0' : 'px-2'
       }`}
-      title={`Web ${PANEL_WEB_VERSION} · ${PANEL_BACKEND_VERSION} · Kılavuz ${GUIDE_CONTENT_VERSION}`}
+      title={`${PANEL_APP_ENV} · Web ${PANEL_WEB_VERSION} · Backend ${PANEL_BACKEND_VERSION} · Kılavuz ${GUIDE_CONTENT_VERSION}`}
+      data-testid="panel-surum-etiketi"
     >
       {versionText}
     </p>

@@ -205,6 +205,7 @@ export async function openSessionBlob(
   title: string,
   opts?: { print?: boolean },
 ): Promise<'tab' | 'panel' | null> {
+  if (!blob || blob.size < 32) return null;
   const url = URL.createObjectURL(blob);
   return presentBlobUrl(url, title, Boolean(opts?.print));
 }
@@ -218,10 +219,12 @@ export function presentPdfPreviewUrl(url: string, title: string): 'panel' {
 export async function presentPdfPreview(data: unknown, title: string): Promise<'tab' | 'panel' | null> {
   try {
     const source = toPdfPreviewBlob(data, 'application/pdf');
+    if (!source || source.size < 32) return null;
     const blob =
-      source.type.includes('pdf') || source.size === 0
+      source.type.includes('pdf')
         ? source
         : new Blob([source], { type: 'application/pdf' });
+    if (blob.size < 32) return null;
     const url = URL.createObjectURL(blob);
     if (typeof document === 'undefined') {
       const tab = openBlobUrlWithoutNoopener(url);

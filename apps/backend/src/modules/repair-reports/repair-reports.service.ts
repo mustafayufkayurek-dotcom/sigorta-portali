@@ -73,6 +73,8 @@ import {
   internalRepairPdfFilename,
   packInlineMailAttachments,
   REPAIR_REPORT_MAIL_INLINE_MAX_BYTES,
+  filterUsableOutboundEmails,
+  MISSING_EMAIL_SKIP_LOG,
 } from '@sigorta/shared';
 import {
   CreateRepairReportDto,
@@ -1361,7 +1363,7 @@ export class RepairReportsService {
     );
     return {
       url,
-      whatsappUrl: `https://api.whatsapp.com/send?text=${encodeURIComponent(`${docTitle}: ${url}`)}`,
+      whatsappUrl: null as string | null,
     };
   }
 
@@ -1601,31 +1603,40 @@ export class RepairReportsService {
           : 'Dosya kanalında veya müşteri kartında e-posta yok. Adresi yazmadan rapor onaya gönderilemez.',
       );
     }
-    const customerRecipients = filterSelectedApprovalEmails(
-      allowedRecipients,
-      dto?.selectedEmails,
-      { allowManualExtra: true },
+    const customerRecipients = filterUsableOutboundEmails(
+      filterSelectedApprovalEmails(
+        allowedRecipients,
+        dto?.selectedEmails,
+        { allowManualExtra: true },
+      ),
+      (raw) => this.logger.warn(`${MISSING_EMAIL_SKIP_LOG}${raw ? `: ${raw}` : ''}`),
     );
     if (customerRecipients.length === 0) {
       throw new BadRequestException('En az bir Kime alıcısı seçilmelidir.');
     }
-    const selectedCc = (
-      dto?.selectedCcEmails?.length
-        ? filterSelectedApprovalEmails(allowedRecipients, dto.selectedCcEmails, {
-            allowManualExtra: true,
-          })
-        : []
-    ).filter((email) => !customerRecipients.some((to) => to.toLowerCase() === email.toLowerCase()));
-    const selectedBcc = (
-      dto?.selectedBccEmails?.length
-        ? filterSelectedApprovalEmails(allowedRecipients, dto.selectedBccEmails, {
-            allowManualExtra: true,
-          })
-        : []
-    ).filter(
-      (email) =>
-        !customerRecipients.some((to) => to.toLowerCase() === email.toLowerCase())
-        && !selectedCc.some((cc) => cc.toLowerCase() === email.toLowerCase()),
+    const selectedCc = filterUsableOutboundEmails(
+      (
+        dto?.selectedCcEmails?.length
+          ? filterSelectedApprovalEmails(allowedRecipients, dto.selectedCcEmails, {
+              allowManualExtra: true,
+            })
+          : []
+      ).filter((email) => !customerRecipients.some((to) => to.toLowerCase() === email.toLowerCase())),
+      (raw) => this.logger.warn(`${MISSING_EMAIL_SKIP_LOG}${raw ? `: ${raw}` : ''}`),
+    );
+    const selectedBcc = filterUsableOutboundEmails(
+      (
+        dto?.selectedBccEmails?.length
+          ? filterSelectedApprovalEmails(allowedRecipients, dto.selectedBccEmails, {
+              allowManualExtra: true,
+            })
+          : []
+      ).filter(
+        (email) =>
+          !customerRecipients.some((to) => to.toLowerCase() === email.toLowerCase())
+          && !selectedCc.some((cc) => cc.toLowerCase() === email.toLowerCase()),
+      ),
+      (raw) => this.logger.warn(`${MISSING_EMAIL_SKIP_LOG}${raw ? `: ${raw}` : ''}`),
     );
     const appUrl = resolveAppUrl(this.config);
     const claimFileId = report.claimFileId ?? report.claimFile?.id;

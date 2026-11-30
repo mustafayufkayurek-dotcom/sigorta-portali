@@ -25,13 +25,13 @@ export function OperasyonEvrakToplamaPanel({
         </p>
       </div>
       <section>
-        <h4 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+        <h4 className="mb-1.5 text-[11px] font-semibold tracking-wide text-slate-500">
           Tespit resimleri
         </h4>
         <FieldInspectionPhotosPanel claimId={claimId} readOnly />
       </section>
       <section>
-        <h4 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+        <h4 className="mb-1.5 text-[11px] font-semibold tracking-wide text-slate-500">
           Onarım bitiş resimleri
         </h4>
         {suppliers.length === 0 ? (
@@ -49,7 +49,7 @@ export function OperasyonEvrakToplamaPanel({
         )}
       </section>
       <section>
-        <h4 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+        <h4 className="mb-1.5 text-[11px] font-semibold tracking-wide text-slate-500">
           Dijital onay belgesi
         </h4>
         <FileDocumentPanel
@@ -60,7 +60,7 @@ export function OperasyonEvrakToplamaPanel({
         />
       </section>
       <section>
-        <h4 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+        <h4 className="mb-1.5 text-[11px] font-semibold tracking-wide text-slate-500">
           Yüklenen evraklar
         </h4>
         <ClaimManualDocumentsPanel claimId={claimId} listOnly />

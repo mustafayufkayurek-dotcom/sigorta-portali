@@ -8,6 +8,7 @@ import { API, authHeader } from '@/utils/api';
 import { useToast } from '@/contexts/ToastContext';
 import { PinnableRowActions } from '@/components/portal/PinnableRowActions';
 import { defaultPinnedActionIds, OPS_ROW_ACTIONS } from '@/components/portal/portal-row-action-prefs';
+import { openWhatsAppChat } from '@/utils/date-helpers';
 
 export type OperationRowActionsProps = {
   kind: 'hasar' | 'acil';
@@ -16,6 +17,7 @@ export type OperationRowActionsProps = {
   pinnedIds?: string[];
   reportId?: string | null;
   defaultEmailTo?: string | null;
+  insuredPhone?: string | null;
   onDeleteRequest?: () => void;
   onEmailRequest?: () => void;
   onAddNote?: () => void;
@@ -28,6 +30,7 @@ export function OperationRowActions({
   pinnedIds,
   reportId,
   defaultEmailTo,
+  insuredPhone,
   onDeleteRequest,
   onEmailRequest,
   onAddNote,
@@ -48,7 +51,10 @@ export function OperationRowActions({
     kind === 'hasar'
       ? `/panel/hasar-dosyalari/${id}?grup=operasyon&gorunum=eski&alt=gecmis`
       : `/panel/acil-yardim/${id}`;
-  const waHref = `https://api.whatsapp.com/send?text=${encodeURIComponent(`Meridyen — Dosya: ${fileNo}`)}`;
+  const openInsuredWhatsApp = () => {
+    const ok = openWhatsAppChat(insuredPhone, `Meridyen — Dosya: ${fileNo}`);
+    if (!ok) showToast('error', 'Sigortalı telefonu eksik/geçersiz');
+  };
 
   const handlePdf = async () => {
     if (kind !== 'hasar') {
@@ -167,7 +173,7 @@ export function OperationRowActions({
         {
           id: 'whatsapp',
           label: 'WhatsApp',
-          onClick: () => window.open(waHref, '_blank', 'noopener,noreferrer'),
+          onClick: openInsuredWhatsApp,
           icon: <MessageCircle className="h-3.5 w-3.5" aria-hidden />,
         },
         {

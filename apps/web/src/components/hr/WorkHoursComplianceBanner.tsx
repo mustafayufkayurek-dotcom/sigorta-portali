@@ -50,7 +50,7 @@ export function WorkHoursComplianceBanner({ preview = false, warning }: Props) {
               Mesai Saati Uyarısı
             </p>
             {preview ? (
-              <span className="rounded-md bg-slate-800/90 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+              <span className="rounded-md bg-slate-800/90 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white">
                 Tasarım Önizleme
               </span>
             ) : null}

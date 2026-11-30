@@ -141,7 +141,7 @@ describe('ürün dili aşama filtresi LOCK', () => {
     );
     assert.equal(
       deriveOperationStage({ claimStatusCode: 'site_visit_done', serviceKind: 'repair' }).label,
-      'Onarım Aşamasında',
+      'Saha Tamamlandı · Ofis Onayında',
     );
     assert.deepEqual(hasarListStatusQuery('__stage__tespit'), {
       statusCode: 'pre_review,adjuster_assigned',

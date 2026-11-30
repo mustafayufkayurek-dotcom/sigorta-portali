@@ -40,7 +40,7 @@ export function AttendanceAccessGate({
                 Teşekkürler — Panele Devam Edebilirsiniz
               </p>
               {preview && (
-                <span className="rounded-md bg-slate-800/90 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                <span className="rounded-md bg-slate-800/90 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white">
                   Tasarım Önizleme
                 </span>
               )}
@@ -68,7 +68,7 @@ export function AttendanceAccessGate({
                     İzinli Gününüzde Panele Giriş Kapalıdır
                   </p>
                   {preview && (
-                    <span className="rounded-md bg-slate-800/90 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                    <span className="rounded-md bg-slate-800/90 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white">
                       Tasarım Önizleme
                     </span>
                   )}
@@ -101,7 +101,7 @@ export function AttendanceAccessGate({
                 İzin Dönüşünüzü Onaylayınız
               </p>
               {preview && (
-                <span className="rounded-md bg-slate-800/90 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                <span className="rounded-md bg-slate-800/90 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white">
                   Tasarım Önizleme
                 </span>
               )}
@@ -138,7 +138,7 @@ export function AttendanceAccessGate({
                   Dikkat — Lütfen Puantajınızı Onaylayınız
                 </p>
                 {preview && (
-                  <span className="rounded-md bg-slate-800/90 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+                  <span className="rounded-md bg-slate-800/90 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-white">
                     Tasarım Önizleme
                   </span>
                 )}

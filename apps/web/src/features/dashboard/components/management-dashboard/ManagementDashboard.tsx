@@ -21,6 +21,7 @@ import {
   type MgmtPeriodPreset,
 } from './period';
 import { useManagementDashboardData } from './use-management-dashboard-data';
+import { SystemSetupChecklistCard } from '@/components/dashboard/SystemSetupChecklistCard';
 
 /**
  * MASTER Yönetim Dashboard — yalnızca management layout.
@@ -173,6 +174,8 @@ export function ManagementDashboard() {
         onRangeChange={onRangeChange}
         onOpenMeeting={() => setMeetingOpen(true)}
       />
+
+      <SystemSetupChecklistCard />
 
       {/* Dönem tuşuna bağlanmaz; KPI/özet range ile değişir. Bakış kabuğu MgmtHeader + MgmtKpiRow durur. */}
       <MgmtMorningBriefing />

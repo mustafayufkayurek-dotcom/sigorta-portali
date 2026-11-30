@@ -1,3 +1,4 @@
+import { buildWhatsAppMeUrl as buildWaMe } from '@sigorta/shared';
 /**
  * Ortak tarih yardımcı fonksiyonları
  * Müşteriler ve Tedarikçiler sayfalarında kullanılır.
@@ -64,103 +65,22 @@ export function activityColor(dateStr: string | null | undefined): string {
   return 'text-gray-600';
 }
 
+export {
+  buildWhatsAppMeUrl as toWhatsAppLink,
+  normalizeWhatsAppPhone,
+  INSURED_PHONE_MISSING_MESSAGE,
+} from '@sigorta/shared';
 /**
- * WhatsApp api.whatsapp.com / whatsapp:// için rakam dizisi (ülke kodu dahil, + yok).
- * TR: 0532… / 532… / +90 532… / +90 0532… → 90532…
- * Çift 90, 00 öneki ve trunk-0 temizlenir — aksi halde WhatsApp
- * «numarası WhatsApp kullanmıyor» uyarısı verebilir.
- */
-export function normalizeWhatsAppPhone(phone: string | null | undefined): string | null {
-  if (!phone) return null;
-  let digits = phone.replace(/\D/g, '');
-  if (!digits) return null;
-
-  if (digits.startsWith('00')) {
-    digits = digits.slice(2);
-  }
-
-  while (digits.startsWith('9090') && digits.length >= 14) {
-    digits = digits.slice(2);
-  }
-
-  // +90 0532… → 900532… (ülke kodundan sonra trunk 0)
-  while (digits.startsWith('90') && digits.length >= 13 && digits[2] === '0') {
-    digits = `90${digits.slice(3)}`;
-  }
-
-  // 11 hane ve 5 ile başlıyorsa fazla basamak — ilk 10’u al
-  if (/^5\d{10}$/.test(digits)) {
-    digits = digits.slice(0, 10);
-  }
-
-  if (digits.startsWith('0')) {
-    digits = `90${digits.slice(1)}`;
-  } else if (!digits.startsWith('90') && digits.length === 10) {
-    digits = `90${digits}`;
-  }
-
-  if (digits.startsWith('90') && digits.length > 12 && digits[2] === '5') {
-    digits = digits.slice(0, 12);
-  }
-
-  if (digits.length < 11) return null;
-
-  if (digits.startsWith('905') && !/^905\d{9}$/.test(digits)) {
-    return null;
-  }
-
-  return digits;
-}
-
-/**
- * Telefon numarasını WhatsApp HTTPS gönderim linkine dönüştürür.
- * wa.me kullanılmaz (Desktop’ta yanlış «WhatsApp kullanmıyor» uyarısı üretebiliyor).
- */
-export function toWhatsAppLink(phone: string | null | undefined, message?: string | null): string | null {
-  const normalized = normalizeWhatsAppPhone(phone);
-  if (!normalized) return null;
-  const text = message?.trim();
-  // Masaüstü tıklamasında openWhatsAppChat web.whatsapp.com kullanır;
-  // href yedek / mobilde api.whatsapp.com kalır.
-  if (!text) return `https://api.whatsapp.com/send?phone=${normalized}`;
-  return `https://api.whatsapp.com/send?phone=${normalized}&text=${encodeURIComponent(text)}`;
-}
-
-/**
- * WhatsApp sohbetini açar.
- *
- * Önemli: Mac/Windows WhatsApp Desktop, whatsapp:// ve api.whatsapp.com
- * deep-link’lerinde doğru numarada bile «telefon numarası WhatsApp kullanmıyor»
- * uyarısı verebiliyor. Masaüstünde kalıcı yol: web.whatsapp.com/send.
- * Mobilde api.whatsapp.com kullanılır (uygulamaya yönlendirir).
+ * WhatsApp sohbetini açar — yalnız geçerli cep ile https://wa.me/90…
+ * Numara yok/geçersizse pencere açılmaz (false).
  */
 export function openWhatsAppChat(
   phone: string | null | undefined,
   message?: string | null,
 ): boolean {
   if (typeof window === 'undefined') return false;
-
-  const normalized = normalizeWhatsAppPhone(phone);
-  const text = message?.trim() ?? '';
-  if (!normalized && !text) return false;
-
-  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-
-  const url = (() => {
-    if (!normalized) {
-      return `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
-    }
-    if (isMobile) {
-      return text
-        ? `https://api.whatsapp.com/send?phone=${normalized}&text=${encodeURIComponent(text)}`
-        : `https://api.whatsapp.com/send?phone=${normalized}`;
-    }
-    // Desktop: WhatsApp Web click-to-chat — Desktop protokolü false-negative üretmesin
-    return text
-      ? `https://web.whatsapp.com/send?phone=${normalized}&text=${encodeURIComponent(text)}`
-      : `https://web.whatsapp.com/send?phone=${normalized}`;
-  })();
-
+  const url = buildWaMe(phone, message);
+  if (!url) return false;
   window.open(url, '_blank', 'noopener,noreferrer');
   return true;
 }

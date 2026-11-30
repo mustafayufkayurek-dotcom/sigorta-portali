@@ -77,7 +77,7 @@ function WhatsAppModal({
 
   const handleSend = async () => {
     if (!phone.trim()) {
-      setError('Sigortalı telefon numarası yok. Dosya bilgilerinden kontrol edin.');
+      setError('Sigortalı telefonu eksik/geçersiz');
       return;
     }
     setLoading(true);
@@ -85,8 +85,13 @@ function WhatsAppModal({
     try {
       const res = await sendWhatsapp(doc.id, phone.trim());
       const msg = res.message ?? '';
+      const dial = res.phone || phone.trim();
+      const opened = openWhatsAppChat(dial, msg);
+      if (!opened) {
+        setError('Sigortalı telefonu eksik/geçersiz');
+        return;
+      }
       setSentMessage(msg);
-      openWhatsAppChat(res.phone || phone.trim(), msg);
       onSent();
     } catch (e: any) {
       setError(e.message ?? 'WhatsApp gönderimi başarısız');

@@ -97,7 +97,7 @@ export default function OnlineOdemePage() {
     <div className="min-h-screen bg-gradient-to-b from-slate-50 to-slate-100 py-8 px-4">
       <div className="max-w-lg mx-auto space-y-4">
         <div className="text-center">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Meridyen Assistance</p>
+          <p className="text-xs font-semibold tracking-wider text-slate-400">Meridyen Assistance</p>
           <h1 className="text-xl font-bold text-slate-900 mt-1">Online Ödeme</h1>
         </div>
 

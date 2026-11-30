@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { createPortal } from 'react-dom';
 
@@ -25,16 +26,34 @@ export function PanelConfirmDialog({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onCancel();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onCancel]);
+
   if (!open || typeof document === 'undefined') return null;
   const actionLabel = confirmLabel ?? (danger ? 'Evet' : 'Tamam');
 
   return createPortal(
-    <div className="fixed inset-0 z-[400] flex items-end justify-center bg-slate-900/45 p-0 sm:items-center sm:p-4">
+    <div
+      className="fixed inset-0 z-[400] flex items-end justify-center bg-slate-900/45 p-0 sm:items-center sm:p-4"
+      data-testid="panel-confirm-overlay"
+      onClick={onCancel}
+    >
       <div
         role="alertdialog"
         aria-modal="true"
         aria-labelledby="panel-confirm-title"
         className="flex max-h-[100dvh] w-full max-w-sm flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl sm:max-h-[calc(100dvh-2rem)] sm:rounded-2xl"
+        data-testid="panel-confirm-dialog"
+        onClick={(event) => event.stopPropagation()}
       >
         <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
           <div className="mb-4 flex items-center gap-3">

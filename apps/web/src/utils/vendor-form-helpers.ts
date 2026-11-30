@@ -153,12 +153,12 @@ export function vendorCategoryRequiresServiceAreas(
 /** Tedarikçi türüne göre faaliyet notu placeholder */
 export function vendorTypeActivityPlaceholder(type: string): string {
   const t = type.trim().toLowerCase();
-  if (t.includes('taşeron') || t.includes('taseron')) return 'Örn: Mobilyacı, Boyacı, Sıvacı...';
-  if (t.includes('malzeme')) return 'Örn: Boya Malzemesi, Mobilya Yedek Parçası...';
-  if (t.includes('lojistik')) return 'Örn: Eşya Taşıma, Nakliye...';
-  if (t.includes('ekipman')) return 'Örn: İskele, Makine, Araç Kiralama...';
-  if (t === 'diğer' || t === 'diger') return 'Tür ve faaliyet alanını yazın...';
-  return 'Örn: Faaliyet alanını kısaca yazın...';
+  if (t.includes('taşeron') || t.includes('taseron')) return 'Örn. mobilyacı, boyacı, sıvacı…';
+  if (t.includes('malzeme')) return 'Örn. boya malzemesi, mobilya yedek parçası…';
+  if (t.includes('lojistik')) return 'Örn. eşya taşıma, nakliye…';
+  if (t.includes('ekipman')) return 'Örn. iskele, makine, araç kiralama…';
+  if (t === 'diğer' || t === 'diger') return 'Tür ve faaliyet alanını yazın…';
+  return 'Örn. faaliyet alanını kısaca yazın…';
 }
 
 export type VendorTypeHizmetMode = 'taseron_grid' | 'malzeme_text' | 'lojistik_text' | 'ekipman_text' | 'custom_text';

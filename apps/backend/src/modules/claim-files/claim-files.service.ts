@@ -47,6 +47,8 @@ import {
   customerContactCopyEmails,
   readOpenAddressPlace,
   resolveDigitalApprovalInsuredPhone,
+  isUsableOutboundEmail,
+  MISSING_EMAIL_SKIP_LOG,
 } from '@sigorta/shared';
 import { loadHizmetKartlari } from '@/common/hizmet-karti-store';
 import { sanitizeSearchQuery } from '@/common/security/sanitize-search';
@@ -3393,7 +3395,11 @@ export class ClaimFilesService {
       greeting = 'Sn. Yetkili,',
     ) => {
       const email = String(raw || '').trim().toLowerCase();
-      if (!email || !email.includes('@') || seen.has(email) || isMeridyenInternalMailbox(email)) return;
+      if (!isUsableOutboundEmail(email)) {
+        this.logger.warn(`${MISSING_EMAIL_SKIP_LOG}${raw ? `: ${organizationName}` : ''}`);
+        return;
+      }
+      if (seen.has(email) || isMeridyenInternalMailbox(email)) return;
       seen.add(email);
       dispatches.push({ email, organizationName: organizationName.trim(), audience, greeting });
     };
@@ -4622,9 +4628,7 @@ export class ClaimFilesService {
               hasarAdresi,
             });
             const rawPhone = vendor.authorizedPhone ?? vendor.phone ?? '';
-            const url =
-              buildWhatsAppMeUrl(rawPhone, message)
-              ?? `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
+            const url = buildWhatsAppMeUrl(rawPhone, message) ?? '';
             const phone = normalizeWhatsAppPhone(rawPhone);
             const item = { vendorId: vendor.id, vendorName: vendor.name, phone, message, url };
             assignmentWhatsApps.push(item);

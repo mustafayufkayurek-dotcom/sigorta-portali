@@ -104,6 +104,8 @@ node --experimental-strip-types --test \
   apps/web/src/utils/claim-whatsapp-message.lock.spec.ts \
   packages/shared/src/dijital-onay-whatsapp-message.lock.spec.ts \
   apps/web/src/utils/insured-phone-fallback.lock.spec.ts \
+  apps/web/src/config/panel-release.lock.spec.ts \
+  packages/shared/src/ops-contact-doc-status.lock.spec.ts \
   apps/web/src/utils/invoice-request-list.lock.spec.ts \
   apps/web/src/utils/relationship-type-usage.lock.spec.ts \
   apps/web/src/utils/customer-open-address.lock.spec.ts \
@@ -133,6 +135,8 @@ node --experimental-strip-types --test \
   packages/shared/src/inbox-assignable-users.lock.spec.ts \
   packages/shared/src/repair-report-pdf-groups.lock.spec.ts \
   packages/shared/src/repair-report-mail-pdf.lock.spec.ts \
+  packages/shared/src/finance-report-mail.lock.spec.ts \
+  packages/shared/src/ui-kalite.lock.spec.ts \
   packages/shared/src/role-account-family.lock.spec.ts \
   packages/shared/src/customer-general-mailbox.lock.spec.ts \
   packages/shared/src/authorized-person-name.lock.spec.ts \

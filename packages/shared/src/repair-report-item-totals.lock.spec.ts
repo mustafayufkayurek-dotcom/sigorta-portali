@@ -160,6 +160,8 @@ describe('onarım raporu maliyet m² LOCK', () => {
     assert.match(page, /const beginRequestApproval = async/);
     assert.match(page, /itemsTableRef\.current\?\.prepareGlobalSave\(\)/);
     assert.match(page, /itemsTableRef\.current\?\.saveAllDirtyRows\(\)/);
+    assert.match(page, /reportForValidation/);
+    assert.match(page, /validateApprovalRequirements\(reportForValidation/);
     assert.match(page, /function rowTotalsInput/);
     assert.match(page, /parseTrGroupedOrDecimal\(raw\)/);
     assert.doesNotMatch(page, /function rowMoney\(raw: string\): number \{\s*return parseTrAmountInput\(raw\)/);

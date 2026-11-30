@@ -406,7 +406,7 @@ export function FinansKpiStrip({
             </span>
             <div className={`min-w-0 ${dark ? 'text-left' : 'w-full'}`}>
               <p
-                className={`text-[10px] font-medium uppercase tracking-wide leading-none ${
+                className={`text-[10px] font-medium tracking-wide leading-none ${
                   dark ? 'text-slate-400' : 'text-slate-500'
                 }`}
               >

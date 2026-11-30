@@ -3,6 +3,8 @@
 import { API, authHeader } from '@/utils/api';
 import { displayUploadFilename, PAYMENT_RECORD_ACCESS_MESSAGE } from '@sigorta/shared';
 import { openSessionBlob } from '@/utils/pdf-preview-open';
+import { AuthBlobImg } from '@/components/ui/AuthBlobImg';
+import { vendorDocumentFileUrl } from '@/utils/protected-image';
 import { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
@@ -1412,7 +1414,12 @@ function EvraklarTab({ vendorId, vendorCategory }: { vendorId: string; vendorCat
                     {/* Thumbnail or icon */}
                     <div className="w-10 h-10 rounded-xl bg-brand-50 flex items-center justify-center flex-shrink-0 overflow-hidden">
                       {showThumb ? (
-                        <img src={downloadUrl} alt={displayUploadFilename(doc.fileName)} className="w-10 h-10 object-cover rounded-xl" />
+                        <AuthBlobImg
+                          url={vendorDocumentFileUrl(doc.id, 'thumb')}
+                          alt={displayUploadFilename(doc.fileName)}
+                          className="w-10 h-10 object-cover rounded-xl"
+                          fallback="…"
+                        />
                       ) : (
                         <span className="text-brand-600 text-xs font-bold">{ext.toUpperCase() || 'DOC'}</span>
                       )}

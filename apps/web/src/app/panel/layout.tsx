@@ -43,7 +43,8 @@ import axios from 'axios';
 import { getDefaultScreensForRole } from '@/utils/screen-permissions-defaults';
 import { panelAuthLoginHrefFromLocation } from '@/lib/panel-auth-gate';
 import { PanelSidebarGuideFooter } from '@/components/panel/PanelSidebarGuideFooter';
-import { PANEL_BACKEND_VERSION, PANEL_WEB_VERSION } from '@/config/panel-build-info';
+import { PanelReleaseGuard } from '@/components/panel/PanelReleaseGuard';
+import { PANEL_APP_ENV, PANEL_BACKEND_VERSION, PANEL_WEB_VERSION } from '@/config/panel-build-info';
 import { GUIDE_CONTENT_VERSION } from '@/config/panel-user-guide';
 import { PanelHelpDrawer } from '@/components/panel/PanelHelpDrawer';
 import { PanelThemeToggle } from '@/components/panel/PanelThemeToggle';
@@ -1162,7 +1163,7 @@ function Navbar({
                     Çıkış Yap
                   </button>
                   <p className="truncate px-3 pt-2 text-center text-[10px] font-medium text-slate-400 dark:text-slate-500">
-                    Web {PANEL_WEB_VERSION} · {PANEL_BACKEND_VERSION.replace(/^v/, 'v')} · Kılavuz {GUIDE_CONTENT_VERSION}
+                    {PANEL_APP_ENV} · Web {PANEL_WEB_VERSION} · {PANEL_BACKEND_VERSION} · Kılavuz {GUIDE_CONTENT_VERSION}
                   </p>
                 </div>
               </div>
@@ -2355,6 +2356,7 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
           isOfficeStaff={isOfficeStaffRole(roleCode)}
         />
         <SessionTimeoutBar />
+        <PanelReleaseGuard />
         <Suspense fallback={null}>
           <FinansOncelikliGorevModal enabled={isFinance && !loading && Boolean(user) && !mustChangePassword} />
         </Suspense>
