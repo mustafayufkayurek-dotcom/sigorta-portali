@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import axios from 'axios';
-import { API, authHeader, getAccessToken } from '@/lib/api-client';
+import { API, authHeader } from '@/utils/api';
+import { getAccessToken } from '@/utils/auth-session';
 
 type SetupPayload = {
   seyirAcik?: boolean;
