@@ -222,7 +222,7 @@ export function ManagementDashboard() {
         <MgmtSideRail slaPct={slaPct} slices={slaSlices} />
       </div>
 
-      <div className="flex flex-col gap-1 border-t border-[#E2E8F0] pt-3 text-[12px] text-[#64748B] sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-1 border-t border-slate-100 pt-3 text-[12px] text-slate-500 sm:flex-row sm:items-center sm:justify-between">
         <p>Son Güncelleme: {updatedAtLabel}</p>
         <p>Veriler Canlı Sistemden Alınmaktadır</p>
       </div>

@@ -35,11 +35,11 @@ function initials(name: string) {
 export function MgmtExecutiveSummary({ cells }: { cells: MgmtSummaryCell[] }) {
   return (
     <div
-      className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white px-3 py-2.5"
+      className="overflow-hidden rounded-xl border border-slate-100 bg-white px-3 py-2.5"
       style={{ boxShadow: MGMT.shadow }}
     >
       <div className="mb-2">
-        <h2 className="text-[14px] font-semibold text-[#0F172A]">
+        <h2 className="text-[14px] font-semibold text-slate-950">
           Yönetici Özeti
         </h2>
       </div>
@@ -68,13 +68,13 @@ export function MgmtExecutiveSummary({ cells }: { cells: MgmtSummaryCell[] }) {
                 </p>
                 <div className="mt-1 flex min-w-0 items-start gap-1.5 overflow-hidden">
                   {cell.showAvatar ? (
-                    <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#2563EB]/15 text-[9px] font-semibold text-[#2563EB]">
+                    <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600/15 text-[9px] font-semibold text-brand-600">
                       {initials(cell.primary)}
                     </span>
                   ) : null}
                   <div className="min-w-0 flex-1 overflow-hidden">
                     <p
-                      className="line-clamp-2 break-words text-[11px] font-semibold leading-snug text-[#0F172A]"
+                      className="line-clamp-2 break-words text-[11px] font-semibold leading-snug text-slate-950"
                       title={cell.primary}
                     >
                       {cell.primary}
@@ -84,7 +84,7 @@ export function MgmtExecutiveSummary({ cells }: { cells: MgmtSummaryCell[] }) {
                         className={`mt-0.5 truncate text-[11px] leading-snug ${
                           cell.tone === 'warning' || cell.tone === 'alert'
                             ? 'font-medium text-[#EF4444]'
-                            : 'text-[#64748B]'
+                            : 'text-slate-500'
                         }`}
                         title={cell.secondary}
                       >
@@ -97,7 +97,7 @@ export function MgmtExecutiveSummary({ cells }: { cells: MgmtSummaryCell[] }) {
               {cell.detailHref ? (
                 <Link
                   href={cell.detailHref}
-                  className="mt-1 shrink-0 text-[11px] font-medium text-[#2563EB] hover:underline"
+                  className="mt-1 shrink-0 text-[11px] font-medium text-brand-600 hover:underline"
                 >
                   Ayrıntı
                 </Link>

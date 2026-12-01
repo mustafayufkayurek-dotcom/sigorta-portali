@@ -48,11 +48,11 @@ const ROW_ICON = {
 
 const ROW_TONE = {
   sessiz: 'text-[#D97706]',
-  tahsilat: 'text-[#2563EB]',
-  raporOnay: 'text-[#2563EB]',
+  tahsilat: 'text-brand-600',
+  raporOnay: 'text-brand-600',
   onay72: 'text-[#EF4444]',
   puantaj: 'text-[#F59E0B]',
-  kutu: 'text-[#0F172A]',
+  kutu: 'text-slate-950',
 } as const;
 
 export function MgmtMorningBriefing() {
@@ -180,20 +180,20 @@ export function MgmtMorningBriefing() {
         testId="yonetici-sabah-bakisi-ilk-kullanim-seridi"
         className="mb-2 border-b pb-2"
       />
-      <p className="text-[12px] font-medium text-[#64748B]">Bekleyen İş</p>
+      <p className="text-[12px] font-medium text-slate-500">Bekleyen İş</p>
       {loading ? (
         <div
           className="mt-1.5 animate-pulse rounded-lg bg-slate-100"
           style={{ height: MGMT.rowH }}
         />
       ) : items.length === 0 ? (
-        <p className="mt-1.5 text-[13px] text-[#64748B]">Şu an bekleyen iş yok.</p>
+        <p className="mt-1.5 text-[13px] text-slate-500">Şu an bekleyen iş yok.</p>
       ) : (
         <ul className="mt-1 flex flex-col sm:flex-row sm:flex-wrap sm:items-stretch">
           {items.map((item, index) => (
             <li
               key={item.id}
-              className={`relative ${index === 0 ? '' : 'border-t border-[#E2E8F0] sm:border-t-0 sm:border-l'} ${hoveredId === item.id ? 'z-20' : ''}`}
+              className={`relative ${index === 0 ? '' : 'border-t border-slate-100 sm:border-t-0 sm:border-l'} ${hoveredId === item.id ? 'z-20' : ''}`}
               data-testid={
                 item.id === 'sessiz'
                   ? 'yonetici-sabah-bakisi-sessiz'
@@ -251,11 +251,11 @@ function MorningHoverCard({
       style={{ borderColor: MGMT.border }}
       data-testid="yonetici-sabah-bakisi-hover"
     >
-      <p className="px-1 text-[12px] font-medium text-[#64748B]">{item.label}</p>
+      <p className="px-1 text-[12px] font-medium text-slate-500">{item.label}</p>
       {loading ? (
         <div className="mt-2 h-14 animate-pulse rounded-lg bg-slate-100" />
       ) : lines.length === 0 ? (
-        <p className="mt-1.5 px-1 text-[13px] text-[#64748B]">Kayıt listesi henüz yok.</p>
+        <p className="mt-1.5 px-1 text-[13px] text-slate-500">Kayıt listesi henüz yok.</p>
       ) : (
         <ul className="mt-1.5 space-y-1">
           {lines.map((line) => (
@@ -263,18 +263,18 @@ function MorningHoverCard({
               {line.href ? (
                 <Link
                   href={line.href}
-                  className="block rounded-lg px-1.5 py-1 hover:bg-[#F3F7FF]"
+                  className="block rounded-lg px-1.5 py-1 hover:bg-slate-50"
                 >
-                  <p className="truncate text-[13px] font-medium text-[#0F172A]">{line.title}</p>
+                  <p className="truncate text-[13px] font-medium text-slate-950">{line.title}</p>
                   {line.detail ? (
-                    <p className="truncate text-[12px] text-[#64748B]">{line.detail}</p>
+                    <p className="truncate text-[12px] text-slate-500">{line.detail}</p>
                   ) : null}
                 </Link>
               ) : (
                 <div className="px-1.5 py-1">
-                  <p className="truncate text-[13px] font-medium text-[#0F172A]">{line.title}</p>
+                  <p className="truncate text-[13px] font-medium text-slate-950">{line.title}</p>
                   {line.detail ? (
-                    <p className="truncate text-[12px] text-[#64748B]">{line.detail}</p>
+                    <p className="truncate text-[12px] text-slate-500">{line.detail}</p>
                   ) : null}
                 </div>
               )}
@@ -285,7 +285,7 @@ function MorningHoverCard({
       {item.id === 'onay72' ? (
         <button
           type="button"
-          className="mt-2 flex min-h-[36px] w-full items-center justify-center rounded-lg text-[13px] font-medium text-[#2563EB] hover:bg-[#F3F7FF]"
+          className="mt-2 flex min-h-[36px] w-full items-center justify-center rounded-lg text-[13px] font-medium text-brand-600 hover:bg-slate-50"
           onClick={onOpen72}
         >
           Tümünü Gör
@@ -293,7 +293,7 @@ function MorningHoverCard({
       ) : (
         <Link
           href={item.href}
-          className="mt-2 flex min-h-[36px] w-full items-center justify-center rounded-lg text-[13px] font-medium text-[#2563EB] hover:bg-[#F3F7FF]"
+          className="mt-2 flex min-h-[36px] w-full items-center justify-center rounded-lg text-[13px] font-medium text-brand-600 hover:bg-slate-50"
         >
           Tümünü Gör
         </Link>
@@ -311,11 +311,11 @@ function MorningRow({
 }) {
   const Icon = ROW_ICON[item.id];
   const rowClass =
-    'flex min-h-[40px] items-center gap-2.5 rounded-lg px-3 text-left hover:bg-[#F3F7FF]';
+    'flex min-h-[40px] items-center gap-2.5 rounded-lg px-3 text-left hover:bg-slate-50';
   const body = (
     <>
       <Icon className={`h-4 w-4 shrink-0 ${ROW_TONE[item.id]}`} aria-hidden />
-      <span className="text-[13px] text-[#0F172A]">{item.label}</span>
+      <span className="text-[13px] text-slate-950">{item.label}</span>
       <span className={`text-[13px] font-semibold tabular-nums ${ROW_TONE[item.id]}`}>{item.value}</span>
     </>
   );

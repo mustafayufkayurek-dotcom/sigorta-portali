@@ -68,9 +68,9 @@ export function MgmtMorningBriefingPreview({
               <div className="h-[132px] animate-pulse rounded-xl bg-slate-100" />
             </div>
           ) : query.isError ? (
-            <p className="text-[13px] text-[#64748B]">Dosya listesi okunamadı.</p>
+            <p className="text-[13px] text-slate-500">Dosya listesi okunamadı.</p>
           ) : rows.length === 0 ? (
-            <p className="text-[13px] text-[#64748B]">Listelenecek dosya yok.</p>
+            <p className="text-[13px] text-slate-500">Listelenecek dosya yok.</p>
           ) : (
             <ul className="space-y-3">
               {rows.map((row) => {
@@ -84,20 +84,20 @@ export function MgmtMorningBriefingPreview({
                     className="rounded-xl border bg-white px-3 py-3"
                     style={{ borderColor: MGMT.border, boxShadow: MGMT.shadow }}
                   >
-                    <Link href={row.href} className="-mx-1 block rounded-lg px-1 hover:bg-[#F3F7FF]">
+                    <Link href={row.href} className="-mx-1 block rounded-lg px-1 hover:bg-slate-50">
                       <div className="flex items-start justify-between gap-2">
-                        <span className="text-[13px] font-semibold text-[#0F172A]">{row.fileNo}</span>
+                        <span className="text-[13px] font-semibold text-slate-950">{row.fileNo}</span>
                         <span className="shrink-0 text-[12px] font-medium text-[#EF4444]">{row.statusLabel}</span>
                       </div>
-                      <p className="mt-1 truncate text-[13px] text-[#0F172A]">{row.insured}</p>
+                      <p className="mt-1 truncate text-[13px] text-slate-950">{row.insured}</p>
                       {row.party ? (
-                        <p className="mt-0.5 truncate text-[12px] text-[#64748B]">{row.party}</p>
+                        <p className="mt-0.5 truncate text-[12px] text-slate-500">{row.party}</p>
                       ) : null}
                       {row.place ? (
-                        <p className="mt-0.5 truncate text-[12px] text-[#64748B]">{row.place}</p>
+                        <p className="mt-0.5 truncate text-[12px] text-slate-500">{row.place}</p>
                       ) : null}
                     </Link>
-                    <div className="mt-3 flex min-h-[40px] items-center border-t border-[#E2E8F0] pt-2.5">
+                    <div className="mt-3 flex min-h-[40px] items-center border-t border-slate-100 pt-2.5">
                       <OperationRowActions
                         kind="hasar"
                         id={row.id}
@@ -123,7 +123,7 @@ export function MgmtMorningBriefingPreview({
           )}
           <Link
             href={MORNING_BRIEFING_HREF.onay72}
-            className="mt-4 flex min-h-[40px] w-full items-center justify-center rounded-xl border text-[13px] font-medium text-[#2563EB] hover:bg-[#F3F7FF]"
+            className="mt-4 flex min-h-[40px] w-full items-center justify-center rounded-xl border text-[13px] font-medium text-brand-600 hover:bg-slate-50"
             style={{ borderColor: MGMT.border }}
           >
             Tümünü Gör

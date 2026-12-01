@@ -451,7 +451,7 @@ function CustomerHoverCard({ customer, anchorRef, visible }: HoverCardProps) {
     <div
       ref={cardRef}
       style={{ top: pos.top, left: pos.left, position: 'fixed', zIndex: 9999, width: 340 }}
-      className="bg-white rounded-2xl shadow-2xl border border-slate-200/80 overflow-hidden pointer-events-none animate-in fade-in-0 zoom-in-95 duration-150"
+      className="bg-white rounded-xl shadow-lg border border-slate-200/80 overflow-hidden pointer-events-none animate-in fade-in-0 zoom-in-95 duration-150"
     >
       {/* Header */}
       <div className="px-4 pt-4 pb-3 border-b border-slate-100">
@@ -2323,7 +2323,7 @@ export default function MusterilerPage() {
         ))}
       </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200/70 shadow-card px-3 py-2.5">
+      <div className="bg-white rounded-xl border border-slate-100 shadow-sm px-3 py-2.5">
         <div className="panel-filter-bar">
           <div className="panel-filter-search-wrap">
             <svg className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
@@ -2416,7 +2416,7 @@ export default function MusterilerPage() {
                 </svg>
               </button>
               {tagDropdownOpen && (
-                <div className="absolute left-0 top-full mt-1 z-20 bg-white border border-slate-100 rounded-xl shadow-card min-w-[160px] py-1 max-h-52 overflow-y-auto">
+                <div className="absolute left-0 top-full mt-1 z-20 bg-white border border-slate-100 rounded-xl shadow-sm min-w-[160px] py-1 max-h-52 overflow-y-auto">
                   {allTags.map((tag) => (
                     <button key={tag} type="button" onClick={() => toggleTag(tag)}
                       className={`w-full text-left px-3 py-1.5 text-xs flex items-center gap-2 hover:bg-slate-50 transition-colors ${selectedTags.includes(tag) ? 'text-emerald-700 font-medium' : 'text-slate-700'}`}
@@ -2553,7 +2553,7 @@ export default function MusterilerPage() {
       {/* ── Arşivle Onay Modalı ── */}
       {archiveConfirm && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[70]">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6">
+          <div className="bg-white rounded-xl shadow-lg w-full max-w-sm mx-4 p-6">
             <div className="flex items-start gap-3 mb-4">
               <div className="flex-shrink-0 w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 text-xl">
                 📦
@@ -2581,7 +2581,7 @@ export default function MusterilerPage() {
       {/* ── Toplu İşlem Onay Modalı ── */}
       {bulkConfirm && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[70]">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6">
+          <div className="bg-white rounded-xl shadow-lg w-full max-w-sm mx-4 p-6">
             <div className="flex items-start gap-3 mb-4">
               <div className="flex-shrink-0 w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 text-xl">
                 {bulkConfirm.action === 'export' ? '📊' : '⚡'}
@@ -2634,7 +2634,7 @@ export default function MusterilerPage() {
       ) : !customers.length ? (
         <div className="table-container">
           <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
-            <div className="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-4 text-slate-400">
+            <div className="w-16 h-16 bg-slate-100 rounded-xl flex items-center justify-center mx-auto mb-4 text-slate-400">
               <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
             </div>
             <p className="text-sm font-semibold text-slate-600">
@@ -2678,7 +2678,7 @@ export default function MusterilerPage() {
                   key={c.id}
                   role="button"
                   tabIndex={0}
-                  className={`rounded-2xl border bg-white p-4 shadow-sm transition-colors active:bg-slate-50 ${
+                  className={`rounded-xl border bg-white p-4 shadow-sm transition-colors active:bg-slate-50 ${
                     selectedIds.has(c.id) ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200'
                   } ${isOverdue ? 'border-l-4 border-l-amber-400' : ''}`}
                   onClick={() => {
@@ -4335,7 +4335,7 @@ export default function MusterilerPage() {
       {/* ── Duplicate Onay Modalı ── */}
       {showDuplicateModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[60]">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6">
+          <div className="bg-white rounded-xl shadow-lg w-full max-w-sm mx-4 p-6">
             <div className="flex items-start gap-3 mb-4">
               <div className="flex-shrink-0 w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 text-xl">⚠</div>
               <div>

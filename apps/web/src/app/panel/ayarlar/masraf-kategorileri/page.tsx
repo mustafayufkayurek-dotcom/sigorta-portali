@@ -469,14 +469,14 @@ export default function MasrafKategorileriPage() {
       </div>
 
       <div
-        className="mb-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-600 dark:bg-slate-800/50"
+        className="mb-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3"
         data-testid="masraf-alt-grup-cift-liste"
       >
-        <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+        <p className="text-sm font-semibold text-slate-800">
           Birden Fazla Gruba Tanımlı Alt Grup
         </p>
         {duplicateSubgroups.length === 0 ? (
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-xs text-slate-500">
             Aynı adlı alt grup birden fazla masraf grubunda yok. Yeni kayıtta da yazılamaz.
           </p>
         ) : (
@@ -484,16 +484,16 @@ export default function MasrafKategorileriPage() {
             {duplicateSubgroups.map((row) => (
               <li
                 key={row.name}
-                className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100"
+                className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950"
               >
                 <span className="font-semibold">{row.name}</span>
-                <span className="text-amber-800/80 dark:text-amber-200/80"> · {row.count} kayıt · </span>
+                <span className="text-amber-800/80"> · {row.count} kayıt · </span>
                 {row.groups.map((g) => g.parentName).join(' | ')}
               </li>
             ))}
           </ul>
         )}
-        <p className="mt-3 text-sm font-semibold text-slate-800 dark:text-slate-100">
+        <p className="mt-3 text-sm font-semibold text-slate-800">
           Tanımlı Alt Gruplar (Masraf Grubu)
         </p>
         <ul className="mt-2 space-y-1.5" data-testid="masraf-alt-grup-envanter">
@@ -507,9 +507,9 @@ export default function MasrafKategorileriPage() {
             .map((row) => (
               <li
                 key={row.id}
-                className="flex flex-wrap items-baseline gap-x-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+                className="flex flex-wrap items-baseline gap-x-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700"
               >
-                <span className="font-semibold text-slate-900 dark:text-slate-100">{row.alt}</span>
+                <span className="font-semibold text-slate-900">{row.alt}</span>
                 <span className="text-slate-400">→</span>
                 <span>{row.ust}</span>
               </li>

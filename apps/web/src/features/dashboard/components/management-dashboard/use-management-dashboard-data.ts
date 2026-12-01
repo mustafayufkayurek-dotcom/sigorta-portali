@@ -338,7 +338,7 @@ export function useManagementDashboardData(
         trendTitle: periodGap,
         trendDirection: revTrend.trendDirection,
         icon: TrendingUp,
-        iconClass: 'bg-blue-50 text-[#2563EB]',
+        iconClass: 'bg-blue-50 text-brand-600',
       },
       {
         id: 'gider',

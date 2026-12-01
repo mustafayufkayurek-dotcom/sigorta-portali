@@ -89,7 +89,7 @@ function StaffTableBody({
 }) {
   return (
     <table className="w-full min-w-[640px] text-left text-[12px]">
-      <thead className="sticky top-0 z-10 bg-slate-50 text-[10px] font-semibold text-[#64748B]">
+      <thead className="sticky top-0 z-10 bg-slate-50 text-[10px] font-semibold text-slate-500">
         <tr>
           <th className="whitespace-nowrap px-3 py-2.5 text-left">Personel</th>
           <th className="whitespace-nowrap px-3 py-2.5 text-left">Departman</th>
@@ -111,25 +111,25 @@ function StaffTableBody({
           return (
             <tr
               key={row.id}
-              className="transition-colors hover:bg-[#F3F7FF]"
+              className="transition-colors hover:bg-slate-50"
               style={{ height: MGMT.rowH }}
             >
               <td className="h-9 whitespace-nowrap px-3">
                 <div className="flex items-center gap-2">
-                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#2563EB]/15 text-[9px] font-semibold text-[#2563EB]">
+                  <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-600/15 text-[9px] font-semibold text-brand-600">
                     {initials(row.name)}
                   </span>
-                  <span className="font-medium text-[#0F172A]">{row.name}</span>
+                  <span className="font-medium text-slate-950">{row.name}</span>
                 </div>
               </td>
-              <td className="h-9 whitespace-nowrap px-3 text-[#64748B]">{row.department}</td>
+              <td className="h-9 whitespace-nowrap px-3 text-slate-500">{row.department}</td>
               <td className="h-9 whitespace-nowrap px-3 text-center">
-                <span className="font-semibold tabular-nums text-[#0F172A]">{task.num}</span>
+                <span className="font-semibold tabular-nums text-slate-950">{task.num}</span>
                 {task.unit ? (
                   <span className="ml-1 text-[10px] text-slate-400">{task.unit}</span>
                 ) : null}
               </td>
-              <td className="h-9 whitespace-nowrap px-3 text-center tabular-nums text-[#0F172A]">
+              <td className="h-9 whitespace-nowrap px-3 text-center tabular-nums text-slate-950">
                 {row.completedFiles}
               </td>
               <td className="h-9 whitespace-nowrap px-3 text-center text-[12px] font-semibold tabular-nums text-[#16A34A]">
@@ -137,10 +137,10 @@ function StaffTableBody({
               </td>
               {!compact ? (
                 <>
-                  <td className="h-9 whitespace-nowrap px-3 text-center text-[#64748B]">
+                  <td className="h-9 whitespace-nowrap px-3 text-center text-slate-500">
                     {row.avgResolution}
                   </td>
-                  <td className="h-9 whitespace-nowrap px-3 text-center font-medium tabular-nums text-[#0F172A]">
+                  <td className="h-9 whitespace-nowrap px-3 text-center font-medium tabular-nums text-slate-950">
                     {row.profitContribution}
                   </td>
                 </>
@@ -175,7 +175,7 @@ function StaffSummaryStrip({ rows }: { rows: StaffProductivityRow[] }) {
           className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-center"
         >
           <p className="text-[10px] font-medium text-slate-500">{c.label}</p>
-          <p className="mt-0.5 truncate text-[14px] font-semibold text-[#0F172A]" title={c.value}>
+          <p className="mt-0.5 truncate text-[14px] font-semibold text-slate-950" title={c.value}>
             {c.value}
           </p>
         </div>
@@ -196,11 +196,11 @@ export function MgmtStaffTable({
   return (
     <>
       <div
-        className="flex h-[420px] min-w-0 flex-col overflow-hidden rounded-xl border border-[#E2E8F0] bg-white"
+        className="flex h-[420px] min-w-0 flex-col overflow-hidden rounded-xl border border-slate-100 bg-white"
         style={{ boxShadow: MGMT.shadow }}
       >
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 px-3 py-2.5">
-          <h2 className="min-w-0 truncate text-[14px] font-semibold text-[#0F172A]">
+          <h2 className="min-w-0 truncate text-[14px] font-semibold text-slate-950">
             Personel Bazlı Verimlilik
           </h2>
           <div className="flex shrink-0 items-center gap-1">
@@ -238,7 +238,7 @@ export function MgmtStaffTable({
             <div className="shrink-0 border-t border-slate-100 px-3 py-2">
               <Link
                 href="/panel/sahiplik#personel-verimlilik"
-                className="text-[11px] font-medium text-[#2563EB] hover:underline"
+                className="text-[11px] font-medium text-brand-600 hover:underline"
               >
                 Tüm Personeli Gör →
               </Link>
@@ -272,7 +272,7 @@ export function MgmtStaffTable({
               <Link
                 href="/panel/sahiplik#personel-verimlilik"
                 onClick={() => setFullscreen(false)}
-                className="inline-flex items-center rounded-lg bg-[#2563EB] px-3 py-1.5 text-[12px] font-medium text-white transition hover:bg-[#1D4ED8]"
+                className="inline-flex items-center rounded-lg bg-brand-600 px-3 py-1.5 text-[12px] font-medium text-white transition hover:bg-brand-700"
               >
                 Sahiplik Sayfasına Git →
               </Link>
@@ -301,7 +301,7 @@ export function StaffProductivityDetailSection({ rows }: { rows: StaffProductivi
         </div>
         <Link
           href="/panel"
-          className="text-[11px] font-medium text-[#2563EB] hover:underline"
+          className="text-[11px] font-medium text-brand-600 hover:underline"
         >
           ← Yönetim Özeti
         </Link>

@@ -47,8 +47,8 @@ function SlaDonutBody({
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           <p className="text-[11px] text-slate-400">SLA</p>
-          <p className="text-[22px] font-bold leading-none text-[#0F172A]">%{slaPct}</p>
-          <p className="mt-1 text-[10px] text-[#64748B]">Hedef %{slaTarget}</p>
+          <p className="text-[22px] font-bold leading-none text-slate-950">%{slaPct}</p>
+          <p className="mt-1 text-[10px] text-slate-500">Hedef %{slaTarget}</p>
         </div>
       </div>
       <ul className="w-[42%] space-y-2">
@@ -109,11 +109,11 @@ export function MgmtSideRail({
   return (
     <>
       <div
-        className="flex h-[420px] min-w-0 flex-col overflow-hidden rounded-xl border border-[#E2E8F0] bg-white p-3"
+        className="flex h-[420px] min-w-0 flex-col overflow-hidden rounded-xl border border-slate-100 bg-white p-3"
         style={{ boxShadow: MGMT.shadow }}
       >
         <div className="mb-2 flex shrink-0 items-center justify-between gap-2">
-          <h2 className="text-[14px] font-semibold text-[#0F172A]">SLA Performansı</h2>
+          <h2 className="text-[14px] font-semibold text-slate-950">SLA Performansı</h2>
           <div className="flex items-center gap-1">
             <button
               type="button"
@@ -143,7 +143,7 @@ export function MgmtSideRail({
         <div className="mt-2 shrink-0 border-t border-slate-100 pt-2">
           <Link
             href="/panel/raporlar/sla"
-            className="text-[11px] font-medium text-[#2563EB] hover:underline"
+            className="text-[11px] font-medium text-brand-600 hover:underline"
           >
             Detayları Gör →
           </Link>

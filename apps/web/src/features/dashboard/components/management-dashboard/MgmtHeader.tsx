@@ -29,7 +29,7 @@ export function MgmtHeader({
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-      <h1 className="min-w-0 shrink-0 whitespace-nowrap text-[22px] font-semibold tracking-tight text-[#0F172A] md:text-[24px]">
+      <h1 className="min-w-0 shrink-0 whitespace-nowrap text-[22px] font-semibold tracking-tight text-slate-950 md:text-[24px]">
         Yönetim Paneli
       </h1>
 
@@ -43,8 +43,8 @@ export function MgmtHeader({
               onClick={() => onSelectPreset(preset)}
               className={`shrink-0 rounded-lg px-3 py-1.5 text-[12px] font-medium transition hover:scale-[1.03] ${
                 active
-                  ? 'bg-[#2563EB] text-white shadow-sm'
-                  : 'border border-[#E2E8F0] bg-white text-[#64748B] hover:bg-slate-50'
+                  ? 'bg-brand-600 text-white shadow-sm'
+                  : 'border border-slate-100 bg-white text-slate-500 hover:bg-slate-50'
               }`}
             >
               {PERIOD_LABELS[preset]}
@@ -54,7 +54,7 @@ export function MgmtHeader({
 
         {customOpen ? (
           <div
-            className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-[12px] text-[#0F172A]"
+            className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-slate-100 bg-white px-2.5 py-1.5 text-[12px] text-slate-950"
             title={`${formatTrDate(range.dateFrom)} - ${formatTrDate(range.dateTo)}`}
           >
             <TrDateInput
@@ -74,7 +74,7 @@ export function MgmtHeader({
         <button
           type="button"
           onClick={onOpenMeeting}
-          className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#2563EB] px-3 py-1.5 text-[12px] font-medium text-white shadow-sm transition hover:scale-[1.03] hover:bg-blue-700 sm:w-auto"
+          className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-[12px] font-medium text-white shadow-sm transition hover:scale-[1.03] hover:bg-blue-700 sm:w-auto"
         >
           <Presentation className="h-3.5 w-3.5" />
           Yönetim Özeti

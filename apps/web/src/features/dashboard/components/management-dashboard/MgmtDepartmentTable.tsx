@@ -32,7 +32,7 @@ function NumCell({ value }: { value: string }) {
   return (
     <td
       className={`h-9 whitespace-nowrap px-2 text-right text-[12px] font-medium tabular-nums ${
-        isNegative(value) ? 'text-[#EF4444]' : 'text-[#0F172A]'
+        isNegative(value) ? 'text-[#EF4444]' : 'text-slate-950'
       }`}
     >
       {value}
@@ -56,11 +56,11 @@ export function MgmtDepartmentTable({
 
   return (
     <div
-      className="flex h-[420px] min-w-0 flex-col overflow-hidden rounded-xl border border-[#E2E8F0] bg-white"
+      className="flex h-[420px] min-w-0 flex-col overflow-hidden rounded-xl border border-slate-100 bg-white"
       style={{ boxShadow: MGMT.shadow }}
     >
       <div className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 px-3 py-2.5">
-        <h2 className="flex min-w-0 items-center gap-1.5 text-[14px] font-semibold text-[#0F172A]">
+        <h2 className="flex min-w-0 items-center gap-1.5 text-[14px] font-semibold text-slate-950">
           <span className="min-w-0 truncate">Departman Bazlı Finansal Performans</span>
           <HintIcon text="Günlük, haftalık ve aylık ciro, gider ve kâr." />
         </h2>
@@ -83,7 +83,7 @@ export function MgmtDepartmentTable({
       ) : (
         <div className="min-h-0 flex-1 overflow-auto">
           <table className="min-w-[980px] w-full text-left text-[12px]">
-            <thead className="sticky top-0 z-10 bg-slate-50 text-[11px] font-semibold text-[#64748B]">
+            <thead className="sticky top-0 z-10 bg-slate-50 text-[11px] font-semibold text-slate-500">
               <tr>
                 <th className="px-3 py-2 text-left" rowSpan={2}>
                   Departman
@@ -124,10 +124,10 @@ export function MgmtDepartmentTable({
               {rows.map((row) => (
                 <tr
                   key={row.department}
-                  className="transition-colors hover:bg-[#F3F7FF]"
+                  className="transition-colors hover:bg-slate-50"
                   style={{ height: MGMT.rowH }}
                 >
-                  <td className="h-9 whitespace-nowrap px-3 font-medium text-[#0F172A]">
+                  <td className="h-9 whitespace-nowrap px-3 font-medium text-slate-950">
                     <span className="block max-w-[140px] truncate" title={row.department}>
                       {row.department}
                     </span>
@@ -151,21 +151,21 @@ export function MgmtDepartmentTable({
                   >
                     {row.trend}
                   </td>
-                  <td className="h-9 px-2 text-right tabular-nums text-[#0F172A]">{row.openFiles}</td>
-                  <td className="h-9 px-2 text-right tabular-nums text-[#0F172A]">
+                  <td className="h-9 px-2 text-right tabular-nums text-slate-950">{row.openFiles}</td>
+                  <td className="h-9 px-2 text-right tabular-nums text-slate-950">
                     {row.closedFiles}
                   </td>
                 </tr>
               ))}
             </tbody>
-            <tfoot className="sticky bottom-0 bg-[#F3F7FF]">
+            <tfoot className="sticky bottom-0 bg-slate-50">
               <tr className="border-t border-slate-200">
-                <td className="h-9 px-3 text-[12px] font-semibold text-[#0F172A]">Toplam</td>
+                <td className="h-9 px-3 text-[12px] font-semibold text-slate-950">Toplam</td>
                 <td colSpan={13} />
-                <td className="h-9 px-2 text-right text-[12px] font-semibold tabular-nums text-[#0F172A]">
+                <td className="h-9 px-2 text-right text-[12px] font-semibold tabular-nums text-slate-950">
                   {totals.openFiles.toLocaleString('tr-TR')}
                 </td>
-                <td className="h-9 px-2 text-right text-[12px] font-semibold tabular-nums text-[#0F172A]">
+                <td className="h-9 px-2 text-right text-[12px] font-semibold tabular-nums text-slate-950">
                   {totals.closedFiles.toLocaleString('tr-TR')}
                 </td>
               </tr>

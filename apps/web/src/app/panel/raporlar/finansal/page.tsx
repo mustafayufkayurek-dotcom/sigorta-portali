@@ -252,16 +252,16 @@ export default function FinansalRaporPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Finansal Rapor</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Gelir, gider ve kârlılık analizi</p>
+          <p className="text-sm text-slate-500 mt-0.5">Gelir, gider ve kârlılık analizi</p>
         </div>
         <div className="flex gap-2">
-          <button type="button" onClick={() => handleExport('xlsx')} className="rounded-lg border border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/20 px-3 py-2 text-sm font-medium text-green-700 dark:text-green-400 hover:bg-green-100 dark:hover:bg-green-900/30">Excel İndir</button>
-          <button type="button" onClick={() => handleExport('pdf')} className="rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 px-3 py-2 text-sm font-medium text-red-700 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30">PDF İndir</button>
+          <button type="button" onClick={() => handleExport('xlsx')} className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm font-medium text-green-700 hover:bg-green-100">Excel İndir</button>
+          <button type="button" onClick={() => handleExport('pdf')} className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-100">PDF İndir</button>
         </div>
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 text-sm">
+        <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
           <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
@@ -270,14 +270,14 @@ export default function FinansalRaporPage() {
       )}
 
       {/* Filters */}
-      <div className="flex flex-wrap gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 shadow-sm">
+      <div className="flex flex-wrap gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="flex flex-col gap-1">
-          <label className="text-xs text-slate-500 dark:text-slate-400">Başlangıç Tarihi</label>
-          <TrDateInput value={dateFrom} onChange={setDateFrom} className="rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 px-3 py-1.5 text-sm" />
+          <label className="text-xs text-slate-500">Başlangıç Tarihi</label>
+          <TrDateInput value={dateFrom} onChange={setDateFrom} className="rounded-lg border border-slate-200 bg-white text-slate-800 px-3 py-1.5 text-sm" />
         </div>
         <div className="flex flex-col gap-1">
-          <label className="text-xs text-slate-500 dark:text-slate-400">Bitiş Tarihi</label>
-          <TrDateInput value={dateTo} onChange={setDateTo} className="rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 px-3 py-1.5 text-sm" />
+          <label className="text-xs text-slate-500">Bitiş Tarihi</label>
+          <TrDateInput value={dateTo} onChange={setDateTo} className="rounded-lg border border-slate-200 bg-white text-slate-800 px-3 py-1.5 text-sm" />
         </div>
         <div className="flex items-end">
           <button type="button" onClick={load} className="rounded-lg bg-brand-600 px-4 py-1.5 text-sm text-white hover:bg-brand-700">Filtrele</button>
@@ -299,7 +299,7 @@ export default function FinansalRaporPage() {
       />
 
       {/* Tabs */}
-      <div className="flex gap-1 border-b border-slate-200 dark:border-slate-700 overflow-x-auto">
+      <div className="flex gap-1 border-b border-slate-200 overflow-x-auto">
         {TABS.map(([key, label]) => (
           <button
             type="button"
@@ -307,8 +307,8 @@ export default function FinansalRaporPage() {
             onClick={() => setTab(key)}
             className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
               tab === key
-                ? 'border-brand-600 text-brand-600 dark:text-blue-400 dark:border-blue-400'
-                : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                ? 'border-brand-600 text-brand-600'
+                : 'border-transparent text-slate-500 hover:text-slate-700'
             }`}
           >
             {label}
@@ -321,12 +321,12 @@ export default function FinansalRaporPage() {
           <FinansPanelCard title="Bütçe Sapma Özeti">
             <div className="grid grid-cols-3 gap-4">
               {[
-                { label: 'Tahmini', value: data?.budgetDeviation?.totalEstimated, cls: 'text-slate-700 dark:text-slate-300' },
-                { label: 'Gerçekleşen', value: data?.budgetDeviation?.totalActual, cls: 'text-slate-700 dark:text-slate-300' },
-                { label: 'Sapma', value: data?.budgetDeviation?.deviationAmount, cls: (data?.budgetDeviation?.deviationAmount ?? 0) > 0 ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400' },
+                { label: 'Tahmini', value: data?.budgetDeviation?.totalEstimated, cls: 'text-slate-700' },
+                { label: 'Gerçekleşen', value: data?.budgetDeviation?.totalActual, cls: 'text-slate-700' },
+                { label: 'Sapma', value: data?.budgetDeviation?.deviationAmount, cls: (data?.budgetDeviation?.deviationAmount ?? 0) > 0 ? 'text-red-600' : 'text-green-600' },
               ].map((item) => (
                 <div key={item.label}>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{item.label}</p>
+                  <p className="text-xs text-slate-500">{item.label}</p>
                   <p className={`mt-1 text-base font-bold ${item.cls}`}>{fmtCurrency(item.value)}</p>
                 </div>
               ))}
@@ -334,7 +334,7 @@ export default function FinansalRaporPage() {
           </FinansPanelCard>
           <TableColumnsProvider value={overdueTableColumns}>
           <FinansPanelCard title="Vadesi Geçmiş Faturalar" noPadding>
-            <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-700 flex justify-end">
+            <div className="px-4 py-2 border-b border-slate-100 flex justify-end">
               <PanelTableColumnPicker tableColumns={overdueTableColumns} />
             </div>
             {(data?.overdueInvoices?.length ?? 0) === 0 ? (
@@ -346,7 +346,7 @@ export default function FinansalRaporPage() {
               <PanelTableScroll>
               <table className="w-full text-sm" style={panelTableLayoutStyle(overdueTableColumns)}>
                 <PanelTableColGroup />
-                <thead className="bg-slate-50 dark:bg-slate-700/40 text-xs text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-700">
+                <thead className="bg-slate-50 text-xs text-slate-500 border-b border-slate-100">
                   <tr>
                     <PanelOrderedHeaderRow
                       tableColumns={overdueTableColumns}
@@ -357,16 +357,16 @@ export default function FinansalRaporPage() {
                     />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50 dark:divide-slate-700/50">
+                <tbody className="divide-y divide-slate-50">
                   {pagedOverdue.slice.map((inv: any) => {
                     const cells: Record<string, ReactNode> = {
-                      invoiceNo: <PanelTableTd key="invoiceNo" colId="invoiceNo" className="px-4 py-2 text-xs font-mono text-slate-700 dark:text-slate-300">{inv.invoiceNo}</PanelTableTd>,
-                      fileNo: <PanelTableTd key="fileNo" colId="fileNo" className="px-4 py-2 text-xs text-slate-500 dark:text-slate-400">{inv.fileNo}</PanelTableTd>,
-                      amount: <PanelTableTd key="amount" colId="amount" className="px-4 py-2 text-right font-medium text-slate-800 dark:text-slate-100">{fmtCurrency(inv.totalAmount)}</PanelTableTd>,
-                      daysOverdue: <PanelTableTd key="daysOverdue" colId="daysOverdue" className="px-4 py-2 text-right text-red-600 dark:text-red-400 font-bold">{inv.daysOverdue}</PanelTableTd>,
+                      invoiceNo: <PanelTableTd key="invoiceNo" colId="invoiceNo" className="px-4 py-2 text-xs font-mono text-slate-700">{inv.invoiceNo}</PanelTableTd>,
+                      fileNo: <PanelTableTd key="fileNo" colId="fileNo" className="px-4 py-2 text-xs text-slate-500">{inv.fileNo}</PanelTableTd>,
+                      amount: <PanelTableTd key="amount" colId="amount" className="px-4 py-2 text-right font-medium text-slate-800">{fmtCurrency(inv.totalAmount)}</PanelTableTd>,
+                      daysOverdue: <PanelTableTd key="daysOverdue" colId="daysOverdue" className="px-4 py-2 text-right text-red-600 font-bold">{inv.daysOverdue}</PanelTableTd>,
                     };
                     return (
-                      <tr key={inv.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/40">
+                      <tr key={inv.id} className="hover:bg-slate-50">
                         {overdueTableColumns.prefs.orderedVisibleColumns.map((col) => cells[col.id] ?? null)}
                       </tr>
                     );
@@ -399,7 +399,7 @@ export default function FinansalRaporPage() {
             </div>
             <table className="w-full text-sm" style={panelTableLayoutStyle(trendTableColumns)}>
               <PanelTableColGroup />
-              <thead className="bg-slate-50 dark:bg-slate-700/40 text-xs text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-700">
+              <thead className="bg-slate-50 text-xs text-slate-500 border-b border-slate-100">
                 <tr>
                   <PanelOrderedHeaderRow
                     tableColumns={trendTableColumns}
@@ -410,23 +410,23 @@ export default function FinansalRaporPage() {
                   />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-50 dark:divide-slate-700/50">
+              <tbody className="divide-y divide-slate-50">
                 {pagedTrend.slice.map((d) => {
                   const profitVal = d.profit ?? d.revenue - d.cost;
                   const marj = d.revenue > 0 ? ((profitVal / d.revenue) * 100).toFixed(1) : '0.0';
                   const cells: Record<string, ReactNode> = {
-                    month: <PanelTableTd key="month" colId="month" className="px-3 py-2 font-medium text-slate-700 dark:text-slate-200">{d.month}</PanelTableTd>,
-                    revenue: <PanelTableTd key="revenue" colId="revenue" className="px-3 py-2 text-right text-blue-700 dark:text-blue-400">{fmtCurrency(d.revenue)}</PanelTableTd>,
-                    cost: <PanelTableTd key="cost" colId="cost" className="px-3 py-2 text-right text-red-600 dark:text-red-400">{fmtCurrency(d.cost)}</PanelTableTd>,
+                    month: <PanelTableTd key="month" colId="month" className="px-3 py-2 font-medium text-slate-700">{d.month}</PanelTableTd>,
+                    revenue: <PanelTableTd key="revenue" colId="revenue" className="px-3 py-2 text-right text-blue-700">{fmtCurrency(d.revenue)}</PanelTableTd>,
+                    cost: <PanelTableTd key="cost" colId="cost" className="px-3 py-2 text-right text-red-600">{fmtCurrency(d.cost)}</PanelTableTd>,
                     profit: (
-                      <PanelTableTd key="profit" colId="profit" className={`px-3 py-2 text-right font-bold ${profitVal >= 0 ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}`}>
+                      <PanelTableTd key="profit" colId="profit" className={`px-3 py-2 text-right font-bold ${profitVal >= 0 ? 'text-green-700' : 'text-red-700'}`}>
                         {profitVal >= 0 ? '+' : ''}{fmtCurrency(profitVal)}
                       </PanelTableTd>
                     ),
-                    margin: <PanelTableTd key="margin" colId="margin" className={`px-3 py-2 text-right ${Number(marj) >= 0 ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>%{marj}</PanelTableTd>,
+                    margin: <PanelTableTd key="margin" colId="margin" className={`px-3 py-2 text-right ${Number(marj) >= 0 ? 'text-green-700' : 'text-red-600'}`}>%{marj}</PanelTableTd>,
                   };
                   return (
-                    <tr key={d.month} className="hover:bg-slate-50 dark:hover:bg-slate-700/40">
+                    <tr key={d.month} className="hover:bg-slate-50">
                       {trendTableColumns.prefs.orderedVisibleColumns.map((col) => cells[col.id] ?? null)}
                     </tr>
                   );
@@ -450,20 +450,20 @@ export default function FinansalRaporPage() {
                 return (
                   <div key={d.month} className="flex-1 flex flex-col items-center gap-1">
                     <div className="w-full flex items-end justify-center gap-0.5" style={{ height: '120px' }}>
-                      <div className="flex-1 rounded-t-sm bg-blue-400 dark:bg-blue-500 transition-all" style={{ height: `${Math.round((d.revenue / maxChartVal) * 100)}%` }} title={`Gelir: ${fmtCurrency(d.revenue)}`} />
-                      <div className="flex-1 rounded-t-sm bg-red-400 dark:bg-status-danger transition-all" style={{ height: `${Math.round((d.cost / maxChartVal) * 100)}%` }} title={`Gider: ${fmtCurrency(d.cost)}`} />
-                      <div className={`flex-1 rounded-t-sm transition-all ${profitVal >= 0 ? 'bg-emerald-400 dark:bg-status-success' : 'bg-orange-400 dark:bg-orange-500'}`} style={{ height: `${Math.round((Math.abs(profitVal) / maxChartVal) * 100)}%` }} title={`Kâr: ${fmtCurrency(profitVal)}`} />
+                      <div className="flex-1 rounded-t-sm bg-blue-400 transition-all" style={{ height: `${Math.round((d.revenue / maxChartVal) * 100)}%` }} title={`Gelir: ${fmtCurrency(d.revenue)}`} />
+                      <div className="flex-1 rounded-t-sm bg-red-400 transition-all" style={{ height: `${Math.round((d.cost / maxChartVal) * 100)}%` }} title={`Gider: ${fmtCurrency(d.cost)}`} />
+                      <div className={`flex-1 rounded-t-sm transition-all ${profitVal >= 0 ? 'bg-emerald-400' : 'bg-orange-400'}`} style={{ height: `${Math.round((Math.abs(profitVal) / maxChartVal) * 100)}%` }} title={`Kâr: ${fmtCurrency(profitVal)}`} />
                     </div>
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400">{d.month}</span>
+                    <span className="text-[11px] text-slate-500">{d.month}</span>
                   </div>
                 );
               })}
             </div>
             <div className="flex items-center gap-4 mt-3">
-              {[{ color: 'bg-blue-400 dark:bg-blue-500', label: 'Gelir' }, { color: 'bg-red-400 dark:bg-status-danger', label: 'Gider' }, { color: 'bg-emerald-400 dark:bg-status-success', label: 'Kâr' }].map((l) => (
+              {[{ color: 'bg-blue-400', label: 'Gelir' }, { color: 'bg-red-400', label: 'Gider' }, { color: 'bg-emerald-400', label: 'Kâr' }].map((l) => (
                 <div key={l.label} className="flex items-center gap-1.5">
                   <div className={`w-3 h-3 rounded-sm ${l.color}`} />
-                  <span className="text-xs text-slate-500 dark:text-slate-400">{l.label}</span>
+                  <span className="text-xs text-slate-500">{l.label}</span>
                 </div>
               ))}
             </div>
@@ -478,19 +478,19 @@ export default function FinansalRaporPage() {
               const totalPct = totalCatAmount > 0 ? ((cat.amount / totalCatAmount) * 100).toFixed(1) : '0';
               return (
                 <div key={cat.name} className="flex items-center gap-3">
-                  <div className="w-28 text-sm text-slate-600 dark:text-slate-300 font-medium truncate">{cat.name}</div>
-                  <div className="flex-1 bg-slate-100 dark:bg-slate-700 rounded-full h-3">
-                    <div className="bg-blue-500 dark:bg-blue-400 h-3 rounded-full transition-all" style={{ width: `${pct}%` }} />
+                  <div className="w-28 text-sm text-slate-600 font-medium truncate">{cat.name}</div>
+                  <div className="flex-1 bg-slate-100 rounded-full h-3">
+                    <div className="bg-blue-500 h-3 rounded-full transition-all" style={{ width: `${pct}%` }} />
                   </div>
-                  <div className="w-32 text-right text-sm font-semibold text-slate-800 dark:text-slate-100">{fmtCurrency(cat.amount)}</div>
-                  <div className="w-12 text-right text-xs text-slate-400 dark:text-slate-500">%{totalPct}</div>
+                  <div className="w-32 text-right text-sm font-semibold text-slate-800">{fmtCurrency(cat.amount)}</div>
+                  <div className="w-12 text-right text-xs text-slate-400">%{totalPct}</div>
                 </div>
               );
             })}
           </div>
-          <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700 flex justify-between items-center">
-            <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">Toplam</span>
-            <span className="text-sm font-bold text-slate-900 dark:text-slate-100">{fmtCurrency(totalCatAmount)}</span>
+          <div className="mt-4 pt-4 border-t border-slate-100 flex justify-between items-center">
+            <span className="text-sm font-semibold text-slate-700">Toplam</span>
+            <span className="text-sm font-bold text-slate-900">{fmtCurrency(totalCatAmount)}</span>
           </div>
         </FinansPanelCard>
       )}
@@ -504,13 +504,13 @@ export default function FinansalRaporPage() {
             </div>
           ) : (
             <>
-            <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-700 flex justify-end">
+            <div className="px-4 py-2 border-b border-slate-100 flex justify-end">
               <PanelTableColumnPicker tableColumns={collectionsTableColumns} />
             </div>
             <PanelTableScroll>
             <table className="w-full text-sm" style={panelTableLayoutStyle(collectionsTableColumns)}>
               <PanelTableColGroup />
-              <thead className="bg-slate-50 dark:bg-slate-700/40 text-xs text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-700">
+              <thead className="bg-slate-50 text-xs text-slate-500 border-b border-slate-100">
                 <tr>
                   <PanelOrderedHeaderRow
                     tableColumns={collectionsTableColumns}
@@ -521,23 +521,23 @@ export default function FinansalRaporPage() {
                   />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-50 dark:divide-slate-700/50">
+              <tbody className="divide-y divide-slate-50">
                 {pagedCollections.slice.map((ins: any) => {
                   const cells: Record<string, ReactNode> = {
-                    name: <PanelTableTd key="name" colId="name" className="px-4 py-3 font-medium text-slate-800 dark:text-slate-100">{ins.name}</PanelTableTd>,
-                    count: <PanelTableTd key="count" colId="count" className="px-4 py-3 text-right text-slate-600 dark:text-slate-300">{ins.count}</PanelTableTd>,
-                    revenue: <PanelTableTd key="revenue" colId="revenue" className="px-4 py-3 text-right text-slate-700 dark:text-slate-300">{fmtCurrency(ins.revenue)}</PanelTableTd>,
-                    collected: <PanelTableTd key="collected" colId="collected" className="px-4 py-3 text-right text-green-700 dark:text-green-400">{fmtCurrency(ins.collected)}</PanelTableTd>,
+                    name: <PanelTableTd key="name" colId="name" className="px-4 py-3 font-medium text-slate-800">{ins.name}</PanelTableTd>,
+                    count: <PanelTableTd key="count" colId="count" className="px-4 py-3 text-right text-slate-600">{ins.count}</PanelTableTd>,
+                    revenue: <PanelTableTd key="revenue" colId="revenue" className="px-4 py-3 text-right text-slate-700">{fmtCurrency(ins.revenue)}</PanelTableTd>,
+                    collected: <PanelTableTd key="collected" colId="collected" className="px-4 py-3 text-right text-green-700">{fmtCurrency(ins.collected)}</PanelTableTd>,
                     collectionRate: (
                       <PanelTableTd key="collectionRate" colId="collectionRate" className="px-4 py-3 text-right">
-                        <span className={`font-bold ${ins.collectionRate >= 80 ? 'text-green-600 dark:text-green-400' : ins.collectionRate >= 50 ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400'}`}>
+                        <span className={`font-bold ${ins.collectionRate >= 80 ? 'text-green-600' : ins.collectionRate >= 50 ? 'text-amber-600' : 'text-red-600'}`}>
                           %{ins.collectionRate.toFixed(1)}
                         </span>
                       </PanelTableTd>
                     ),
                   };
                   return (
-                    <tr key={ins.name} className="hover:bg-slate-50 dark:hover:bg-slate-700/40">
+                    <tr key={ins.name} className="hover:bg-slate-50">
                       {collectionsTableColumns.prefs.orderedVisibleColumns.map((col) => cells[col.id] ?? null)}
                     </tr>
                   );
@@ -568,13 +568,13 @@ export default function FinansalRaporPage() {
             </div>
           ) : (
             <>
-            <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-700 flex justify-end">
+            <div className="px-4 py-2 border-b border-slate-100 flex justify-end">
               <PanelTableColumnPicker tableColumns={profitabilityTableColumns} />
             </div>
             <PanelTableScroll>
             <table className="w-full text-sm" style={panelTableLayoutStyle(profitabilityTableColumns)}>
               <PanelTableColGroup />
-              <thead className="bg-slate-50 dark:bg-slate-700/40 text-xs text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-700">
+              <thead className="bg-slate-50 text-xs text-slate-500 border-b border-slate-100">
                 <tr>
                   <PanelOrderedHeaderRow
                     tableColumns={profitabilityTableColumns}
@@ -585,21 +585,21 @@ export default function FinansalRaporPage() {
                   />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-50 dark:divide-slate-700/50">
+              <tbody className="divide-y divide-slate-50">
                 {pagedProfit.slice.map((f: any) => {
                   const cells: Record<string, ReactNode> = {
                     fileNo: (
-                      <PanelTableTd key="fileNo" colId="fileNo" className="px-4 py-2 font-mono text-xs text-brand-600 dark:text-blue-400">
+                      <PanelTableTd key="fileNo" colId="fileNo" className="px-4 py-2 font-mono text-xs text-brand-600">
                         <a href={`/panel/hasar-dosyalari/${f.claimFileId}`} className="hover:underline">{f.fileNo}</a>
                       </PanelTableTd>
                     ),
-                    actualRevenue: <PanelTableTd key="actualRevenue" colId="actualRevenue" className="px-4 py-2 text-right text-slate-700 dark:text-slate-300">{fmtCurrency(f.actualRevenue)}</PanelTableTd>,
-                    actualCost: <PanelTableTd key="actualCost" colId="actualCost" className="px-4 py-2 text-right text-slate-700 dark:text-slate-300">{fmtCurrency(f.actualCost)}</PanelTableTd>,
-                    grossProfit: <PanelTableTd key="grossProfit" colId="grossProfit" className={`px-4 py-2 text-right font-bold ${f.grossProfit >= 0 ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}`}>{fmtCurrency(f.grossProfit)}</PanelTableTd>,
-                    grossMarginPct: <PanelTableTd key="grossMarginPct" colId="grossMarginPct" className={`px-4 py-2 text-right ${f.grossMarginPct >= 0 ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}`}>%{(f.grossMarginPct ?? 0).toFixed(1)}</PanelTableTd>,
+                    actualRevenue: <PanelTableTd key="actualRevenue" colId="actualRevenue" className="px-4 py-2 text-right text-slate-700">{fmtCurrency(f.actualRevenue)}</PanelTableTd>,
+                    actualCost: <PanelTableTd key="actualCost" colId="actualCost" className="px-4 py-2 text-right text-slate-700">{fmtCurrency(f.actualCost)}</PanelTableTd>,
+                    grossProfit: <PanelTableTd key="grossProfit" colId="grossProfit" className={`px-4 py-2 text-right font-bold ${f.grossProfit >= 0 ? 'text-green-700' : 'text-red-700'}`}>{fmtCurrency(f.grossProfit)}</PanelTableTd>,
+                    grossMarginPct: <PanelTableTd key="grossMarginPct" colId="grossMarginPct" className={`px-4 py-2 text-right ${f.grossMarginPct >= 0 ? 'text-green-700' : 'text-red-700'}`}>%{(f.grossMarginPct ?? 0).toFixed(1)}</PanelTableTd>,
                   };
                   return (
-                    <tr key={f.claimFileId} className="hover:bg-slate-50 dark:hover:bg-slate-700/40">
+                    <tr key={f.claimFileId} className="hover:bg-slate-50">
                       {profitabilityTableColumns.prefs.orderedVisibleColumns.map((col) => cells[col.id] ?? null)}
                     </tr>
                   );

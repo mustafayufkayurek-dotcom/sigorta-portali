@@ -139,6 +139,7 @@ node --experimental-strip-types --test \
   packages/shared/src/finance-report-mail.lock.spec.ts \
   packages/shared/src/ui-kalite.lock.spec.ts \
   apps/web/src/utils/design-system.lock.spec.ts \
+  packages/shared/src/sentry-privacy.lock.spec.ts \
   apps/backend/src/common/security/security-isolation.lock.spec.ts \
   packages/shared/src/role-account-family.lock.spec.ts \
   packages/shared/src/customer-general-mailbox.lock.spec.ts \

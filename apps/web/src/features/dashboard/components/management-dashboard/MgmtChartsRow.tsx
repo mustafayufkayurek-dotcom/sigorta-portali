@@ -45,11 +45,11 @@ function ChartChrome({
 }) {
   return (
     <div
-      className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-[#E2E8F0] bg-white p-3 transition duration-200 hover:shadow-lg"
+      className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-100 bg-white p-3 transition duration-200 hover:shadow-sm"
       style={{ minHeight: CHART_H + 52, boxShadow: MGMT.shadow }}
     >
       <div className="mb-2 flex min-w-0 flex-wrap items-center justify-between gap-2">
-        <h2 className="min-w-0 truncate text-[14px] font-semibold text-[#0F172A]">{title}</h2>
+        <h2 className="min-w-0 truncate text-[14px] font-semibold text-slate-950">{title}</h2>
         <div className="flex shrink-0 items-center gap-1">
           <select
             value={period}
@@ -154,7 +154,7 @@ function DonutBody({ data, tall }: { data: DeptSlice[]; tall?: boolean }) {
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
           <p className="text-[11px] text-slate-400">Toplam</p>
-          <p className="text-[14px] font-semibold text-[#0F172A]">{formatTry(total)}</p>
+          <p className="text-[14px] font-semibold text-slate-950">{formatTry(total)}</p>
         </div>
       </div>
       <ul className="w-[46%] space-y-1.5">

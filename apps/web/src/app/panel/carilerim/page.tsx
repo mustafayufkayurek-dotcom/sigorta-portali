@@ -152,13 +152,13 @@ export default function CarilerimPage() {
   const activeCustomers = customers.filter((c) => c.openFiles > 0).length;
 
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-900 space-y-5 p-6">
+    <div className="min-h-screen bg-white space-y-5 p-6">
       <FinansSubpageBreadcrumb current="Carilerim" />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-white">Carilerim</h2>
-          <p className="text-sm text-slate-400 dark:text-slate-500 mt-0.5">
+          <h2 className="text-xl font-bold text-slate-900">Carilerim</h2>
+          <p className="text-sm text-slate-400 mt-0.5">
             Size atanmış dosyalardaki müşterileri, açık/kapalı dosya durumunu ve son hareketi izleyin.
           </p>
         </div>
@@ -174,7 +174,7 @@ export default function CarilerimPage() {
         loading={loadState === 'loading'}
       />
 
-      <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm px-4 py-3 flex flex-wrap gap-3 items-center">
+      <div className="bg-white rounded-xl border border-slate-100 shadow-sm px-4 py-3 flex flex-wrap gap-3 items-center">
         <div className="relative flex-1 min-w-[200px] max-w-sm">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
@@ -182,10 +182,10 @@ export default function CarilerimPage() {
             placeholder="Müşteri veya telefon ara..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 dark:border-slate-600 rounded-lg dark:bg-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+            className="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30"
           />
         </div>
-        <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 cursor-pointer whitespace-nowrap">
+        <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer whitespace-nowrap">
           <input type="checkbox" checked={showClosed} onChange={(e) => setShowClosed(e.target.checked)} className="rounded border-slate-300" />
           Kapalı dosyalı carileri göster
         </label>
@@ -193,7 +193,7 @@ export default function CarilerimPage() {
           type="button"
           onClick={load}
           disabled={loadState === 'loading'}
-          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-slate-200 dark:border-slate-600 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-50"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loadState === 'loading' ? 'animate-spin' : ''}`} />
           Yenile
@@ -211,8 +211,8 @@ export default function CarilerimPage() {
         <EmptyPanel hasSearch={Boolean(search.trim()) || !showClosed} totalCustomers={customers.length} />
       ) : (
         <TableColumnsProvider value={tableColumns}>
-          <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm overflow-hidden">
-            <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-700 flex justify-end">
+          <div className="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+            <div className="px-4 py-2 border-b border-slate-100 flex justify-end">
               <PanelListToolbarPickers>
                 <PanelTableColumnPicker tableColumns={tableColumns} />
                 <PortalRowActionsPicker
@@ -226,7 +226,7 @@ export default function CarilerimPage() {
             <PanelTableScroll>
               <table className="text-sm" style={panelTableLayoutStyle(tableColumns, { leadingWidths: [32], trailingWidths: [72] })}>
                 <PanelTableColGroup leadingWidths={[32]} trailingWidths={[72]} />
-                <thead className="bg-slate-50 dark:bg-slate-700/50 text-xs text-slate-500">
+                <thead className="bg-slate-50 text-xs text-slate-500">
                   <tr>
                     <th className="w-8 px-2 py-3" aria-label="Genişlet" />
                     <PanelOrderedHeaderRow
@@ -239,13 +239,13 @@ export default function CarilerimPage() {
                     <th className="px-4 py-3 text-center">İşlem</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50 dark:divide-slate-700">
+                <tbody className="divide-y divide-slate-50">
                   {sortedCustomers.map((customer, idx) => {
                     const expanded = expandedId === customer.customerId;
                     const openPct = pct(customer.openFiles, customer.totalFiles);
                     const cells: Record<string, ReactNode> = {
                       name: (
-                          <PanelTableTd key="name" colId="name" className="px-4 py-3 font-medium text-slate-900 dark:text-white">{customer.name}</PanelTableTd>
+                          <PanelTableTd key="name" colId="name" className="px-4 py-3 font-medium text-slate-900">{customer.name}</PanelTableTd>
                       ),
                       phone: (
                           <PanelTableTd key="phone" colId="phone" className="px-4 py-3 font-mono text-xs text-slate-500">{maskPhone(customer.phone)}</PanelTableTd>
@@ -254,7 +254,7 @@ export default function CarilerimPage() {
                           <PanelTableTd key="totalFiles" colId="totalFiles" className="px-4 py-3 text-right tabular-nums">{customer.totalFiles}</PanelTableTd>
                       ),
                       openFiles: (
-                          <PanelTableTd key="openFiles" colId="openFiles" className="px-4 py-3 text-right tabular-nums text-emerald-700 dark:text-emerald-400">{customer.openFiles}</PanelTableTd>
+                          <PanelTableTd key="openFiles" colId="openFiles" className="px-4 py-3 text-right tabular-nums text-emerald-700">{customer.openFiles}</PanelTableTd>
                       ),
                       closedFiles: (
                           <PanelTableTd key="closedFiles" colId="closedFiles" className="px-4 py-3 text-right tabular-nums text-slate-500">{customer.closedFiles}</PanelTableTd>
@@ -265,9 +265,9 @@ export default function CarilerimPage() {
                       status: (
                           <PanelTableTd key="status" colId="status" className="px-4 py-3">
                             <div className="flex items-center gap-2 min-w-[88px]">
-                              <div className="flex-1 h-1 rounded-full overflow-hidden bg-slate-100 dark:bg-slate-700 flex">
+                              <div className="flex-1 h-1 rounded-full overflow-hidden bg-slate-100 flex">
                                 <div className="bg-status-success" style={{ width: `${openPct}%` }} />
-                                <div className="bg-slate-300 dark:bg-slate-600 flex-1" />
+                                <div className="bg-slate-300 flex-1" />
                               </div>
                               <span className="text-[10px] text-slate-400 tabular-nums">{Math.round(openPct)}%</span>
                             </div>
@@ -276,12 +276,12 @@ export default function CarilerimPage() {
                     };
                     return (
                       <Fragment key={customer.customerId}>
-                        <tr key={customer.customerId} className={`hover:bg-blue-50/30 dark:hover:bg-slate-700/40 ${idx % 2 ? 'bg-slate-50/30 dark:bg-slate-800/60' : ''}`}>
+                        <tr key={customer.customerId} className={`hover:bg-blue-50/30 ${idx % 2 ? 'bg-slate-50/30' : ''}`}>
                           <td className="px-2 py-3">
                             <button
                               type="button"
                               onClick={() => setExpandedId(expanded ? null : customer.customerId)}
-                              className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400"
+                              className="p-1 rounded hover:bg-slate-100 text-slate-400"
                               aria-label={expanded ? 'Dosyaları gizle' : 'Dosyaları göster'}
                             >
                               <ChevronDown className={`w-4 h-4 transition-transform ${expanded ? 'rotate-180' : ''}`} />
@@ -310,18 +310,18 @@ export default function CarilerimPage() {
                           </td>
                         </tr>
                         {expanded && customer.files.map((file) => (
-                          <tr key={`${customer.customerId}-${file.id}`} className="bg-slate-50/50 dark:bg-slate-800/40">
+                          <tr key={`${customer.customerId}-${file.id}`} className="bg-slate-50/50">
                             <td />
                             <td colSpan={tableColumns.prefs.orderedVisibleColumns.length + 1} className="px-4 py-2">
                               <Link
                                 href={`/panel/hasar-dosyalari/${file.id}`}
-                                className="flex items-center justify-between gap-3 text-xs hover:text-brand-600 dark:hover:text-blue-400"
+                                className="flex items-center justify-between gap-3 text-xs hover:text-brand-600"
                               >
                                 <span className="font-mono">{file.fileNo}</span>
                                 <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-medium ${
                                   file.isClosed
-                                    ? 'bg-slate-100 dark:bg-slate-700 text-slate-500'
-                                    : 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400'
+                                    ? 'bg-slate-100 text-slate-500'
+                                    : 'bg-emerald-50 text-emerald-700'
                                 }`}>
                                   {file.statusName}
                                 </span>
@@ -347,21 +347,21 @@ function ConnectionStatus({
 }: { loadState: LoadState; count: number; lastLoadedAt: Date | null; onRetry: () => void }) {
   if (loadState === 'loading') {
     return (
-      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-500">
+      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-500">
         <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" /> Yükleniyor…
       </div>
     );
   }
   if (loadState === 'error') {
     return (
-      <button type="button" onClick={onRetry} className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/30 text-xs text-red-700 dark:text-red-400">
+      <button type="button" onClick={onRetry} className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-red-200 bg-red-50 text-xs text-red-700">
         <span className="w-2 h-2 rounded-full bg-status-danger" /> Bağlantı hatası · Tekrar dene
       </button>
     );
   }
   return (
     <div className="inline-flex flex-col items-end gap-0.5">
-      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50 dark:bg-emerald-950/30 text-xs text-emerald-700 dark:text-emerald-400">
+      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-xs text-emerald-700">
         <span className="w-2 h-2 rounded-full bg-status-success" /> Canlı · {count} cari yüklendi
       </div>
       {lastLoadedAt && (
@@ -380,12 +380,12 @@ function CariSummaryStrip({
 }) {
   const openPct = pct(openFiles, totalFiles);
   return (
-    <div className={`rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm overflow-hidden ${loading ? 'opacity-60 animate-pulse' : ''}`}>
-      <div className="flex flex-col sm:flex-row sm:items-stretch divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-800">
+    <div className={`rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden ${loading ? 'opacity-60 animate-pulse' : ''}`}>
+      <div className="flex flex-col sm:flex-row sm:items-stretch divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
         <section className="flex-1 px-3 py-2.5 border-l-[3px] border-l-blue-500">
           <div className="flex items-center gap-1 mb-1.5">
-            <Users className="w-3 h-3 text-brand-600 dark:text-blue-400" />
-            <span className="text-[10px] font-semibold tracking-wide text-blue-700 dark:text-blue-400">Cari portföy</span>
+            <Users className="w-3 h-3 text-brand-600" />
+            <span className="text-[10px] font-semibold tracking-wide text-blue-700">Cari portföy</span>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <MiniMetric label="Toplam cari" value={String(customerCount)} accent="blue" />
@@ -394,7 +394,7 @@ function CariSummaryStrip({
         </section>
         <section className="flex-1 px-3 py-2.5 border-l-[3px] border-l-status-success">
           <div className="flex items-center justify-between gap-2 mb-1.5">
-            <span className="text-[10px] font-semibold tracking-wide text-emerald-700 dark:text-emerald-400">Dosya durumu</span>
+            <span className="text-[10px] font-semibold tracking-wide text-emerald-700">Dosya durumu</span>
             {totalFiles > 0 && <span className="text-[10px] text-slate-400 tabular-nums">%{Math.round(openPct)} açık</span>}
           </div>
           <div className="grid grid-cols-3 gap-2">
@@ -403,9 +403,9 @@ function CariSummaryStrip({
             <MiniMetric label="Kapalı" value={String(closedFiles)} accent="slate" />
           </div>
           {totalFiles > 0 && (
-            <div className="mt-2 h-1 rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800 flex">
+            <div className="mt-2 h-1 rounded-full overflow-hidden bg-slate-100 flex">
               <div className="bg-status-success" style={{ width: `${openPct}%` }} />
-              <div className="bg-slate-300 dark:bg-slate-600 flex-1" />
+              <div className="bg-slate-300 flex-1" />
             </div>
           )}
         </section>
@@ -415,10 +415,10 @@ function CariSummaryStrip({
 }
 
 function MiniMetric({ label, value, accent, sub }: { label: string; value: string; accent: 'blue' | 'emerald' | 'slate'; sub?: string }) {
-  const cls = { blue: 'text-blue-700 dark:text-blue-400', emerald: 'text-emerald-700 dark:text-emerald-400', slate: 'text-slate-700 dark:text-slate-200' }[accent];
+  const cls = { blue: 'text-blue-700', emerald: 'text-emerald-700', slate: 'text-slate-700' }[accent];
   return (
     <div className="rounded-lg px-2 py-1.5 min-w-0">
-      <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{label}</p>
+      <p className="text-[10px] text-slate-500 truncate">{label}</p>
       <p className={`text-sm font-bold tabular-nums ${cls}`}>{value}</p>
       {sub && <p className="text-[9px] text-slate-400 truncate">{sub}</p>}
     </div>
@@ -426,14 +426,14 @@ function MiniMetric({ label, value, accent, sub }: { label: string; value: strin
 }
 
 function TableSkeleton() {
-  return <div className="bg-white dark:bg-slate-800 rounded-xl border animate-pulse h-64" />;
+  return <div className="bg-white rounded-xl border animate-pulse h-64" />;
 }
 
 function ErrorPanel({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <div className="rounded-xl border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/20 px-4 py-8 text-center">
-      <p className="text-sm font-medium text-red-700 dark:text-red-400">{message}</p>
-      <p className="text-xs text-red-600/80 dark:text-red-400/70 mt-1">
+    <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-8 text-center">
+      <p className="text-sm font-medium text-red-700">{message}</p>
+      <p className="text-xs text-red-600/80 mt-1">
         {message.includes('yetkiniz yok')
           ? 'Oturumu kapatıp tekrar giriş yapmayı deneyin; sorun devam ederse yöneticinize bildirin.'
           : 'Bağlantı kurulamadı; lütfen tekrar deneyin.'}
@@ -445,18 +445,18 @@ function ErrorPanel({ message, onRetry }: { message: string; onRetry: () => void
 
 function EmptyPanel({ hasSearch, totalCustomers }: { hasSearch: boolean; totalCustomers: number }) {
   return (
-    <div className="rounded-xl border border-dashed border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 py-16 text-center">
-      <Users className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
-      <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
+    <div className="rounded-xl border border-dashed border-slate-200 bg-white py-16 text-center">
+      <Users className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+      <p className="text-sm font-medium text-slate-600">
         {hasSearch ? 'Eşleşen cari bulunamadı' : totalCustomers === 0 ? 'Henüz atanmış cari yok' : 'Filtreye uygun cari yok'}
       </p>
-      <p className="text-xs text-slate-400 dark:text-slate-500 mt-1 max-w-md mx-auto">
+      <p className="text-xs text-slate-400 mt-1 max-w-md mx-auto">
         {totalCustomers === 0
           ? 'Size atanmış hasar dosyalarındaki müşteriler burada listelenir. Atama yoksa liste boş kalır; bu normal bir durumdur.'
           : 'Arama veya filtre kriterlerini değiştirmeyi deneyin.'}
       </p>
       {totalCustomers === 0 && (
-        <div className="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50 dark:bg-emerald-950/30 text-xs text-emerald-700 dark:text-emerald-400">
+        <div className="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-xs text-emerald-700">
           <span className="w-2 h-2 rounded-full bg-status-success" /> Sayfa çalışıyor · veri yok
         </div>
       )}

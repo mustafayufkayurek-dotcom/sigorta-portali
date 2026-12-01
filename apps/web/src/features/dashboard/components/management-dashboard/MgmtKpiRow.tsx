@@ -23,7 +23,7 @@ export function MgmtKpiRow({ items, loading }: { items: MgmtKpiItem[]; loading?:
         {Array.from({ length: 6 }).map((_, i) => (
           <div
             key={i}
-            className="animate-pulse rounded-xl border border-[#E2E8F0] bg-white"
+            className="animate-pulse rounded-xl border border-slate-100 bg-white"
             style={{ height: MGMT.kpiH, boxShadow: MGMT.shadow }}
           />
         ))}
@@ -50,7 +50,7 @@ export function MgmtKpiRow({ items, loading }: { items: MgmtKpiItem[]; loading?:
         return (
           <div
             key={item.id}
-            className="group relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-[#E2E8F0] bg-white px-3 pb-3 pt-2.5 transition duration-200 hover:z-10 hover:border-slate-300 hover:shadow-md"
+            className="group relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-100 bg-white px-3 pb-3 pt-2.5 transition duration-200 hover:z-10 hover:border-slate-300 hover:shadow-sm"
             style={{ minHeight: MGMT.kpiH, height: 'auto', boxShadow: MGMT.shadow }}
           >
             <span
@@ -59,8 +59,8 @@ export function MgmtKpiRow({ items, loading }: { items: MgmtKpiItem[]; loading?:
               <Icon className="h-4 w-4" strokeWidth={1.75} />
             </span>
             <div className="flex min-h-0 flex-1 flex-col items-start justify-center gap-1.5 pr-10 text-left">
-              <p className="w-full break-words text-[12px] font-medium leading-tight text-[#64748B]">{item.title}</p>
-              <p className="w-full text-[20px] font-bold leading-none tracking-tight text-[#0F172A]">
+              <p className="w-full break-words text-[12px] font-medium leading-tight text-slate-500">{item.title}</p>
+              <p className="w-full text-[20px] font-bold leading-none tracking-tight text-slate-950">
                 {item.value}
               </p>
               <p

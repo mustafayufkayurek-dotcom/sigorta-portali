@@ -239,7 +239,7 @@ export default function DurumlarPage() {
       onAdd={openCreate}
       backHref={TANIMLAR_BACK_HREF}
       backText={TANIMLAR_BACK_TEXT}    >
-      <div className="mb-5 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm leading-6 text-blue-900 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-100">
+      <div className="mb-5 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm leading-6 text-blue-900">
         Bu sayfa dosya akışındaki durum etiketlerini yönetir. Buradaki kayıtlar dashboard sayıları, dosya listesi filtreleri,
         bekleme/kapanış ayrımları ve süreç sıralaması üzerinde etkilidir.
       </div>

@@ -7,6 +7,7 @@ import { ThrottlerExceptionFilter } from './common/filters/throttler-exception.f
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { NestExpressApplication } from '@nestjs/platform-express';
+import { isSentryDsnConfigured, sentryBeforeSend } from '@sigorta/shared';
 import { AppModule } from './app.module';
 import { logger } from './common/logger/winston.logger';
 import { getUploadsRootDir } from './modules/repair-reports/report-image-paths';
@@ -14,9 +15,16 @@ import { TokenBlacklistService } from './modules/auth/token-blacklist.service';
 import { createUploadsAuthMiddleware } from './common/middleware/uploads-auth.middleware';
 import { csrfOriginGuard, parseAllowedOrigins } from './common/security/csrf-origin';
 
-// Sentry initialization (disabled if SENTRY_DSN is empty)
-if (process.env.SENTRY_DSN) {
-  Sentry.init({ dsn: process.env.SENTRY_DSN, environment: process.env.NODE_ENV || "production" });
+// Sentry: DSN yoksa init yok — uygulama yavaşlamaz
+if (isSentryDsnConfigured(process.env.SENTRY_DSN)) {
+  Sentry.init({
+    dsn: process.env.SENTRY_DSN,
+    environment: process.env.NODE_ENV || "production",
+    tracesSampleRate: process.env.NODE_ENV === 'production' ? 0.1 : 0,
+    beforeSend(event) {
+      return sentryBeforeSend(event);
+    },
+  });
 }
 
 

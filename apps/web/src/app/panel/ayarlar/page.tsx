@@ -34,19 +34,19 @@ export default function AyarlarPage() {
             {saveNotice}
           </div>
         )}
-        <section className="space-y-4 border-b border-slate-200 pb-6 dark:border-slate-800">
+        <section className="space-y-4 border-b border-slate-200 pb-6">
           <SettingsBreadcrumbs items={[{ label: 'Ayarlar' }]} />
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-semibold tracking-[0.2em] text-brand-600">Yönetim Merkezi</p>
               <h1 className="mt-2 text-3xl font-bold">Ayarlar</h1>
-              <p className="mt-2 max-w-3xl text-sm text-slate-600 dark:text-slate-400">
+              <p className="mt-2 max-w-3xl text-sm text-slate-600">
                 Aşağıdaki kartlardan ilgili ayar bölümüne gidin. Arama satırı ile hızlı geçiş yapabilirsiniz.
               </p>
             </div>
             <Link
               href="/panel"
-              className="inline-flex items-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-blue-200 hover:text-blue-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+              className="inline-flex items-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-blue-200 hover:text-blue-700"
             >
               Dashboard&apos;a Dön
             </Link>
@@ -62,7 +62,7 @@ export default function AyarlarPage() {
               <section key={group.title} className="space-y-4">
                 <div>
                   <h2 className="text-lg font-semibold">{group.title}</h2>
-                  <p className="text-sm text-slate-500 dark:text-slate-400">{group.description}</p>
+                  <p className="text-sm text-slate-500">{group.description}</p>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                   {hubItems.map((item) => {
@@ -71,15 +71,15 @@ export default function AyarlarPage() {
                       <Link
                         key={item.href}
                         href={item.href}
-                        className="group min-h-[132px] rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-500/40"
+                        className="group min-h-[132px] rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"
                       >
                         <div className="flex items-start gap-3">
-                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-brand-600 group-hover:bg-brand-600 group-hover:text-white dark:bg-blue-500/10">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-brand-600 group-hover:bg-brand-600 group-hover:text-white">
                             <Icon className="h-5 w-5" />
                           </span>
                           <div className="min-w-0">
-                            <h3 className="text-sm font-semibold text-slate-900 dark:text-white">{item.title}</h3>
-                            <p className="mt-1 text-sm leading-5 text-slate-500 dark:text-slate-400">
+                            <h3 className="text-sm font-semibold text-slate-900">{item.title}</h3>
+                            <p className="mt-1 text-sm leading-5 text-slate-500">
                               {item.description ?? ''}
                             </p>
                           </div>

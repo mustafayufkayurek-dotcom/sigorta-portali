@@ -43,13 +43,50 @@ describe('design-system LOCK — Hasar kurumsal dil', () => {
     assert.match(index, /EmptyState/);
   });
 
-  it('finans panel sayfalarında dark: yok', () => {
+  it('finans / raporlar / ayarlar / carilerim panelinde dark: yok', () => {
     const offenders: string[] = [];
-    for (const file of walk(join(root, 'apps/web/src/app/panel/finans'))) {
+    for (const dir of ['finans', 'raporlar', 'ayarlar', 'carilerim']) {
+      for (const file of walk(join(root, 'apps/web/src/app/panel', dir))) {
+        const text = readFileSync(file, 'utf8');
+        if (/\bdark:/.test(text)) offenders.push(file.replace(root + '/', ''));
+      }
+    }
+    assert.deepEqual(offenders, [], `dark: kalan: ${offenders.join(', ')}`);
+  });
+
+  it('müşteri / tedarikçi liste kabuğu shadow-2xl değil; rounded-xl / shadow-sm; dark: yok', () => {
+    const musteri = read('apps/web/src/app/panel/musteriler/page.tsx');
+    const tedarikci = read('apps/web/src/app/panel/tedarikciler/page.tsx');
+    assert.doesNotMatch(musteri, /shadow-2xl/);
+    assert.doesNotMatch(tedarikci, /shadow-2xl/);
+    assert.doesNotMatch(musteri, /\bdark:/);
+    assert.doesNotMatch(tedarikci, /\bdark:/);
+    assert.doesNotMatch(tedarikci, /bg-gradient-to-r from-indigo/);
+    assert.match(musteri, /rounded-xl border border-slate-100 shadow-sm/);
+    assert.match(tedarikci, /rounded-xl border border-slate-100 shadow-sm/);
+    assert.match(tedarikci, /btn-primary/);
+    assert.match(musteri, /btn-primary-emerald|btn-primary/);
+  });
+
+  it('Yönetim Dashboard kartları brand-600 / slate border / shadow-sm dilinde', () => {
+    const header = read(
+      'apps/web/src/features/dashboard/components/management-dashboard/MgmtHeader.tsx',
+    );
+    const kpi = read(
+      'apps/web/src/features/dashboard/components/management-dashboard/MgmtKpiRow.tsx',
+    );
+    const offenders: string[] = [];
+    for (const file of walk(
+      join(root, 'apps/web/src/features/dashboard/components/management-dashboard'),
+    )) {
       const text = readFileSync(file, 'utf8');
       if (/\bdark:/.test(text)) offenders.push(file.replace(root + '/', ''));
     }
-    assert.deepEqual(offenders, [], `dark: kalan: ${offenders.join(', ')}`);
+    assert.deepEqual(offenders, [], `mgmt dark: kalan: ${offenders.join(', ')}`);
+    assert.match(header, /bg-brand-600/);
+    assert.doesNotMatch(header, /bg-\[#2563EB\]/);
+    assert.match(kpi, /rounded-xl border border-slate-100/);
+    assert.doesNotMatch(kpi, /border-\[#E2E8F0\]/);
   });
 
   it('onarım raporunda mor/indigo gradyan ve shadow-2xl yok', () => {

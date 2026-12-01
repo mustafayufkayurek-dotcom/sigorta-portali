@@ -102,3 +102,4 @@ export * from './work-hours-gate-policy';
 export * from './file-recognized-partners';
 export * from './acil-assistance-mail-decision';
 export * from './acil-report-phrase-memory';
+export * from './sentry-privacy';

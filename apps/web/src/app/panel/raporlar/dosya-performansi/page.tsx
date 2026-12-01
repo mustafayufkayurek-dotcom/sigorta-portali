@@ -158,14 +158,14 @@ export default function DosyaPerformansPage() {
 
   const kpis = summary
     ? [
-        { label: 'Toplam Dosya', value: summary.totalFiles, color: 'text-slate-800 dark:text-slate-100' },
-        { label: 'Açık Dosya', value: summary.openFiles, color: 'text-blue-700 dark:text-blue-400' },
-        { label: 'Kapanan Dosya', value: summary.closedFiles, color: 'text-green-700 dark:text-green-400' },
-        { label: 'Ort. Kapanış (gün)', value: summary.avgCloseDays ?? 0, color: 'text-indigo-700 dark:text-indigo-400' },
-        { label: 'Medyan (gün)', value: summary.medianCloseDays ?? 0, color: 'text-purple-700 dark:text-purple-400' },
-        { label: 'SLA Uyum %', value: `%${(summary.slaCompliancePct ?? 0).toFixed(1)}`, color: (summary.slaCompliancePct ?? 0) >= 90 ? 'text-green-700 dark:text-green-400' : 'text-amber-700 dark:text-amber-400' },
+        { label: 'Toplam Dosya', value: summary.totalFiles, color: 'text-slate-800' },
+        { label: 'Açık Dosya', value: summary.openFiles, color: 'text-blue-700' },
+        { label: 'Kapanan Dosya', value: summary.closedFiles, color: 'text-green-700' },
+        { label: 'Ort. Kapanış (gün)', value: summary.avgCloseDays ?? 0, color: 'text-indigo-700' },
+        { label: 'Medyan (gün)', value: summary.medianCloseDays ?? 0, color: 'text-purple-700' },
+        { label: 'SLA Uyum %', value: `%${(summary.slaCompliancePct ?? 0).toFixed(1)}`, color: (summary.slaCompliancePct ?? 0) >= 90 ? 'text-green-700' : 'text-amber-700' },
       ]
-    : Array(6).fill(null).map((_, i) => ({ label: ['Toplam Dosya', 'Açık Dosya', 'Kapanan Dosya', 'Ort. Kapanış (gün)', 'Medyan (gün)', 'SLA Uyum %'][i], value: '—', color: 'text-slate-400 dark:text-slate-500' }));
+    : Array(6).fill(null).map((_, i) => ({ label: ['Toplam Dosya', 'Açık Dosya', 'Kapanan Dosya', 'Ort. Kapanış (gün)', 'Medyan (gün)', 'SLA Uyum %'][i], value: '—', color: 'text-slate-400' }));
 
   return (
     <div className="space-y-6">
@@ -182,20 +182,20 @@ export default function DosyaPerformansPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">Dosya Performans Raporu</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Departman ve branş bazlı dosya kapanış performansı</p>
+          <p className="text-sm text-slate-500 mt-0.5">Departman ve branş bazlı dosya kapanış performansı</p>
         </div>
         <div className="flex gap-2">
-          <button type="button" onClick={() => handleExport('xlsx')} className="rounded-lg border border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/20 px-3 py-2 text-sm font-medium text-green-700 dark:text-green-400 hover:bg-green-100 dark:hover:bg-green-900/30">
+          <button type="button" onClick={() => handleExport('xlsx')} className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm font-medium text-green-700 hover:bg-green-100">
             Excel İndir
           </button>
-          <button type="button" onClick={() => handleExport('pdf')} className="rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 px-3 py-2 text-sm font-medium text-red-700 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30">
+          <button type="button" onClick={() => handleExport('pdf')} className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-100">
             PDF İndir
           </button>
         </div>
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 text-sm">
+        <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
           <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
@@ -204,18 +204,18 @@ export default function DosyaPerformansPage() {
       )}
 
       {/* Filters */}
-      <div className="flex flex-wrap gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 shadow-sm">
+      <div className="flex flex-wrap gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="flex flex-col gap-1">
-          <label className="text-xs text-slate-500 dark:text-slate-400">Başlangıç Tarihi</label>
-          <TrDateInput value={dateFrom} onChange={setDateFrom} className="rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 px-3 py-1.5 text-sm" />
+          <label className="text-xs text-slate-500">Başlangıç Tarihi</label>
+          <TrDateInput value={dateFrom} onChange={setDateFrom} className="rounded-lg border border-slate-200 bg-white text-slate-800 px-3 py-1.5 text-sm" />
         </div>
         <div className="flex flex-col gap-1">
-          <label className="text-xs text-slate-500 dark:text-slate-400">Bitiş Tarihi</label>
-          <TrDateInput value={dateTo} onChange={setDateTo} className="rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 px-3 py-1.5 text-sm" />
+          <label className="text-xs text-slate-500">Bitiş Tarihi</label>
+          <TrDateInput value={dateTo} onChange={setDateTo} className="rounded-lg border border-slate-200 bg-white text-slate-800 px-3 py-1.5 text-sm" />
         </div>
         <div className="flex flex-col gap-1">
-          <label className="text-xs text-slate-500 dark:text-slate-400">Branş</label>
-          <input type="text" placeholder="Tüm Branşlar" value={productBranch} onChange={(e) => setProductBranch(e.target.value)} className="rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 px-3 py-1.5 text-sm" />
+          <label className="text-xs text-slate-500">Branş</label>
+          <input type="text" placeholder="Tüm Branşlar" value={productBranch} onChange={(e) => setProductBranch(e.target.value)} className="rounded-lg border border-slate-200 bg-white text-slate-800 px-3 py-1.5 text-sm" />
         </div>
         <div className="flex items-end">
           <button type="button" onClick={load} className="rounded-lg bg-brand-600 px-4 py-1.5 text-sm text-white hover:bg-brand-700">Filtrele</button>
@@ -225,94 +225,94 @@ export default function DosyaPerformansPage() {
       {/* KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4">
         {kpis.map((k) => (
-          <div key={k.label} className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 shadow-sm">
-            <p className="text-xs text-slate-500 dark:text-slate-400">{k.label}</p>
+          <div key={k.label} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p className="text-xs text-slate-500">{k.label}</p>
             <p className={`mt-1 text-2xl font-bold ${k.color}`}>{loading ? '…' : k.value}</p>
           </div>
         ))}
       </div>
 
       {/* Monthly Trend — CSS bars */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm">
-        <h3 className="mb-4 text-sm font-semibold text-slate-700 dark:text-slate-200">Aylık Açılan / Kapanan Trend</h3>
+      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h3 className="mb-4 text-sm font-semibold text-slate-700">Aylık Açılan / Kapanan Trend</h3>
           <div className="flex items-end gap-3 h-40">
           {monthlyTrend.map((d) => (
             <div key={d.month} className="flex-1 flex flex-col items-center gap-1 group">
               <div className="w-full flex items-end justify-center gap-0.5" style={{ height: '120px' }}>
                 <div
-                  className="flex-1 rounded-t-sm bg-blue-400 dark:bg-blue-500 hover:bg-blue-500 dark:hover:bg-blue-400 transition-all"
+                  className="flex-1 rounded-t-sm bg-blue-400 hover:bg-blue-500 transition-all"
                   style={{ height: `${Math.round((d.opened / maxVal) * 100)}%` }}
                   title={`Açılan: ${d.opened}`}
                 />
                 <div
-                  className="flex-1 rounded-t-sm bg-emerald-400 dark:bg-status-success hover:bg-status-success dark:hover:bg-emerald-400 transition-all"
+                  className="flex-1 rounded-t-sm bg-emerald-400 hover:bg-status-success transition-all"
                   style={{ height: `${Math.round((d.closed / maxVal) * 100)}%` }}
                   title={`Kapanan: ${d.closed}`}
                 />
               </div>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">{d.month}</span>
+              <span className="text-[11px] text-slate-500">{d.month}</span>
             </div>
           ))}
           </div>
         <div className="flex items-center gap-4 mt-3">
           <div className="flex items-center gap-1.5">
-            <div className="w-3 h-3 rounded-sm bg-blue-400 dark:bg-blue-500" />
-            <span className="text-xs text-slate-500 dark:text-slate-400">Açılan</span>
+            <div className="w-3 h-3 rounded-sm bg-blue-400" />
+            <span className="text-xs text-slate-500">Açılan</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <div className="w-3 h-3 rounded-sm bg-emerald-400 dark:bg-status-success" />
-            <span className="text-xs text-slate-500 dark:text-slate-400">Kapanan</span>
+            <div className="w-3 h-3 rounded-sm bg-emerald-400" />
+            <span className="text-xs text-slate-500">Kapanan</span>
           </div>
         </div>
       </div>
 
       {/* Department Comparison Table */}
       <TableColumnsProvider value={deptTableColumns}>
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200">Departman Bazlı Karşılaştırma</h3>
+      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold text-slate-700">Departman Bazlı Karşılaştırma</h3>
           <PanelTableColumnPicker tableColumns={deptTableColumns} />
         </div>
         <PanelTableScroll>
           <table className="w-full text-sm" style={panelTableLayoutStyle(deptTableColumns)}>
             <PanelTableColGroup />
-            <thead className="bg-slate-50/70 dark:bg-slate-700/40 border-b border-slate-100 dark:border-slate-700">
+            <thead className="bg-slate-50/70 border-b border-slate-100">
               <tr>
                 <PanelOrderedHeaderRow
                   tableColumns={deptTableColumns}
-                  thClass="px-5 py-3 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 tracking-wider"
+                  thClass="px-5 py-3 text-center text-xs font-semibold text-slate-500 tracking-wider"
                   sortKey={clientSortDept?.key ?? null}
                   sortDir={clientSortDept?.dir ?? 'asc'}
                   onSort={(k) => setClientSortDept((p) => cycleClientSort(p, k))}
                 />
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-50 dark:divide-slate-700/50">
+            <tbody className="divide-y divide-slate-50">
               {sortedDeptRows.map((row) => {
                 const sla = row.slaCompliance;
-                const slaColor = sla >= 90 ? 'text-green-700 dark:text-green-400' : sla >= 75 ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400';
+                const slaColor = sla >= 90 ? 'text-green-700' : sla >= 75 ? 'text-amber-600' : 'text-red-600';
                 const barColor = sla >= 90 ? 'bg-green-500' : sla >= 75 ? 'bg-status-warning' : 'bg-status-danger';
                 const closedPct = row.total > 0 ? Math.round((row.closed / row.total) * 100) : 0;
                 const cells: Record<string, ReactNode> = {
-                  dept: <PanelTableTd key="dept" colId="dept" className="px-5 py-3.5 font-medium text-slate-800 dark:text-slate-100">{row.dept}</PanelTableTd>,
-                  total: <PanelTableTd key="total" colId="total" className="px-5 py-3.5 text-right text-slate-700 dark:text-slate-300">{row.total}</PanelTableTd>,
-                  open: <PanelTableTd key="open" colId="open" className="px-5 py-3.5 text-right text-brand-600 dark:text-blue-400 font-medium">{row.open}</PanelTableTd>,
-                  closed: <PanelTableTd key="closed" colId="closed" className="px-5 py-3.5 text-right text-green-600 dark:text-green-400 font-medium">{row.closed}</PanelTableTd>,
-                  avgCloseDays: <PanelTableTd key="avgCloseDays" colId="avgCloseDays" className="px-5 py-3.5 text-right text-slate-700 dark:text-slate-300">{row.avgCloseDays} gün</PanelTableTd>,
+                  dept: <PanelTableTd key="dept" colId="dept" className="px-5 py-3.5 font-medium text-slate-800">{row.dept}</PanelTableTd>,
+                  total: <PanelTableTd key="total" colId="total" className="px-5 py-3.5 text-right text-slate-700">{row.total}</PanelTableTd>,
+                  open: <PanelTableTd key="open" colId="open" className="px-5 py-3.5 text-right text-brand-600 font-medium">{row.open}</PanelTableTd>,
+                  closed: <PanelTableTd key="closed" colId="closed" className="px-5 py-3.5 text-right text-green-600 font-medium">{row.closed}</PanelTableTd>,
+                  avgCloseDays: <PanelTableTd key="avgCloseDays" colId="avgCloseDays" className="px-5 py-3.5 text-right text-slate-700">{row.avgCloseDays} gün</PanelTableTd>,
                   slaCompliance: <PanelTableTd key="slaCompliance" colId="slaCompliance" className={`px-5 py-3.5 text-right font-bold ${slaColor}`}>%{sla}</PanelTableTd>,
                   performance: (
                     <PanelTableTd key="performance" colId="performance" className="px-5 py-3.5">
                       <div className="flex items-center gap-2">
-                        <div className="flex-1 bg-slate-100 dark:bg-slate-700 rounded-full h-2">
+                        <div className="flex-1 bg-slate-100 rounded-full h-2">
                           <div className={`${barColor} h-2 rounded-full transition-all`} style={{ width: `${closedPct}%` }} />
                         </div>
-                        <span className="text-xs text-slate-500 dark:text-slate-400 w-8 text-right">{closedPct}%</span>
+                        <span className="text-xs text-slate-500 w-8 text-right">{closedPct}%</span>
                       </div>
                     </PanelTableTd>
                   ),
                 };
                 return (
-                  <tr key={row.dept} className="hover:bg-slate-50/60 dark:hover:bg-slate-700/40 transition-colors">
+                  <tr key={row.dept} className="hover:bg-slate-50/60 transition-colors">
                     {deptTableColumns.prefs.orderedVisibleColumns.map((col) => cells[col.id] ?? null)}
                   </tr>
                 );
@@ -326,15 +326,15 @@ export default function DosyaPerformansPage() {
       {/* Insurance Company Table */}
       {insStats.length > 0 && (
         <TableColumnsProvider value={insTableColumns}>
-        <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200">Sigorta Şirketi Bazında Durum Dağılımı</h3>
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-slate-700">Sigorta Şirketi Bazında Durum Dağılımı</h3>
             <PanelTableColumnPicker tableColumns={insTableColumns} />
           </div>
           <PanelTableScroll>
             <table className="w-full text-sm" style={panelTableLayoutStyle(insTableColumns)}>
               <PanelTableColGroup />
-              <thead className="bg-slate-50/70 dark:bg-slate-700/40 text-xs text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-700">
+              <thead className="bg-slate-50/70 text-xs text-slate-500 border-b border-slate-100">
                 <tr>
                   <PanelOrderedHeaderRow
                     tableColumns={insTableColumns}
@@ -345,16 +345,16 @@ export default function DosyaPerformansPage() {
                   />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-50 dark:divide-slate-700/50">
+              <tbody className="divide-y divide-slate-50">
                 {sortedInsStats.slice(0, 10).map((ins) => {
                   const cells: Record<string, ReactNode> = {
-                    name: <PanelTableTd key="name" colId="name" className="px-5 py-3 text-slate-700 dark:text-slate-200">{ins.name}</PanelTableTd>,
-                    total: <PanelTableTd key="total" colId="total" className="px-5 py-3 text-right font-medium text-slate-800 dark:text-slate-100">{ins.total}</PanelTableTd>,
-                    open: <PanelTableTd key="open" colId="open" className="px-5 py-3 text-right text-brand-600 dark:text-blue-400">{ins.open}</PanelTableTd>,
-                    closed: <PanelTableTd key="closed" colId="closed" className="px-5 py-3 text-right text-green-600 dark:text-green-400">{ins.closed}</PanelTableTd>,
+                    name: <PanelTableTd key="name" colId="name" className="px-5 py-3 text-slate-700">{ins.name}</PanelTableTd>,
+                    total: <PanelTableTd key="total" colId="total" className="px-5 py-3 text-right font-medium text-slate-800">{ins.total}</PanelTableTd>,
+                    open: <PanelTableTd key="open" colId="open" className="px-5 py-3 text-right text-brand-600">{ins.open}</PanelTableTd>,
+                    closed: <PanelTableTd key="closed" colId="closed" className="px-5 py-3 text-right text-green-600">{ins.closed}</PanelTableTd>,
                   };
                   return (
-                    <tr key={ins.name} className="hover:bg-slate-50 dark:hover:bg-slate-700/40">
+                    <tr key={ins.name} className="hover:bg-slate-50">
                       {insTableColumns.prefs.orderedVisibleColumns.map((col) => cells[col.id] ?? null)}
                     </tr>
                   );

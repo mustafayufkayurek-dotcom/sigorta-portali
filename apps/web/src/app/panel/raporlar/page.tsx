@@ -78,10 +78,10 @@ export default function RaporlarHubPage() {
 
   return (
     <div className="min-w-0 space-y-6">
-      <section className="space-y-2 border-b border-slate-200 pb-6 dark:border-slate-800">
+      <section className="space-y-2 border-b border-slate-200 pb-6">
         <p className="text-xs font-semibold text-brand-600">Analiz Merkezi</p>
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Raporlar</h1>
-        <p className="max-w-3xl text-sm text-slate-600 dark:text-slate-400">
+        <h1 className="text-2xl font-bold text-slate-900">Raporlar</h1>
+        <p className="max-w-3xl text-sm text-slate-600">
           Finans, operasyon ve performans raporlarına buradan ulaşın. İlgili karta tıklayarak detaylı raporu açın.
         </p>
       </section>
@@ -93,15 +93,15 @@ export default function RaporlarHubPage() {
             <Link
               key={item.href}
               href={item.href}
-              className="group min-h-[132px] rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-500/40"
+              className="group min-h-[132px] rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"
             >
               <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-brand-600 group-hover:bg-brand-600 group-hover:text-white dark:bg-blue-500/10">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-brand-600 group-hover:bg-brand-600 group-hover:text-white">
                   <Icon className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
-                  <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{item.title}</h2>
-                  <p className="mt-1 text-sm leading-5 text-slate-500 dark:text-slate-400">{item.description}</p>
+                  <h2 className="text-sm font-semibold text-slate-900">{item.title}</h2>
+                  <p className="mt-1 text-sm leading-5 text-slate-500">{item.description}</p>
                 </div>
               </div>
             </Link>

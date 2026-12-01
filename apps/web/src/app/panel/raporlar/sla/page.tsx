@@ -297,16 +297,16 @@ export default function SlaRaporPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-900">SLA Raporu</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Servis seviyesi uyum oranı ve ihlal analizi</p>
+          <p className="text-sm text-slate-500 mt-0.5">Servis seviyesi uyum oranı ve ihlal analizi</p>
         </div>
         <div className="flex gap-2">
-          <button type="button" onClick={() => handleExport('xlsx')} className="rounded-lg border border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/20 px-3 py-2 text-sm font-medium text-green-700 dark:text-green-400 hover:bg-green-100 dark:hover:bg-green-900/30">Excel İndir</button>
-          <button type="button" onClick={() => handleExport('pdf')} className="rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 px-3 py-2 text-sm font-medium text-red-700 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30">PDF İndir</button>
+          <button type="button" onClick={() => handleExport('xlsx')} className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm font-medium text-green-700 hover:bg-green-100">Excel İndir</button>
+          <button type="button" onClick={() => handleExport('pdf')} className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-100">PDF İndir</button>
         </div>
       </div>
 
       {error && (
-        <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 text-sm">
+        <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
           <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
           </svg>
@@ -315,14 +315,14 @@ export default function SlaRaporPage() {
       )}
 
       {/* Filters */}
-      <div className="flex flex-wrap gap-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4 shadow-sm">
+      <div className="flex flex-wrap gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="flex flex-col gap-1">
-          <label className="text-xs text-slate-500 dark:text-slate-400">Başlangıç Tarihi</label>
-          <TrDateInput value={dateFrom} onChange={setDateFrom} className="rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 px-3 py-1.5 text-sm" />
+          <label className="text-xs text-slate-500">Başlangıç Tarihi</label>
+          <TrDateInput value={dateFrom} onChange={setDateFrom} className="rounded-lg border border-slate-200 bg-white text-slate-800 px-3 py-1.5 text-sm" />
         </div>
         <div className="flex flex-col gap-1">
-          <label className="text-xs text-slate-500 dark:text-slate-400">Bitiş Tarihi</label>
-          <TrDateInput value={dateTo} onChange={setDateTo} className="rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 px-3 py-1.5 text-sm" />
+          <label className="text-xs text-slate-500">Bitiş Tarihi</label>
+          <TrDateInput value={dateTo} onChange={setDateTo} className="rounded-lg border border-slate-200 bg-white text-slate-800 px-3 py-1.5 text-sm" />
         </div>
         <div className="flex items-end">
           <button type="button" onClick={loadReport} className="rounded-lg bg-brand-600 px-4 py-1.5 text-sm text-white hover:bg-brand-700">Filtrele</button>
@@ -332,8 +332,8 @@ export default function SlaRaporPage() {
       {/* ── SLA Gauge + KPI Cards ──────────────────────────────────────────── */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         {/* Gauge card */}
-        <div className="md:col-span-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm flex flex-col items-center justify-center">
-          <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 tracking-wider mb-3">SLA Uyum Oranı</p>
+        <div className="md:col-span-1 rounded-xl border border-slate-200 bg-white p-5 shadow-sm flex flex-col items-center justify-center">
+          <p className="text-xs font-semibold text-slate-500 tracking-wider mb-3">SLA Uyum Oranı</p>
           {/* CSS semicircle gauge */}
           <div className="relative flex items-center justify-center" style={{ width: 140, height: 76 }}>
             {/* Background track */}
@@ -358,7 +358,7 @@ export default function SlaRaporPage() {
             />
             {/* Inner cutout */}
             <div
-              className="absolute bg-white dark:bg-slate-800"
+              className="absolute bg-white"
               style={{ width: 90, height: 45, borderRadius: '45px 45px 0 0', bottom: 0 }}
             />
             {/* Percentage text */}
@@ -377,15 +377,15 @@ export default function SlaRaporPage() {
         {/* KPI cards */}
         <div className="md:col-span-3 grid grid-cols-2 sm:grid-cols-3 gap-4">
           {[
-            { label: 'Toplam Açık Dosya', value: loading ? '…' : totalOpen, cls: 'text-slate-800 dark:text-slate-100', bg: 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700' },
-            { label: 'SLA İhlali', value: loading ? '…' : totalViolated, cls: 'text-red-700 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800' },
-            { label: 'İhlal Oranı', value: loading ? '…' : `%${(100 - compliance).toFixed(1)}`, cls: (100 - compliance) <= 10 ? 'text-green-700 dark:text-green-400' : (100 - compliance) <= 25 ? 'text-amber-700 dark:text-amber-400' : 'text-red-700 dark:text-red-400', bg: 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700' },
-            { label: 'Ort. Yanıt Süresi', value: loading ? '…' : `${avgResponseHrs.toFixed(1)} sa`, cls: 'text-blue-700 dark:text-blue-400', bg: 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700' },
-            { label: 'Zamanında Kapanan', value: loading ? '…' : deptSla.reduce((acc, d) => acc + d.onTime, 0), cls: 'text-green-700 dark:text-green-400', bg: 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800' },
-            { label: 'Aktif SLA Kuralı', value: rules.filter((r) => r.isActive).length, cls: 'text-indigo-700 dark:text-indigo-400', bg: 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700' },
+            { label: 'Toplam Açık Dosya', value: loading ? '…' : totalOpen, cls: 'text-slate-800', bg: 'bg-white border-slate-200' },
+            { label: 'SLA İhlali', value: loading ? '…' : totalViolated, cls: 'text-red-700', bg: 'bg-red-50 border-red-200' },
+            { label: 'İhlal Oranı', value: loading ? '…' : `%${(100 - compliance).toFixed(1)}`, cls: (100 - compliance) <= 10 ? 'text-green-700' : (100 - compliance) <= 25 ? 'text-amber-700' : 'text-red-700', bg: 'bg-white border-slate-200' },
+            { label: 'Ort. Yanıt Süresi', value: loading ? '…' : `${avgResponseHrs.toFixed(1)} sa`, cls: 'text-blue-700', bg: 'bg-white border-slate-200' },
+            { label: 'Zamanında Kapanan', value: loading ? '…' : deptSla.reduce((acc, d) => acc + d.onTime, 0), cls: 'text-green-700', bg: 'bg-green-50 border-green-200' },
+            { label: 'Aktif SLA Kuralı', value: rules.filter((r) => r.isActive).length, cls: 'text-indigo-700', bg: 'bg-white border-slate-200' },
           ].map((card) => (
             <div key={card.label} className={`rounded-xl border p-4 shadow-sm ${card.bg}`}>
-              <p className="text-xs text-slate-500 dark:text-slate-400">{card.label}</p>
+              <p className="text-xs text-slate-500">{card.label}</p>
               <p className={`mt-1 text-2xl font-bold ${card.cls}`}>{card.value}</p>
             </div>
           ))}
@@ -393,7 +393,7 @@ export default function SlaRaporPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 border-b border-slate-200 dark:border-slate-700">
+      <div className="flex gap-1 border-b border-slate-200">
         {([['rapor', 'SLA Raporu'], ['kurallar', 'SLA Kuralları']] as [typeof tab, string][]).map(([key, label]) => (
           <button
             type="button"
@@ -401,8 +401,8 @@ export default function SlaRaporPage() {
             onClick={() => setTab(key)}
             className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
               tab === key
-                ? 'border-brand-600 text-brand-600 dark:text-blue-400 dark:border-blue-400'
-                : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                ? 'border-brand-600 text-brand-600'
+                : 'border-transparent text-slate-500 hover:text-slate-700'
             }`}
           >
             {label}
@@ -413,70 +413,70 @@ export default function SlaRaporPage() {
       {tab === 'rapor' && (
         <div className="space-y-5">
           {/* Trend chart — CSS bars */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-5 shadow-sm">
-            <h3 className="mb-4 text-sm font-semibold text-slate-700 dark:text-slate-200">SLA İhlal Trend (Son 6 Ay)</h3>
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 className="mb-4 text-sm font-semibold text-slate-700">SLA İhlal Trend (Son 6 Ay)</h3>
             <div className="flex items-end gap-3 h-40">
               {trendData.map((d) => (
                 <div key={d.month} className="flex-1 flex flex-col items-center gap-1">
                   <div className="w-full flex items-end justify-center gap-0.5" style={{ height: '120px' }}>
                     <div
-                      className="flex-1 rounded-t-sm bg-blue-400 dark:bg-blue-500 transition-all"
+                      className="flex-1 rounded-t-sm bg-blue-400 transition-all"
                       style={{ height: `${Math.round((d.total / maxTrendVal) * 100)}%` }}
                       title={`Toplam: ${d.total}`}
                     />
                     <div
-                      className="flex-1 rounded-t-sm bg-red-400 dark:bg-status-danger transition-all"
+                      className="flex-1 rounded-t-sm bg-red-400 transition-all"
                       style={{ height: `${Math.round((d.violated / maxTrendVal) * 100)}%` }}
                       title={`İhlal: ${d.violated}`}
                     />
                   </div>
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400">{d.month}</span>
+                  <span className="text-[11px] text-slate-500">{d.month}</span>
                 </div>
               ))}
             </div>
             <div className="flex items-center gap-4 mt-3">
-              <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-sm bg-blue-400 dark:bg-blue-500" /><span className="text-xs text-slate-500 dark:text-slate-400">Toplam Açık</span></div>
-              <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-sm bg-red-400 dark:bg-status-danger" /><span className="text-xs text-slate-500 dark:text-slate-400">İhlal</span></div>
+              <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-sm bg-blue-400" /><span className="text-xs text-slate-500">Toplam Açık</span></div>
+              <div className="flex items-center gap-1.5"><div className="w-3 h-3 rounded-sm bg-red-400" /><span className="text-xs text-slate-500">İhlal</span></div>
             </div>
           </div>
 
           {/* Department SLA Performance Table */}
           <TableColumnsProvider value={deptTableColumns}>
-          <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200">Departman Bazlı SLA Performansı</h3>
+          <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-slate-700">Departman Bazlı SLA Performansı</h3>
               <PanelTableColumnPicker tableColumns={deptTableColumns} />
             </div>
             <PanelTableScroll>
               <table className="w-full text-sm" style={panelTableLayoutStyle(deptTableColumns)}>
                 <PanelTableColGroup />
-                <thead className="bg-slate-50/70 dark:bg-slate-700/40 border-b border-slate-100 dark:border-slate-700">
+                <thead className="bg-slate-50/70 border-b border-slate-100">
                   <tr>
                     <PanelOrderedHeaderRow
                       tableColumns={deptTableColumns}
-                      thClass="px-5 py-3 text-center text-xs font-semibold text-slate-500 dark:text-slate-400 tracking-wider"
+                      thClass="px-5 py-3 text-center text-xs font-semibold text-slate-500 tracking-wider"
                       sortKey={clientSortDept?.key ?? null}
                       sortDir={clientSortDept?.dir ?? 'asc'}
                       onSort={(k) => setClientSortDept((p) => cycleClientSort(p, k))}
                     />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50 dark:divide-slate-700/50">
+                <tbody className="divide-y divide-slate-50">
                   {sortedDeptSla.map((row) => {
                     const pct = row.compliancePct;
-                    const slaColor = pct >= 90 ? 'text-green-700 dark:text-green-400' : pct >= 75 ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400';
+                    const slaColor = pct >= 90 ? 'text-green-700' : pct >= 75 ? 'text-amber-600' : 'text-red-600';
                     const barColor = pct >= 90 ? 'bg-green-500' : pct >= 75 ? 'bg-status-warning' : 'bg-status-danger';
                     const cells: Record<string, ReactNode> = {
-                      dept: <PanelTableTd key="dept" colId="dept" className="px-5 py-3.5 font-medium text-slate-800 dark:text-slate-100">{row.dept}</PanelTableTd>,
-                      total: <PanelTableTd key="total" colId="total" className="px-5 py-3.5 text-right text-slate-700 dark:text-slate-300">{row.total}</PanelTableTd>,
-                      onTime: <PanelTableTd key="onTime" colId="onTime" className="px-5 py-3.5 text-right text-green-600 dark:text-green-400 font-medium">{row.onTime}</PanelTableTd>,
-                      violated: <PanelTableTd key="violated" colId="violated" className="px-5 py-3.5 text-right text-red-600 dark:text-red-400 font-medium">{row.violated}</PanelTableTd>,
-                      avgResponse: <PanelTableTd key="avgResponse" colId="avgResponse" className="px-5 py-3.5 text-right text-slate-600 dark:text-slate-300">{row.avgResponseHrs.toFixed(1)} sa</PanelTableTd>,
+                      dept: <PanelTableTd key="dept" colId="dept" className="px-5 py-3.5 font-medium text-slate-800">{row.dept}</PanelTableTd>,
+                      total: <PanelTableTd key="total" colId="total" className="px-5 py-3.5 text-right text-slate-700">{row.total}</PanelTableTd>,
+                      onTime: <PanelTableTd key="onTime" colId="onTime" className="px-5 py-3.5 text-right text-green-600 font-medium">{row.onTime}</PanelTableTd>,
+                      violated: <PanelTableTd key="violated" colId="violated" className="px-5 py-3.5 text-right text-red-600 font-medium">{row.violated}</PanelTableTd>,
+                      avgResponse: <PanelTableTd key="avgResponse" colId="avgResponse" className="px-5 py-3.5 text-right text-slate-600">{row.avgResponseHrs.toFixed(1)} sa</PanelTableTd>,
                       compliance: <PanelTableTd key="compliance" colId="compliance" className={`px-5 py-3.5 text-right font-bold ${slaColor}`}>%{pct.toFixed(1)}</PanelTableTd>,
                       status: (
                         <PanelTableTd key="status" colId="status" className="px-5 py-3.5">
                           <div className="flex items-center gap-2">
-                            <div className="flex-1 bg-slate-100 dark:bg-slate-700 rounded-full h-2">
+                            <div className="flex-1 bg-slate-100 rounded-full h-2">
                               <div className={`${barColor} h-2 rounded-full`} style={{ width: `${pct}%` }} />
                             </div>
                           </div>
@@ -484,7 +484,7 @@ export default function SlaRaporPage() {
                       ),
                     };
                     return (
-                      <tr key={row.dept} className="hover:bg-slate-50/60 dark:hover:bg-slate-700/40 transition-colors">
+                      <tr key={row.dept} className="hover:bg-slate-50/60 transition-colors">
                         {deptTableColumns.prefs.orderedVisibleColumns.map((col) => cells[col.id] ?? null)}
                       </tr>
                     );
@@ -497,11 +497,11 @@ export default function SlaRaporPage() {
 
           {/* Violated files list */}
           <TableColumnsProvider value={violatedTableColumns}>
-          <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between gap-2">
+          <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200">İhlal Edilen Dosyalar ({violatedFiles.length})</h3>
-                <span className="text-xs bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 px-2 py-0.5 rounded-full font-medium shrink-0">
+                <h3 className="text-sm font-semibold text-slate-700">İhlal Edilen Dosyalar ({violatedFiles.length})</h3>
+                <span className="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full font-medium shrink-0">
                   SLA Aşıldı
                 </span>
               </div>
@@ -510,7 +510,7 @@ export default function SlaRaporPage() {
             <PanelTableScroll>
               <table className="w-full text-sm" style={panelTableLayoutStyle(violatedTableColumns)}>
                 <PanelTableColGroup />
-                <thead className="bg-slate-50/70 dark:bg-slate-700/40 border-b border-slate-100 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400">
+                <thead className="bg-slate-50/70 border-b border-slate-100 text-xs text-slate-500">
                   <tr>
                     <PanelOrderedHeaderRow
                       tableColumns={violatedTableColumns}
@@ -521,29 +521,29 @@ export default function SlaRaporPage() {
                     />
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50 dark:divide-slate-700/50">
+                <tbody className="divide-y divide-slate-50">
                   {sortedViolatedFiles.slice(0, 50).map((f) => {
                     const cells: Record<string, ReactNode> = {
                       fileNo: (
                         <PanelTableTd key="fileNo" colId="fileNo" className="px-4 py-2.5">
-                          <a href={`/panel/hasar-dosyalari/${f.id}`} className="font-mono text-xs text-brand-600 dark:text-blue-400 hover:underline">{f.fileNo}</a>
+                          <a href={`/panel/hasar-dosyalari/${f.id}`} className="font-mono text-xs text-brand-600 hover:underline">{f.fileNo}</a>
                         </PanelTableTd>
                       ),
-                      claimNo: <PanelTableTd key="claimNo" colId="claimNo" className="px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400">{f.claimNo}</PanelTableTd>,
-                      branch: <PanelTableTd key="branch" colId="branch" className="px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400">{f.productBranch ?? '—'}</PanelTableTd>,
-                      status: <PanelTableTd key="status" colId="status" className="px-4 py-2.5 text-xs text-slate-600 dark:text-slate-300">{f.status}</PanelTableTd>,
-                      officeUser: <PanelTableTd key="officeUser" colId="officeUser" className="px-4 py-2.5 text-xs text-slate-600 dark:text-slate-300">{f.officeUser ?? '—'}</PanelTableTd>,
-                      insuranceCompany: <PanelTableTd key="insuranceCompany" colId="insuranceCompany" className="px-4 py-2.5 text-xs text-slate-500 dark:text-slate-400">{f.insuranceCompany ?? '—'}</PanelTableTd>,
+                      claimNo: <PanelTableTd key="claimNo" colId="claimNo" className="px-4 py-2.5 text-xs text-slate-500">{f.claimNo}</PanelTableTd>,
+                      branch: <PanelTableTd key="branch" colId="branch" className="px-4 py-2.5 text-xs text-slate-500">{f.productBranch ?? '—'}</PanelTableTd>,
+                      status: <PanelTableTd key="status" colId="status" className="px-4 py-2.5 text-xs text-slate-600">{f.status}</PanelTableTd>,
+                      officeUser: <PanelTableTd key="officeUser" colId="officeUser" className="px-4 py-2.5 text-xs text-slate-600">{f.officeUser ?? '—'}</PanelTableTd>,
+                      insuranceCompany: <PanelTableTd key="insuranceCompany" colId="insuranceCompany" className="px-4 py-2.5 text-xs text-slate-500">{f.insuranceCompany ?? '—'}</PanelTableTd>,
                       daysOverdue: (
                         <PanelTableTd key="daysOverdue" colId="daysOverdue" className="px-4 py-2.5 text-right">
-                          <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold ${f.daysOverdue >= 14 ? 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400' : f.daysOverdue >= 7 ? 'bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400' : 'bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-400'}`}>
+                          <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold ${f.daysOverdue >= 14 ? 'bg-red-100 text-red-700' : f.daysOverdue >= 7 ? 'bg-amber-100 text-amber-700' : 'bg-orange-100 text-orange-700'}`}>
                             {f.daysOverdue} gün
                           </span>
                         </PanelTableTd>
                       ),
                     };
                     return (
-                      <tr key={f.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/40">
+                      <tr key={f.id} className="hover:bg-slate-50">
                         {violatedTableColumns.prefs.orderedVisibleColumns.map((col) => cells[col.id] ?? null)}
                       </tr>
                     );
@@ -565,7 +565,7 @@ export default function SlaRaporPage() {
           </div>
 
           {rulesError && (
-            <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 text-sm">
+            <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
               <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
@@ -574,46 +574,46 @@ export default function SlaRaporPage() {
           )}
 
           {showForm && (
-            <div className="rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20 p-5 shadow-sm">
-              <h3 className="mb-4 text-sm font-semibold text-blue-800 dark:text-blue-300">Yeni SLA Kuralı</h3>
+            <div className="rounded-xl border border-blue-200 bg-blue-50 p-5 shadow-sm">
+              <h3 className="mb-4 text-sm font-semibold text-blue-800">Yeni SLA Kuralı</h3>
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                 <div className="flex flex-col gap-1 col-span-2 sm:col-span-1">
-                  <label className="text-xs text-slate-600 dark:text-slate-400">Kural Adı *</label>
-                  <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} onBlur={(e) => { const v = normalizeFormFreeText(e.target.value); if (v !== e.target.value.trim()) setForm((p) => ({ ...p, name: v })); }} className="rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 px-3 py-1.5 text-sm" placeholder="Örn: Yangın Hasarı 30 Gün" />
+                  <label className="text-xs text-slate-600">Kural Adı *</label>
+                  <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} onBlur={(e) => { const v = normalizeFormFreeText(e.target.value); if (v !== e.target.value.trim()) setForm((p) => ({ ...p, name: v })); }} className="rounded-lg border border-slate-200 bg-white text-slate-800 px-3 py-1.5 text-sm" placeholder="Örn: Yangın Hasarı 30 Gün" />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs text-slate-600 dark:text-slate-400">Hasar Tipi</label>
-                  <input value={form.claimType} onChange={(e) => setForm({ ...form, claimType: e.target.value })} className="rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 px-3 py-1.5 text-sm" placeholder="Boş = Tümü" />
+                  <label className="text-xs text-slate-600">Hasar Tipi</label>
+                  <input value={form.claimType} onChange={(e) => setForm({ ...form, claimType: e.target.value })} className="rounded-lg border border-slate-200 bg-white text-slate-800 px-3 py-1.5 text-sm" placeholder="Boş = Tümü" />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs text-slate-600 dark:text-slate-400">Branş</label>
-                  <input value={form.productBranch} onChange={(e) => setForm({ ...form, productBranch: e.target.value })} className="rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 px-3 py-1.5 text-sm" placeholder="Boş = Tümü" />
+                  <label className="text-xs text-slate-600">Branş</label>
+                  <input value={form.productBranch} onChange={(e) => setForm({ ...form, productBranch: e.target.value })} className="rounded-lg border border-slate-200 bg-white text-slate-800 px-3 py-1.5 text-sm" placeholder="Boş = Tümü" />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs text-slate-600 dark:text-slate-400">Hedef Süre (gün) *</label>
-                  <input type="number" value={form.targetDays} onChange={(e) => setForm({ ...form, targetDays: e.target.value })} className="rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 px-3 py-1.5 text-sm" />
+                  <label className="text-xs text-slate-600">Hedef Süre (gün) *</label>
+                  <input type="number" value={form.targetDays} onChange={(e) => setForm({ ...form, targetDays: e.target.value })} className="rounded-lg border border-slate-200 bg-white text-slate-800 px-3 py-1.5 text-sm" />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs text-slate-600 dark:text-slate-400">Uyarı Süresi (gün) *</label>
-                  <input type="number" value={form.warningDays} onChange={(e) => setForm({ ...form, warningDays: e.target.value })} className="rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 px-3 py-1.5 text-sm" />
+                  <label className="text-xs text-slate-600">Uyarı Süresi (gün) *</label>
+                  <input type="number" value={form.warningDays} onChange={(e) => setForm({ ...form, warningDays: e.target.value })} className="rounded-lg border border-slate-200 bg-white text-slate-800 px-3 py-1.5 text-sm" />
                 </div>
               </div>
               <div className="mt-4 flex gap-2">
                 <button type="button" onClick={handleCreateRule} className="rounded-lg bg-brand-600 px-4 py-1.5 text-sm text-white hover:bg-brand-700">Kaydet</button>
-                <button type="button" onClick={() => setShowForm(false)} className="rounded-lg border border-slate-200 dark:border-slate-600 px-4 py-1.5 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700">İptal</button>
+                <button type="button" onClick={() => setShowForm(false)} className="rounded-lg border border-slate-200 px-4 py-1.5 text-sm text-slate-600 hover:bg-slate-50">İptal</button>
               </div>
             </div>
           )}
 
           <TableColumnsProvider value={rulesTableColumns}>
-          <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
-            <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-700 flex justify-end">
+          <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+            <div className="px-4 py-2 border-b border-slate-100 flex justify-end">
               <PanelTableColumnPicker tableColumns={rulesTableColumns} />
             </div>
             <PanelTableScroll>
             <table className="w-full text-sm" style={panelTableLayoutStyle(rulesTableColumns)}>
               <PanelTableColGroup />
-              <thead className="bg-slate-50/70 dark:bg-slate-700/40 border-b border-slate-100 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400">
+              <thead className="bg-slate-50/70 border-b border-slate-100 text-xs text-slate-500">
                 <tr>
                   <PanelOrderedHeaderRow
                     tableColumns={rulesTableColumns}
@@ -625,35 +625,35 @@ export default function SlaRaporPage() {
                   />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-50 dark:divide-slate-700/50">
+              <tbody className="divide-y divide-slate-50">
                 {sortedRules.map((rule) => {
                   const cells: Record<string, ReactNode> = {
-                    name: <PanelTableTd key="name" colId="name" className="px-4 py-3 font-medium text-slate-800 dark:text-slate-100">{rule.name}</PanelTableTd>,
-                    claimType: <PanelTableTd key="claimType" colId="claimType" className="px-4 py-3 text-slate-500 dark:text-slate-400">{rule.claimType ?? 'Tümü'}</PanelTableTd>,
-                    productBranch: <PanelTableTd key="productBranch" colId="productBranch" className="px-4 py-3 text-slate-500 dark:text-slate-400">{rule.productBranch ?? 'Tümü'}</PanelTableTd>,
-                    targetDays: <PanelTableTd key="targetDays" colId="targetDays" className="px-4 py-3 text-right text-slate-700 dark:text-slate-300">{rule.targetDays}</PanelTableTd>,
-                    warningDays: <PanelTableTd key="warningDays" colId="warningDays" className="px-4 py-3 text-right text-slate-700 dark:text-slate-300">{rule.warningDays}</PanelTableTd>,
+                    name: <PanelTableTd key="name" colId="name" className="px-4 py-3 font-medium text-slate-800">{rule.name}</PanelTableTd>,
+                    claimType: <PanelTableTd key="claimType" colId="claimType" className="px-4 py-3 text-slate-500">{rule.claimType ?? 'Tümü'}</PanelTableTd>,
+                    productBranch: <PanelTableTd key="productBranch" colId="productBranch" className="px-4 py-3 text-slate-500">{rule.productBranch ?? 'Tümü'}</PanelTableTd>,
+                    targetDays: <PanelTableTd key="targetDays" colId="targetDays" className="px-4 py-3 text-right text-slate-700">{rule.targetDays}</PanelTableTd>,
+                    warningDays: <PanelTableTd key="warningDays" colId="warningDays" className="px-4 py-3 text-right text-slate-700">{rule.warningDays}</PanelTableTd>,
                     status: (
                       <PanelTableTd key="status" colId="status" className="px-4 py-3 text-center">
-                        <button type="button" onClick={() => handleToggleRule(rule)} className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${rule.isActive ? 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400' : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'}`}>
+                        <button type="button" onClick={() => handleToggleRule(rule)} className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${rule.isActive ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-500'}`}>
                           {rule.isActive ? 'Aktif' : 'Pasif'}
                         </button>
                       </PanelTableTd>
                     ),
                     action: (
                       <PanelTableTd key="action" colId="action" className="px-4 py-3 text-right">
-                        <button type="button" onClick={() => handleDeleteRule(rule.id)} className="text-xs text-status-danger dark:text-red-400 hover:text-red-700 dark:hover:text-red-300">Sil</button>
+                        <button type="button" onClick={() => handleDeleteRule(rule.id)} className="text-xs text-status-danger hover:text-red-700">Sil</button>
                       </PanelTableTd>
                     ),
                   };
                   return (
-                    <tr key={rule.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/40">
+                    <tr key={rule.id} className="hover:bg-slate-50">
                       {rulesTableColumns.prefs.orderedVisibleColumns.map((col) => cells[col.id] ?? null)}
                     </tr>
                   );
                 })}
                 {rules.length === 0 && (
-                  <tr><td colSpan={rulesTableColumns.prefs.orderedVisibleColumns.length || 1} className="py-8 text-center text-sm text-slate-400 dark:text-slate-500">Henüz SLA Kuralı Tanımlanmamış</td></tr>
+                  <tr><td colSpan={rulesTableColumns.prefs.orderedVisibleColumns.length || 1} className="py-8 text-center text-sm text-slate-400">Henüz SLA Kuralı Tanımlanmamış</td></tr>
                 )}
               </tbody>
             </table>

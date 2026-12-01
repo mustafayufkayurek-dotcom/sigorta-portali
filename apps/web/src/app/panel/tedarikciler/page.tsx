@@ -649,15 +649,15 @@ function VendorDrawer({ vendorId, open, onClose, onEdit }: VendorDrawerProps) {
   return (
     <SlidePanel open={open} onClose={onClose} width={400}>
       {/* Custom header */}
-      <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-gradient-to-r from-indigo-600 to-indigo-700 flex-shrink-0">
+      <div className="flex flex-shrink-0 items-center justify-between border-b border-brand-500 bg-brand-600 px-5 py-4">
         <div>
-          <p className="text-xs text-indigo-200 font-medium tracking-wide">Tedarikçi Özeti</p>
-          <h3 className="text-sm font-semibold text-white mt-0.5 truncate max-w-[280px]">{displayName}</h3>
+          <p className="text-xs font-medium text-brand-100">Tedarikçi Özeti</p>
+          <h3 className="mt-0.5 max-w-[280px] truncate text-sm font-semibold text-white">{displayName}</h3>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="w-8 h-8 flex items-center justify-center rounded-lg text-indigo-200 hover:text-white hover:bg-white/10 transition-colors flex-shrink-0"
+          className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-brand-100 transition-colors hover:bg-white/10 hover:text-white"
           aria-label="Kapat"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -667,14 +667,14 @@ function VendorDrawer({ vendorId, open, onClose, onEdit }: VendorDrawerProps) {
       </div>
 
       {loadingDetail ? (
-        <div className="space-y-3 animate-pulse p-4">{Array.from({length:5}).map((_,i)=><div key={i} className="h-12 rounded-lg bg-slate-200 dark:bg-slate-700"/>)}</div>
+        <div className="space-y-3 animate-pulse p-4">{Array.from({length:5}).map((_,i)=><div key={i} className="h-12 rounded-lg bg-slate-200"/>)}</div>
       ) : !vendor ? (
         <div className="flex flex-col items-center justify-center h-40 px-6 text-center gap-3">
           <p className="text-sm text-slate-500">{detailError ?? 'Veri alınamadı'}</p>
           <button
             type="button"
             onClick={loadDetail}
-            className="text-xs font-medium text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-lg border border-indigo-100 transition-colors"
+            className="rounded-lg border border-brand-100 bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand-600 transition-colors hover:bg-brand-100 hover:text-brand-700"
           >
             Tekrar Dene
           </button>
@@ -684,7 +684,7 @@ function VendorDrawer({ vendorId, open, onClose, onEdit }: VendorDrawerProps) {
           {/* Kimlik — ad, durum, iletişim, konum hızlı okuma */}
           <div className="px-5 pt-5 pb-4 border-b border-slate-50" data-testid="tedarikci-cekmece-ozet">
             <div className="flex items-start gap-3 mb-4">
-              <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-white text-base font-bold flex-shrink-0 ${vendor.entityType === 'individual' ? 'bg-purple-500' : 'bg-indigo-600'}`}>
+              <div className={`flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl text-base font-bold text-white ${vendor.entityType === 'individual' ? 'bg-slate-600' : 'bg-brand-600'}`}>
                 {(displayName || '?').charAt(0).toUpperCase()}
               </div>
               <div className="flex-1 min-w-0">
@@ -2587,7 +2587,7 @@ export default function VendorsPage() {
         </div>
       ) : null}
 
-      <div className="bg-white rounded-2xl border border-slate-200/70 shadow-card px-3 py-3 mb-5" data-testid="tedarikci-arac-cubugu">
+      <div className="bg-white rounded-xl border border-slate-100 shadow-sm px-3 py-3 mb-5" data-testid="tedarikci-arac-cubugu">
         <div className="mb-2 flex items-center justify-between gap-2 px-0.5">
           <p className="text-xs font-semibold text-slate-600">Ara Ve Süz</p>
           {hasActiveFilters ? (
@@ -2660,7 +2660,7 @@ export default function VendorsPage() {
                 </svg>
               </button>
               {wgFilterOpen && (
-                <div className="absolute left-0 top-full mt-1.5 z-20 bg-white border border-slate-100 rounded-xl shadow-card min-w-[200px] py-1.5 max-h-56 overflow-y-auto">
+                <div className="absolute left-0 top-full mt-1.5 z-20 bg-white border border-slate-100 rounded-xl shadow-sm min-w-[200px] py-1.5 max-h-56 overflow-y-auto">
                   {workGroups.map((wg) => (
                     <button key={wg.id} type="button" onClick={() => toggleWgFilter(wg.id)}
                       className={`w-full text-left px-3.5 py-2 text-xs flex items-center gap-2 hover:bg-slate-50 transition-colors ${selectedWorkGroupIds_filter.includes(wg.id) ? 'text-blue-700 font-medium' : 'text-slate-700'}`}
@@ -2764,7 +2764,7 @@ export default function VendorsPage() {
       ) : !vendors.length ? (
         <div className="table-container">
           <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
-            <div className="w-16 h-16 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-4 text-slate-400">{Icon.briefcase}</div>
+            <div className="w-16 h-16 bg-slate-100 rounded-xl flex items-center justify-center mx-auto mb-4 text-slate-400">{Icon.briefcase}</div>
             <p className="text-sm font-semibold text-slate-600">
               {hasActiveFilters ? 'Filtrelere Uyan Tedarikçi Bulunamadı' : 'Henüz Tedarikçi Kaydı Yok'}
             </p>
@@ -4730,7 +4730,7 @@ export default function VendorsPage() {
       {/* ── Duplicate Onay Modalı ── */}
       {showDuplicateModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[60]">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6">
+          <div className="bg-white rounded-xl shadow-lg w-full max-w-sm mx-4 p-6">
             <div className="flex items-start gap-3 mb-4">
               <div className="flex-shrink-0 w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-600 text-xl">⚠</div>
               <div>

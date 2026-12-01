@@ -42,7 +42,8 @@ describe('müşteri form kimlik bandı LOCK', () => {
     assert.match(musteriler, /identityFilled=\{customerFormHasIdentity\(form\)\}/);
     const tedarik = readFileSync(join(here, '../app/panel/tedarikciler/page.tsx'), 'utf8');
     assert.match(tedarik, /tedarikci-form-kimlik-bandi/);
-    assert.match(tedarik, /from-indigo-600/);
+    assert.match(tedarik, /bg-brand-600/);
+    assert.doesNotMatch(tedarik, /from-indigo-600/);
     const personel = readFileSync(join(here, '../components/hr/PersonelEklePanel.tsx'), 'utf8');
     assert.match(personel, /personel-form-kimlik-bandi/);
     assert.match(personel, /from-emerald-600/);
