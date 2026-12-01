@@ -1,17 +1,17 @@
 {
   "updatedAt": "2026-12-01",
-  "label": "v739-design-system",
-  "description": "v739 full: Hasar referanslı kurumsal tasarım tekleştirme (design-system.mdc, finans dark: temizliği, onarım/atama/portal kabuk, design-system.lock). Geri alma web v738 / backend v738.",
+  "label": "v740-security-shield",
+  "description": "v740 full: güvenlik kalkanı — login/forgot 5/dk, tokenVersion oturum iptali, davet Şifreni Belirle (açık şifre yok), not/scope+path kilitleri, mail sessiz-başarı yasağı. Geri alma web v739 / backend v739.",
   "composeProject": "sigorta-hasar-sistemi",
   "remoteHost": "94.138.216.18",
   "remoteAppDir": "/opt/app",
   "images": {
-    "backend": "app-backend:dalga2-agreement-hr-01-v739-amd64",
-    "web": "sigorta-web:dalga2-agreement-hr-01-v739-amd64"
+    "backend": "app-backend:dalga2-agreement-hr-01-v740-amd64",
+    "web": "sigorta-web:dalga2-agreement-hr-01-v740-amd64"
   },
   "rollbackImages": {
-    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v738-amd64",
-    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v738-amd64"
+    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v739-amd64",
+    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v739-amd64"
   },
   "mustPassSmokeRoutes": [
     "/giris",
