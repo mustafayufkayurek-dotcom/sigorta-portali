@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-01",
-  "label": "v740-security-shield",
-  "description": "v740 full: güvenlik kalkanı — login/forgot 5/dk, tokenVersion oturum iptali, davet Şifreni Belirle (açık şifre yok), not/scope+path kilitleri, mail sessiz-başarı yasağı. Geri alma web v739 / backend v739.",
+  "updatedAt": "2026-12-02",
+  "label": "v741-sentry-design-tur2",
+  "description": "v741 full: Sentry KVKK maskeleme ([REDACTED], DSN kapalı) + tasarım Tur-2 (raporlar/ayarlar/carilerim dark: temizliği, müşteri/tedarikçi kabuk, Yönetim Dashboard brand). Geri alma web v740 / backend v740.",
   "composeProject": "sigorta-hasar-sistemi",
   "remoteHost": "94.138.216.18",
   "remoteAppDir": "/opt/app",
   "images": {
-    "backend": "app-backend:dalga2-agreement-hr-01-v740-amd64",
-    "web": "sigorta-web:dalga2-agreement-hr-01-v740-amd64"
+    "backend": "app-backend:dalga2-agreement-hr-01-v741-amd64",
+    "web": "sigorta-web:dalga2-agreement-hr-01-v741-amd64"
   },
   "rollbackImages": {
-    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v739-amd64",
-    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v739-amd64"
+    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v740-amd64",
+    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v740-amd64"
   },
   "mustPassSmokeRoutes": [
     "/giris",

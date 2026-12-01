@@ -1,11 +1,11 @@
 ---
-description: Canlı web v740 / backend v740
+description: Canlı web v741 / backend v741
 alwaysApply: true
 ---
 
-# Canlı (01.12.2026)
+# Canlı (02.12.2026)
 
-Canlı: web **v740** · backend **v740**. Geri alma: web **v739** / backend **v739**.
+Canlı: web **v741** · backend **v741**. Geri alma: web **v740** / backend **v740**.
 
 Her alımda üç önlem birlikte:
 
@@ -17,14 +17,14 @@ Alım yalnız Mustafa «canlıya al» deyince.
 
 ## Alınan
 
+**v741 (full):** Sentry KVKK maskeleme (`[REDACTED]`, DSN kapalı) + tasarım Tur-2 (raporlar/ayarlar/carilerim `dark:` temizliği, müşteri/tedarikçi kabuk, Yönetim Dashboard brand). Kilitler smoke listesinde. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v740** / backend **v740**.
+
 **v740 (full):** Güvenlik kalkanı — login/forgot 5/dk, `tokenVersion` oturum iptali, davet «Şifreni Belirle» (açık şifre yok), not/scope+path kilitleri, mail sessiz-başarı yasağı. Kilitler smoke listesinde. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v739** / backend **v739**.
 
 **v739 (full):** Hasar referanslı kurumsal tasarım tekleştirme — `design-system.mdc`, finans `dark:` temizliği, onarım/atama/portal kabuk hizası, `design-system.lock.spec.ts`. Kilitler smoke listesinde. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v738** / backend **v738**.
 
-**v738 (full):** Kritik tuşlarda çift tıklama kilidi ve bağlantı uyarısı — Ödendi, Onaya Gönder, Raporu Gönder, PDF ve Acil ödeme yollarında busy/disabled; zayıf ağda Bağlantı bekleniyor / Tekrar Dene. busy-action kilidi smoke listesinde. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v737** / backend **v737**.
-
 ## Sırada (henüz alınmadı — yalnız «canlıya al» deyince)
 
-**v741 (hazır — alınmadı):** Sentry KVKK maskeleme (`[REDACTED]`, DSN kapalı) + tasarım Tur-2 (raporlar/ayarlar/carilerim `dark:` temizliği, müşteri/tedarikçi kabuk, Yönetim Dashboard brand). Geri alma web **v740** / backend **v740**.
+*(boş)*
 
-Canlı web **v740** · backend **v740**.
+Canlı web **v741** · backend **v741**.
