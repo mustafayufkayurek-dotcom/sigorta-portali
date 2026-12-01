@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-11-30",
-  "label": "v738-ui-cift-tiklama-koruma",
-  "description": "v738 full: kritik tuşlarda çift tıklama kilidi ve bağlantı uyarısı (Ödendi, Onaya/Raporu Gönder, PDF, Acil ödeme). Geri alma web v737 / backend v737.",
+  "updatedAt": "2026-12-01",
+  "label": "v739-design-system",
+  "description": "v739 full: Hasar referanslı kurumsal tasarım tekleştirme (design-system.mdc, finans dark: temizliği, onarım/atama/portal kabuk, design-system.lock). Geri alma web v738 / backend v738.",
   "composeProject": "sigorta-hasar-sistemi",
   "remoteHost": "94.138.216.18",
   "remoteAppDir": "/opt/app",
   "images": {
-    "backend": "app-backend:dalga2-agreement-hr-01-v738-amd64",
-    "web": "sigorta-web:dalga2-agreement-hr-01-v738-amd64"
+    "backend": "app-backend:dalga2-agreement-hr-01-v739-amd64",
+    "web": "sigorta-web:dalga2-agreement-hr-01-v739-amd64"
   },
   "rollbackImages": {
-    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v737-amd64",
-    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v737-amd64"
+    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v738-amd64",
+    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v738-amd64"
   },
   "mustPassSmokeRoutes": [
     "/giris",
