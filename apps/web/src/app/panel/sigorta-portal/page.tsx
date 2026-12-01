@@ -331,7 +331,7 @@ export default function SigortaPortalPage() {
 
   return (
     <DashboardShell>
-      <div className="-mb-1 space-y-2 border-b border-slate-200/80 pb-2 dark:border-slate-800 [&>div:first-child]:border-b-0 [&>div:first-child]:pb-0">
+      <div className="-mb-1 space-y-2 border-b border-slate-200/80 pb-2  [&>div:first-child]:border-b-0 [&>div:first-child]:pb-0">
         <DashboardHeader
           title="Dosya Takip"
           subtitle={`Hoş Geldiniz, ${userName}`}

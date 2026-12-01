@@ -262,7 +262,7 @@ export default function FinansCariEkstrePage() {
   };
 
   return (
-    <div className="space-y-5 min-h-screen bg-white dark:bg-slate-900 p-6">
+    <div className="space-y-5 min-h-screen bg-white p-6">
       <FinansSubpageBreadcrumb
         current={account?.name ?? 'Cari Ekstre'}
         backHref="/panel/finans/cariler"

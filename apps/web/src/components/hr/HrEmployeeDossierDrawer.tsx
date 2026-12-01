@@ -395,7 +395,7 @@ export function HrEmployeeDossierDrawer({
 
           {tab === 'attendance' ? (
             <div className="space-y-4" data-testid="personel-devam-ozeti">
-              <div className="rounded-2xl border border-border bg-surface p-5 space-y-4">
+              <div className="rounded-xl border border-slate-100 bg-white shadow-sm p-5 space-y-4">
                 <div className="flex items-start gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50">
                     <CalendarCheck2 className="h-5 w-5 text-brand-600" />
@@ -436,7 +436,7 @@ export function HrEmployeeDossierDrawer({
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-border bg-white">
+              <div className="rounded-xl border border-slate-100 bg-white shadow-sm">
                 <div className="flex items-center gap-2 border-b border-border px-4 py-3">
                   <Clock3 className="h-4 w-4 text-brand-600" />
                   <h4 className="text-sm font-semibold text-content-primary">Eksik Gün Listesi</h4>
@@ -476,7 +476,7 @@ export function HrEmployeeDossierDrawer({
 
           {tab === 'leave' ? (
             <div className="space-y-4" data-testid="personel-izin-ozeti">
-              <div className="rounded-2xl border border-border bg-surface p-5 space-y-4">
+              <div className="rounded-xl border border-slate-100 bg-white shadow-sm p-5 space-y-4">
                 <div className="flex items-start gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50">
                     <CalendarDays className="h-5 w-5 text-brand-600" />
@@ -544,7 +544,7 @@ export function HrEmployeeDossierDrawer({
 
               {leaveDetail ? (
                 <div
-                  className="rounded-2xl border border-border bg-white"
+                  className="rounded-xl border border-slate-100 bg-white shadow-sm"
                   data-testid="personel-izin-detay"
                 >
                   <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">

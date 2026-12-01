@@ -3111,7 +3111,7 @@ export default function AcilDosyaDetayPage() {
       {/* 4–5. Bağlam uyarıları (maliyet / onay) */}
       {/* 4. Tedarikçi maliyeti algılama */}
       {showCostDetect && (
-        <div className="bg-white rounded-2xl border border-amber-200 shadow-sm p-4 space-y-3" data-testid="maliyet-algilandi">
+        <div className="bg-white rounded-xl border border-amber-200 shadow-sm p-4 space-y-3" data-testid="maliyet-algilandi">
           <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-800">
             <span>
               Tedarikçi maliyeti algılandı:{' '}
@@ -3151,7 +3151,7 @@ export default function AcilDosyaDetayPage() {
 
       {/* 7. Asistans onayı */}
       {showApprovalDetect && (
-        <div className="bg-white rounded-2xl border border-blue-200 shadow-sm p-4 space-y-3" data-testid="asistans-onay-algilandi">
+        <div className="bg-white rounded-xl border border-blue-200 shadow-sm p-4 space-y-3" data-testid="asistans-onay-algilandi">
           <p className="text-sm font-semibold text-slate-800">
             Onay algılandı. Müşteri onayı olarak kaydedilsin mi?
           </p>
@@ -3676,7 +3676,7 @@ export default function AcilDosyaDetayPage() {
       {/* Onay kanalı modal */}
       {showApprovalModal && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-4" data-testid="onay-talebi-modal">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-sm p-5 space-y-4">
+          <div className="bg-white rounded-xl shadow-lg w-full max-w-sm p-5 space-y-4">
             <h3 className="text-base font-semibold text-slate-900">Onay Talebi Oluştur</h3>
             <p className="text-xs text-slate-500">
               Bu müşteri için yöntem. Satış fiyatı seçilen kanala iletilir. Alış fiyatı gönderilmez.
@@ -3743,7 +3743,7 @@ export default function AcilDosyaDetayPage() {
       {/* Kapanış e-posta önizleme + gönder — alış / kâr YOK */}
       {showClosureEmail && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-4" data-testid="kapanis-email-modal">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg p-5 space-y-3 max-h-[85vh] overflow-auto">
+          <div className="bg-white rounded-xl shadow-lg w-full max-w-lg p-5 space-y-3 max-h-[85vh] overflow-auto">
             <h3 className="text-base font-semibold text-slate-900">Kapanış E-postası</h3>
             <p className="text-xs text-slate-500">
               Asistans firmasına gönderilir. Dosyayı kapatmadan önce önizleyip onaylayın.
@@ -3870,7 +3870,7 @@ export default function AcilDosyaDetayPage() {
       {/* Tedarikçi WhatsApp önizleme + onay */}
       {vendorMsgPreview && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-4" data-testid="whatsapp-onizleme-modal">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg p-5 space-y-3 max-h-[85vh] overflow-auto">
+          <div className="bg-white rounded-xl shadow-lg w-full max-w-lg p-5 space-y-3 max-h-[85vh] overflow-auto">
             <h3 className="text-base font-semibold text-slate-900">Tedarikçi Mesaj Önizlemesi</h3>
             <p className="text-xs text-slate-500">Onayladıktan sonra WhatsApp açılır.</p>
             <pre className="text-xs text-slate-700 whitespace-pre-wrap bg-slate-50 border border-slate-100 rounded-xl p-3" data-testid="whatsapp-onizleme-govde">
@@ -3900,7 +3900,7 @@ export default function AcilDosyaDetayPage() {
       {/* Müşteri grubu mesaj önizleme */}
       {customerMsgPreview && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-4" data-testid="musteri-mesaj-onizleme-modal">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg p-5 space-y-3 max-h-[85vh] overflow-auto">
+          <div className="bg-white rounded-xl shadow-lg w-full max-w-lg p-5 space-y-3 max-h-[85vh] overflow-auto">
             <h3 className="text-base font-semibold text-slate-900">Müşteri Grubu Mesaj Önizlemesi</h3>
             <p className="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-lg px-3 py-2" data-testid="musteri-mesaj-guvenlik-notu">
               Alış fiyatı, kâr oranı ve iç operasyon notları bu mesajda yoktur. WhatsApp açılınca sohbeti veya müşteri grubunu seçin; metin hazır durur.
@@ -3932,7 +3932,7 @@ export default function AcilDosyaDetayPage() {
       {/* Sigortalı WhatsApp önizleme (ilk bilgilendirme / kapanış anket) */}
       {insuredMsgPreview && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-4" data-testid="sigortali-mesaj-onizleme-modal">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg p-5 space-y-3 max-h-[85vh] overflow-auto">
+          <div className="bg-white rounded-xl shadow-lg w-full max-w-lg p-5 space-y-3 max-h-[85vh] overflow-auto">
             <h3 className="text-base font-semibold text-slate-900">
               {insuredMsgPreview.kind === 'initial'
                 ? 'Sigortalıya İlk Bilgilendirme'
@@ -3985,7 +3985,7 @@ export default function AcilDosyaDetayPage() {
       {/* Kritik aksiyon onayı */}
       {confirmAction && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 p-4" data-testid="onay-dialog">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-5 space-y-4">
+          <div className="bg-white rounded-xl shadow-lg w-full max-w-md p-5 space-y-4">
             <h3 className="text-base font-semibold text-slate-900">
               Eksik İşlemlerle Devam Et
             </h3>

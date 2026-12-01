@@ -123,7 +123,7 @@ export function AcilSahaAssignCard({
           </div>
           {assigned?.phone ? (
             <div className="mt-2">
-              <PhoneContactActions phone={assigned.phone} accent="teal" size="sm" />
+              <PhoneContactActions phone={assigned.phone} accent="emerald" size="sm" />
             </div>
           ) : null}
         </div>

@@ -76,13 +76,13 @@ const STATUS_LABEL: Record<string, string> = {
   correction_needed: 'Düzeltme Gerekli',
 };
 const STATUS_COLOR: Record<string, string> = {
-  draft:     'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:border-slate-600',
-  sent:      'bg-blue-50 text-blue-700 border-blue-100 dark:bg-blue-900/40 dark:text-blue-400 dark:border-blue-800',
-  paid:      'bg-green-50 text-green-700 border-green-100 dark:bg-green-900/40 dark:text-green-400 dark:border-green-800',
-  partial:   'bg-yellow-50 text-yellow-700 border-yellow-100 dark:bg-yellow-900/40 dark:text-yellow-400 dark:border-yellow-800',
-  cancelled: 'bg-red-50 text-red-600 border-red-100 dark:bg-red-900/40 dark:text-red-400 dark:border-red-800',
-  overdue:   'bg-red-100 text-red-800 border-red-200 dark:bg-red-900/60 dark:text-red-300 dark:border-red-700',
-  correction_needed: 'bg-amber-50 text-amber-800 border-amber-100 dark:bg-amber-900/40 dark:text-amber-300 dark:border-amber-800',
+  draft:     'bg-slate-100 text-slate-600 border-slate-200',
+  sent:      'bg-blue-50 text-blue-700 border-blue-100',
+  paid:      'bg-green-50 text-green-700 border-green-100',
+  partial:   'bg-yellow-50 text-yellow-700 border-yellow-100',
+  cancelled: 'bg-red-50 text-red-600 border-red-100',
+  overdue:   'bg-red-100 text-red-800 border-red-200',
+  correction_needed: 'bg-amber-50 text-amber-800 border-amber-100',
 };
 
 type SortKey = 'invoiceDate' | 'totalAmount' | 'invoiceNo' | 'status' | 'customer' | 'fileNo' | 'invoiceType';
@@ -307,7 +307,7 @@ function FaturalarPageContent() {
         className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors ${
           active
             ? 'bg-brand-600 border-brand-600 text-white'
-            : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700'
+            : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
         }`}
       >
         {label}
@@ -324,15 +324,15 @@ function FaturalarPageContent() {
   }
 
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-900 space-y-5 p-6">
+    <div className="min-h-screen bg-white space-y-5 p-6">
       <FinansSubpageBreadcrumb current="Faturalar" />
 
       <div>
-        <h2 className="inline-flex items-center gap-1.5 text-xl font-bold text-slate-900 dark:text-white">
+        <h2 className="inline-flex items-center gap-1.5 text-xl font-bold text-slate-900">
           Faturalar
           <HintIcon text="Kesilen Faturalar kayıttır. Satış Fatura Talepleri kapanıştan gelen kesilecek iştir; kesilince bu sayfaya geçer." />
         </h2>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-sm text-slate-500">
           Satış ve alış kesilmiş belgeler.{' '}
           <Link
             href={faturaListTabHref('talepler')}
@@ -367,21 +367,21 @@ function FaturalarPageContent() {
 
       {/* Tahsilat Oranı Bar — yalnızca kesilen faturalar */}
       {stats.total > 0 && (
-        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm px-5 py-3">
+        <div className="bg-white rounded-xl border border-slate-100 shadow-sm px-5 py-3">
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">Tahsilat Oranı</span>
-            <span className="text-xs font-bold text-slate-700 dark:text-slate-200">%{collectionRate}</span>
+            <span className="text-xs font-semibold text-slate-600">Tahsilat Oranı</span>
+            <span className="text-xs font-bold text-slate-700">%{collectionRate}</span>
           </div>
-          <div className="h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
             <div className="h-full bg-green-500 rounded-full transition-all duration-700" style={{ width: `${collectionRate}%` }} />
           </div>
         </div>
       )}
 
       {/* Filters */}
-      <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm px-4 py-3 flex gap-3 flex-wrap items-center">
+      <div className="bg-white rounded-xl border border-slate-100 shadow-sm px-4 py-3 flex gap-3 flex-wrap items-center">
         <input
-          className="border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-700 w-56 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-colors placeholder-slate-400 dark:placeholder-slate-500"
+          className="border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-700 bg-white w-56 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-colors placeholder-slate-400"
           placeholder="Dosya no, müşteri, fatura no ara..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -395,7 +395,7 @@ function FaturalarPageContent() {
         <select
           value={filters.status}
           onChange={(e) => setFilters({ ...filters, status: e.target.value, page: 1 })}
-          className="border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-700 focus:outline-none"
+          className="border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-700 bg-white focus:outline-none"
         >
           <option value="">Tüm Durumlar</option>
           <option value="draft">Taslak</option>
@@ -409,7 +409,7 @@ function FaturalarPageContent() {
           <button
             type="button"
             onClick={() => { setSearch(''); setFilters({ invoiceType: '', status: '', page: 1, limit: filters.limit }); }}
-            className="text-sm text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 underline"
+            className="text-sm text-slate-500 hover:text-slate-700 underline"
           >
             Temizle
           </button>
@@ -419,7 +419,7 @@ function FaturalarPageContent() {
       {loading ? (
         <TableSkeleton cols={10} />
       ) : error ? (
-        <div className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 px-4 py-3 rounded-xl text-sm">{error}</div>
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{error}</div>
       ) : invoices.length === 0 ? (
         <FinansPanelCard title="Kesilen Faturalar">
           <FinansEmptyState
@@ -441,7 +441,7 @@ function FaturalarPageContent() {
       ) : (
         <TableColumnsProvider value={tableColumns}>
         <FinansPanelCard title="Kesilen Faturalar" subtitle={`${total} kayıt`} noPadding>
-          <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-700 flex justify-end">
+          <div className="px-4 py-2 border-b border-slate-100 flex justify-end">
             <PanelListToolbarPickers>
               <PanelTableColumnPicker tableColumns={tableColumns} />
               <PortalRowActionsPicker
@@ -459,7 +459,7 @@ function FaturalarPageContent() {
                 <tr>
                   <th className="text-center px-4 py-3 w-10">#</th>
                   {tableColumns.prefs.orderedVisibleColumns.map((col) => {
-                    const thClass = 'px-4 py-3 text-xs text-slate-500 dark:text-slate-400 font-medium';
+                    const thClass = 'px-4 py-3 text-xs text-slate-500 font-medium';
                     if (col.id === 'actions') {
                       return (
                         <PanelTableTh key={col.id} colId={col.id} className="text-center px-2 py-3" resizable={false}>
@@ -483,43 +483,43 @@ function FaturalarPageContent() {
                   })}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-50 dark:divide-slate-700">
+              <tbody className="divide-y divide-slate-50">
                 {sorted.map((inv, rowIdx) => (
                   <tr
                     key={inv.id}
-                    className={`hover:bg-blue-50/30 dark:hover:bg-slate-700/40 transition-colors ${rowIdx % 2 !== 0 ? 'bg-slate-50/30 dark:bg-slate-800/60' : 'bg-white dark:bg-slate-800'}`}
+                    className={`hover:bg-blue-50/30 transition-colors ${rowIdx % 2 !== 0 ? 'bg-slate-50/30' : 'bg-white'}`}
                   >
-                    <td className="px-4 py-3 text-xs text-slate-400 dark:text-slate-500">{(filters.page - 1) * filters.limit + rowIdx + 1}</td>
+                    <td className="px-4 py-3 text-xs text-slate-400">{(filters.page - 1) * filters.limit + rowIdx + 1}</td>
                     {tableColumns.prefs.orderedVisibleColumns.map((col) => {
                       switch (col.id) {
                         case 'invoiceNo':
-                          return <PanelTableTd key={col.id} colId="invoiceNo" className="px-4 py-3 font-mono text-xs text-slate-700 dark:text-slate-300">{inv.invoiceNo ?? '—'}</PanelTableTd>;
+                          return <PanelTableTd key={col.id} colId="invoiceNo" className="px-4 py-3 font-mono text-xs text-slate-700">{inv.invoiceNo ?? '—'}</PanelTableTd>;
                         case 'customer':
-                          return <PanelTableTd key={col.id} colId="customer" className="px-4 py-3 text-slate-700 dark:text-slate-200">{invoiceCustomerOf(inv)}</PanelTableTd>;
+                          return <PanelTableTd key={col.id} colId="customer" className="px-4 py-3 text-slate-700">{invoiceCustomerOf(inv)}</PanelTableTd>;
                         case 'fileNo':
                           return (
                             <PanelTableTd key={col.id} colId="fileNo" className="px-4 py-3">
                               {invoiceIssuedFileHref(inv)
-                                ? <a href={invoiceIssuedFileHref(inv)!} className="text-brand-600 dark:text-blue-400 hover:underline text-xs font-mono">{invoiceIssuedFileNo(inv)}</a>
-                                : <span className="text-slate-400 dark:text-slate-500 text-xs">{invoiceIssuedFileNo(inv)}</span>}
+                                ? <a href={invoiceIssuedFileHref(inv)!} className="text-brand-600 hover:underline text-xs font-mono">{invoiceIssuedFileNo(inv)}</a>
+                                : <span className="text-slate-400 text-xs">{invoiceIssuedFileNo(inv)}</span>}
                             </PanelTableTd>
                           );
                         case 'invoiceType':
                           return (
                             <PanelTableTd key={col.id} colId="invoiceType" className="px-4 py-3">
-                              <span className={`px-2 py-0.5 rounded-full text-xs font-medium border ${inv.invoiceType === 'sales' ? 'bg-green-50 text-green-700 border-green-100 dark:bg-green-900/40 dark:text-green-400 dark:border-green-800' : 'bg-orange-50 text-orange-700 border-orange-100 dark:bg-orange-900/40 dark:text-orange-400 dark:border-orange-800'}`}>
+                              <span className={`px-2 py-0.5 rounded-full text-xs font-medium border ${inv.invoiceType === 'sales' ? 'bg-green-50 text-green-700 border-green-100' : 'bg-orange-50 text-orange-700 border-orange-100'}`}>
                                 {inv.invoiceType === 'sales' ? 'Satış' : 'Alış'}
                               </span>
                             </PanelTableTd>
                           );
                         case 'invoiceDate':
-                          return <PanelTableTd key={col.id} colId="invoiceDate" className="px-4 py-3 text-slate-600 dark:text-slate-300">{fmtDate(inv.invoiceDate)}</PanelTableTd>;
+                          return <PanelTableTd key={col.id} colId="invoiceDate" className="px-4 py-3 text-slate-600">{fmtDate(inv.invoiceDate)}</PanelTableTd>;
                         case 'totalAmount':
-                          return <PanelTableTd key={col.id} colId="totalAmount" className="px-4 py-3 text-right font-semibold text-slate-800 dark:text-slate-100">{fmtCurrency(inv.totalAmount)}</PanelTableTd>;
+                          return <PanelTableTd key={col.id} colId="totalAmount" className="px-4 py-3 text-right font-semibold text-slate-800">{fmtCurrency(inv.totalAmount)}</PanelTableTd>;
                         case 'status':
                           return (
                             <PanelTableTd key={col.id} colId="status" className="px-4 py-3">
-                              <span className={`px-2 py-0.5 rounded-full text-xs font-medium border ${STATUS_COLOR[inv.status] ?? 'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:border-slate-600'}`}>
+                              <span className={`px-2 py-0.5 rounded-full text-xs font-medium border ${STATUS_COLOR[inv.status] ?? 'bg-slate-100 text-slate-600 border-slate-200'}`}>
                                 {STATUS_LABEL[inv.status] ?? inv.status}
                               </span>
                             </PanelTableTd>
@@ -575,49 +575,49 @@ function FaturalarPageContent() {
       {editing ? (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Fatura düzenle">
           <button type="button" className="absolute inset-0 bg-slate-950/30" aria-label="Kapat" onClick={() => !editSaving && setEditing(null)} />
-          <div className="relative w-full max-w-lg rounded-xl bg-white p-5 shadow-xl dark:bg-slate-800">
-            <h2 className="text-[15px] font-medium text-slate-900 dark:text-white">Fatura düzenle</h2>
-            <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg bg-slate-50 px-3 py-3 text-xs dark:bg-slate-700/40">
+          <div className="relative w-full max-w-lg rounded-xl bg-white p-5 shadow-xl">
+            <h2 className="text-[15px] font-medium text-slate-900">Fatura düzenle</h2>
+            <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg bg-slate-50 px-3 py-3 text-xs">
               <div>
                 <dt className="text-slate-500">Müşteri</dt>
-                <dd className="mt-0.5 font-medium text-slate-800 dark:text-slate-100">{invoiceCustomerOf(editing)}</dd>
+                <dd className="mt-0.5 font-medium text-slate-800">{invoiceCustomerOf(editing)}</dd>
               </div>
               <div>
                 <dt className="text-slate-500">Dosya No</dt>
-                <dd className="mt-0.5 font-mono text-slate-800 dark:text-slate-100">{invoiceIssuedFileNo(editing)}</dd>
+                <dd className="mt-0.5 font-mono text-slate-800">{invoiceIssuedFileNo(editing)}</dd>
               </div>
               <div>
                 <dt className="text-slate-500">Tip</dt>
-                <dd className="mt-0.5 text-slate-800 dark:text-slate-100">{editing.invoiceType === 'sales' ? 'Satış' : 'Alış'}</dd>
+                <dd className="mt-0.5 text-slate-800">{editing.invoiceType === 'sales' ? 'Satış' : 'Alış'}</dd>
               </div>
               <div>
                 <dt className="text-slate-500">Tutar</dt>
-                <dd className="mt-0.5 font-semibold text-slate-800 dark:text-slate-100">{fmtCurrency(editing.totalAmount)}</dd>
+                <dd className="mt-0.5 font-semibold text-slate-800">{fmtCurrency(editing.totalAmount)}</dd>
               </div>
               <div>
                 <dt className="text-slate-500">Durum</dt>
-                <dd className="mt-0.5 text-slate-800 dark:text-slate-100">{STATUS_LABEL[editing.status] ?? editing.status}</dd>
+                <dd className="mt-0.5 text-slate-800">{STATUS_LABEL[editing.status] ?? editing.status}</dd>
               </div>
             </dl>
             <label className="mt-4 block text-xs text-slate-500">Satış fatura numarası</label>
             <input
               value={editDraft.invoiceNo}
               onChange={(e) => setEditDraft((p) => ({ ...p, invoiceNo: e.target.value }))}
-              className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100"
+              className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
             />
             <label className="mt-3 block text-xs text-slate-500">Tarih</label>
             <input
               type="date"
               value={editDraft.invoiceDate}
               onChange={(e) => setEditDraft((p) => ({ ...p, invoiceDate: e.target.value }))}
-              className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100"
+              className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
             />
             <label className="mt-3 block text-xs text-slate-500">Açıklama</label>
             <textarea
               value={editDraft.notes}
               onChange={(e) => setEditDraft((p) => ({ ...p, notes: e.target.value }))}
               rows={3}
-              className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100"
+              className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
             />
             <label className="mt-3 block text-xs text-slate-500">Düzenleme nedeni <span className="text-red-600">*</span></label>
             <textarea
@@ -626,10 +626,10 @@ function FaturalarPageContent() {
               rows={2}
               required
               placeholder="Neden düzenlendiğini yazın"
-              className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100"
+              className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm"
             />
             <div className="mt-4 flex justify-end gap-2">
-              <button type="button" disabled={editSaving} onClick={() => setEditing(null)} className="rounded-lg px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50 dark:text-slate-300">Vazgeç</button>
+              <button type="button" disabled={editSaving} onClick={() => setEditing(null)} className="rounded-lg px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-50">Vazgeç</button>
               <button type="button" disabled={editSaving || !editDraft.invoiceNo.trim() || editDraft.editReason.trim().length < 3} onClick={() => void saveEdit()} className="rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-40">Kaydet</button>
             </div>
           </div>
@@ -643,11 +643,11 @@ function FaturalarPageContent() {
 
 function TableSkeleton({ cols = 6 }: { cols?: number }) {
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm overflow-hidden animate-pulse">
-      <div className="px-4 py-3 bg-slate-50 dark:bg-slate-700 border-b border-slate-100 dark:border-slate-700 h-10" />
+    <div className="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden animate-pulse">
+      <div className="px-4 py-3 bg-slate-50 border-b border-slate-100 h-10" />
       {[...Array(6)].map((_, i) => (
-        <div key={i} className={`px-4 py-3 border-b border-slate-50 dark:border-slate-700 flex gap-4 ${i % 2 !== 0 ? 'bg-slate-50/40 dark:bg-slate-800/60' : 'bg-white dark:bg-slate-800'}`}>
-          {[...Array(cols)].map((__, j) => <div key={j} className="h-4 bg-slate-200 dark:bg-slate-700 rounded flex-1" />)}
+        <div key={i} className={`px-4 py-3 border-b border-slate-50 flex gap-4 ${i % 2 !== 0 ? 'bg-slate-50/40' : 'bg-white'}`}>
+          {[...Array(cols)].map((__, j) => <div key={j} className="h-4 bg-slate-200 rounded flex-1" />)}
         </div>
       ))}
     </div>

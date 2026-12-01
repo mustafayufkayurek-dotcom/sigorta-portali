@@ -539,7 +539,7 @@ function IhbarModal({ onClose, onSuccess }: IhbarModalProps) {
       {/* Overlay */}
       <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
       {/* Modal */}
-      <div className="relative w-full max-w-xl bg-white rounded-2xl shadow-2xl flex flex-col max-h-[90vh]">
+      <div className="relative w-full max-w-xl bg-white rounded-xl shadow-lg flex flex-col max-h-[90vh]">
         {/* Başlık */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
           <div className="flex items-center gap-3">
@@ -938,7 +938,7 @@ function IhbarSuccessToast({ fileNo, onClose }: { fileNo: string; onClose: () =>
   }, [onClose]);
   return (
     <div className="fixed top-5 right-5 z-[70] animate-toast-in">
-      <div className="flex items-start gap-3 bg-white border border-emerald-200 rounded-2xl shadow-xl px-5 py-4 max-w-sm">
+      <div className="flex items-start gap-3 bg-white border border-emerald-200 rounded-xl shadow-lg px-5 py-4 max-w-sm">
         <div className="w-9 h-9 rounded-xl bg-emerald-100 flex items-center justify-center flex-shrink-0">
           <svg className="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -1424,7 +1424,7 @@ export default function EksperPortalPage() {
           </div>
         )}
 
-        <div className="space-y-3 border-b border-slate-200/80 pb-3 dark:border-slate-800 [&>div:first-child]:border-b-0 [&>div:first-child]:pb-0">
+        <div className="space-y-3 border-b border-slate-200/80 pb-3  [&>div:first-child]:border-b-0 [&>div:first-child]:pb-0">
           <DashboardHeader
             title={portalTitle}
             subtitle={`Hoş Geldiniz, ${userName}`}

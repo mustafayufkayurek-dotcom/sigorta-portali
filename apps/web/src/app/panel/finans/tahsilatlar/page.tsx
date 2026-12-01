@@ -338,7 +338,7 @@ export default function TahsilatlarPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-900 space-y-5 p-6">
+    <div className="min-h-screen bg-white space-y-5 p-6">
       <FinansSubpageBreadcrumb
         current="Tahsilatlar"
         backHref={claimFileId ? `/panel/hasar-dosyalari/${claimFileId}?grup=finans&alt=gider-butce` : undefined}
@@ -351,7 +351,7 @@ export default function TahsilatlarPage() {
       />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="inline-flex items-center gap-1.5 text-xl font-bold text-slate-900 dark:text-white">
+        <h2 className="inline-flex items-center gap-1.5 text-xl font-bold text-slate-900">
           Tahsilatlar ve Ödemeler
           <HintIcon text={
             queue === 'payable'
@@ -444,7 +444,7 @@ export default function TahsilatlarPage() {
 
       {/* Kuyruk sekmeleri */}
       <div className="flex flex-wrap items-center gap-3">
-        <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+        <div className="flex gap-1 bg-slate-100 p-1 rounded-xl">
           {queueTabs.map(({ key, label, badge }) => (
             <button
               key={key}
@@ -452,13 +452,13 @@ export default function TahsilatlarPage() {
               onClick={() => switchQueue(key)}
               className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                 queue === key
-                  ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
-                  : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-200'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-500 hover:text-slate-700'
               }`}
             >
               {label}
               {badge != null && badge > 0 && (
-                <span className="ml-1 px-1.5 py-0.5 rounded-full bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-400 text-[10px] font-bold">
+                <span className="ml-1 px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-700 text-[10px] font-bold">
                   {badge}
                 </span>
               )}
@@ -468,7 +468,7 @@ export default function TahsilatlarPage() {
         {isFileOwner ? (
           <HintIcon text="Dosya sorumlusu yalnız kendi dosyalarının tedarikçi ödemelerini görür." />
         ) : (
-          <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
+          <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
             <input
               type="checkbox"
               checked={myFilesOnly}
@@ -481,9 +481,9 @@ export default function TahsilatlarPage() {
       </div>
 
       {/* Filtreler */}
-      <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm px-4 py-3 flex gap-3 flex-wrap items-center">
+      <div className="bg-white rounded-xl border border-slate-100 shadow-sm px-4 py-3 flex gap-3 flex-wrap items-center">
         <input
-          className="border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm w-48 dark:bg-slate-700 dark:text-slate-200"
+          className="border border-slate-200 rounded-lg px-3 py-2 text-sm w-48"
           placeholder="Dosya no, not ara..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -492,7 +492,7 @@ export default function TahsilatlarPage() {
         <select
           value={filters.method}
           onChange={(e) => setFilters({ ...filters, method: e.target.value, page: 1 })}
-          className="border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 text-sm dark:bg-slate-700 dark:text-slate-200"
+          className="border border-slate-200 rounded-lg px-3 py-2 text-sm"
         >
           <option value="">Tüm Yöntemler</option>
           <option value="eft">Havale/Eft</option>
@@ -510,7 +510,7 @@ export default function TahsilatlarPage() {
       {loading ? (
         <TableSkeleton />
       ) : error ? (
-        <div className="bg-red-50 dark:bg-red-900/30 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{error}</div>
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm">{error}</div>
       ) : payments.length === 0 ? (
         <EmptyState
           title={
@@ -536,8 +536,8 @@ export default function TahsilatlarPage() {
         />
       ) : (
         <TableColumnsProvider value={tableColumns}>
-          <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-100 dark:border-slate-700 shadow-sm overflow-hidden">
-            <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-700 flex justify-end">
+          <div className="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden">
+            <div className="px-4 py-2 border-b border-slate-100 flex justify-end">
               <PanelListToolbarPickers>
                 <PanelTableColumnPicker tableColumns={tableColumns} />
                 <PortalRowActionsPicker
@@ -563,13 +563,13 @@ export default function TahsilatlarPage() {
                     <th className="px-4 py-3 text-center">İşlemler</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-50 dark:divide-slate-700">
+                <tbody className="divide-y divide-slate-50">
                   {sortedPayments.map((p, idx) => {
                     const isOverdue = p.status === 'pending' && p.paymentType === 'outgoing' && p.dueDate && new Date(p.dueDate) <= new Date();
                     const cells: Record<string, ReactNode> = {
                       paymentDate: (
                         <PanelTableTd key="paymentDate" colId="paymentDate" wrap className="px-4 py-3 text-xs">
-                          <div className="text-slate-700 dark:text-slate-200">{fmtDate(p.paymentDate)}</div>
+                          <div className="text-slate-700">{fmtDate(p.paymentDate)}</div>
                           {p.dueDate && p.status === 'pending' ? (
                             <div className={`text-[10px] mt-0.5 ${isOverdue ? 'text-red-600 font-semibold' : 'text-slate-400'}`}>
                               Vade: {fmtDate(p.dueDate)}
@@ -580,11 +580,11 @@ export default function TahsilatlarPage() {
                       fileCase: (
                         <PanelTableTd key="fileCase" colId="fileCase" className="px-4 py-3">
                           {p.emergencyCaseId || p.emergencyCase?.id ? (
-                            <a href={`/panel/acil-yardim/${p.emergencyCaseId || p.emergencyCase.id}`} className="text-brand-600 dark:text-blue-400 hover:underline font-mono text-xs">
+                            <a href={`/panel/acil-yardim/${p.emergencyCaseId || p.emergencyCase.id}`} className="text-brand-600 hover:underline font-mono text-xs">
                               {p.emergencyCase?.fileNo || p.emergencyCase?.caseNo || p.claimFile?.fileNo || '—'}
                             </a>
                           ) : p.claimFileId ? (
-                            <a href={`/panel/hasar-dosyalari/${p.claimFileId}`} className="text-brand-600 dark:text-blue-400 hover:underline font-mono text-xs">
+                            <a href={`/panel/hasar-dosyalari/${p.claimFileId}`} className="text-brand-600 hover:underline font-mono text-xs">
                               {p.claimFile?.fileNo ?? '—'}
                             </a>
                           ) : '—'}
@@ -598,7 +598,7 @@ export default function TahsilatlarPage() {
                         </PanelTableTd>
                       ),
                       counterparty: (
-                        <PanelTableTd key="counterparty" colId="counterparty" className="px-4 py-3 text-xs text-slate-600 dark:text-slate-300">
+                        <PanelTableTd key="counterparty" colId="counterparty" className="px-4 py-3 text-xs text-slate-600">
                           {p.vendorName && <div className="font-medium">{p.vendorName}</div>}
                           {p.collectionChannel && (
                             <div className="text-slate-400">{CHANNEL_LABEL[p.collectionChannel] ?? p.collectionChannel}</div>
@@ -642,7 +642,7 @@ export default function TahsilatlarPage() {
                         );
                       })(),
                       method: (
-                        <PanelTableTd key="method" colId="method" wrap className="px-4 py-3 text-xs text-slate-700 dark:text-slate-200">
+                        <PanelTableTd key="method" colId="method" wrap className="px-4 py-3 text-xs text-slate-700">
                           {financePaymentMethodDisplay(p.method, p.paymentType)}
                         </PanelTableTd>
                       ),
@@ -693,7 +693,7 @@ export default function TahsilatlarPage() {
                       ),
                     };
                     return (
-                      <tr key={p.id} className={`hover:bg-blue-50/30 dark:hover:bg-slate-700/40 ${idx % 2 ? 'bg-slate-50/30 dark:bg-slate-800/60' : ''}`}>
+                      <tr key={p.id} className={`hover:bg-blue-50/30 ${idx % 2 ? 'bg-slate-50/30' : ''}`}>
                         {tableColumns.prefs.orderedVisibleColumns.map((col) => cells[col.id] ?? null)}
                         <td className="px-4 py-3">
                           <FinanceRowActions
@@ -771,19 +771,19 @@ function FinanceSummaryStrip({
   const odemeTotal = summary.totalOutgoing + odemeOpen;
 
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
-      <div className="flex flex-col lg:flex-row lg:items-stretch divide-y lg:divide-y-0 lg:divide-x divide-slate-100 dark:divide-slate-800">
+    <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+      <div className="flex flex-col lg:flex-row lg:items-stretch divide-y lg:divide-y-0 lg:divide-x divide-slate-100">
         <section className="flex-1 min-w-0 px-3 py-2.5 border-l-[3px] border-l-status-success">
           <div className="flex items-center justify-between gap-2 mb-1.5">
             <div className="flex items-center gap-1">
-              <ArrowDownLeft className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-              <span className="text-[10px] font-semibold tracking-wide text-emerald-700 dark:text-emerald-400">Tahsilat</span>
+              <ArrowDownLeft className="w-3 h-3 text-emerald-600" />
+              <span className="text-[10px] font-semibold tracking-wide text-emerald-700">Tahsilat</span>
             </div>
             <PipelineBar
               realized={summary.totalIncoming}
               open={tahsilatOpen}
               realizedClass="bg-status-success"
-              openClass="bg-emerald-200 dark:bg-emerald-900/50"
+              openClass="bg-emerald-200"
               className="w-20 hidden sm:block"
             />
           </div>
@@ -801,7 +801,7 @@ function FinanceSummaryStrip({
             realized={summary.totalIncoming}
             open={tahsilatOpen}
             realizedClass="bg-status-success"
-            openClass="bg-emerald-200 dark:bg-emerald-900/50"
+            openClass="bg-emerald-200"
             className="mt-2 sm:hidden"
           />
           {tahsilatTotal > 0 && (
@@ -811,11 +811,11 @@ function FinanceSummaryStrip({
           )}
         </section>
 
-        <section className="shrink-0 px-3 py-2 lg:w-[6.75rem] flex flex-row lg:flex-col items-center justify-center gap-2 bg-slate-50/70 dark:bg-slate-800/50">
+        <section className="shrink-0 px-3 py-2 lg:w-[6.75rem] flex flex-row lg:flex-col items-center justify-center gap-2 bg-slate-50/70">
           <NetGauge incoming={summary.totalIncoming} outgoing={summary.totalOutgoing} net={net} />
           <div className="text-center min-w-0">
             <span className="text-[10px] font-medium tracking-wide text-slate-400 block">Net</span>
-            <span className={`text-sm font-bold tabular-nums leading-tight ${net >= 0 ? 'text-blue-700 dark:text-blue-400' : 'text-red-600 dark:text-red-400'}`}>
+            <span className={`text-sm font-bold tabular-nums leading-tight ${net >= 0 ? 'text-blue-700' : 'text-red-600'}`}>
               {net >= 0 ? '+' : ''}{fmtCurrency(net)}
             </span>
           </div>
@@ -824,14 +824,14 @@ function FinanceSummaryStrip({
         <section className="flex-[1.15] min-w-0 px-3 py-2.5 border-l-[3px] border-l-orange-500">
           <div className="flex items-center justify-between gap-2 mb-1.5">
             <div className="flex items-center gap-1">
-              <ArrowUpRight className="w-3 h-3 text-orange-600 dark:text-orange-400" />
-              <span className="text-[10px] font-semibold tracking-wide text-orange-700 dark:text-orange-400">Ödeme</span>
+              <ArrowUpRight className="w-3 h-3 text-orange-600" />
+              <span className="text-[10px] font-semibold tracking-wide text-orange-700">Ödeme</span>
             </div>
             <PipelineBar
               realized={summary.totalOutgoing}
               open={odemeOpen}
               realizedClass="bg-orange-500"
-              openClass="bg-orange-200 dark:bg-orange-900/50"
+              openClass="bg-orange-200"
               overdue={summary.dueOutgoing}
               overdueClass="bg-red-400"
               className="w-24 hidden sm:block"
@@ -859,7 +859,7 @@ function FinanceSummaryStrip({
             realized={summary.totalOutgoing}
             open={odemeOpen}
             realizedClass="bg-orange-500"
-            openClass="bg-orange-200 dark:bg-orange-900/50"
+            openClass="bg-orange-200"
             overdue={summary.dueOutgoing}
             overdueClass="bg-red-400"
             className="mt-2 sm:hidden"
@@ -872,21 +872,21 @@ function FinanceSummaryStrip({
         </section>
       </div>
 
-      <div className="px-3 py-2 border-t border-slate-100 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/30">
+      <div className="px-3 py-2 border-t border-slate-100 bg-slate-50/40">
         <div className="flex items-center gap-2 mb-1">
-          <span className="text-[9px] text-emerald-600 dark:text-emerald-400 shrink-0">↓ Gelen</span>
+          <span className="text-[9px] text-emerald-600 shrink-0">↓ Gelen</span>
           <CashFlowBar incoming={summary.totalIncoming} outgoing={summary.totalOutgoing} />
-          <span className="text-[9px] text-orange-600 dark:text-orange-400 shrink-0">Giden ↑</span>
+          <span className="text-[9px] text-orange-600 shrink-0">Giden ↑</span>
         </div>
-        <div className="flex justify-between text-[9px] text-slate-400 dark:text-slate-500 tabular-nums">
+        <div className="flex justify-between text-[9px] text-slate-400 tabular-nums">
           <span>{fmtCurrency(summary.totalIncoming)}</span>
-          <span className="text-slate-300 dark:text-slate-600">nakit akış dengesi</span>
+          <span className="text-slate-300">nakit akış dengesi</span>
           <span>{fmtCurrency(summary.totalOutgoing)}</span>
         </div>
       </div>
 
       {summary.pendingOnlineLinks > 0 && (
-        <p className="px-3 py-1 border-t border-slate-100 dark:border-slate-800 text-[10px] text-slate-400 dark:text-slate-500">
+        <p className="px-3 py-1 border-t border-slate-100 text-[10px] text-slate-400">
           {summary.pendingOnlineLinks} aktif online ödeme linki
         </p>
       )}
@@ -907,7 +907,7 @@ function NetGauge({ incoming, outgoing, net }: { incoming: number; outgoing: num
         d="M 10 38 A 26 26 0 0 1 62 38"
         fill="none"
         stroke="currentColor"
-        className="text-slate-200 dark:text-slate-700"
+        className="text-slate-200"
         strokeWidth="3.5"
         strokeLinecap="round"
       />
@@ -954,7 +954,7 @@ function PipelineBar({
 }) {
   const total = realized + open;
   if (total <= 0) {
-    return <div className={`h-1 rounded-full bg-slate-100 dark:bg-slate-800 ${className}`} />;
+    return <div className={`h-1 rounded-full bg-slate-100 ${className}`} />;
   }
 
   const realizedPct = pct(realized, total);
@@ -963,7 +963,7 @@ function PipelineBar({
   const openPct = Math.max(0, pct(open, total) - overduePct);
 
   return (
-    <div className={`h-1 rounded-full overflow-hidden bg-slate-100 dark:bg-slate-800 flex ${className}`} title="Gerçekleşen / açık">
+    <div className={`h-1 rounded-full overflow-hidden bg-slate-100 flex ${className}`} title="Gerçekleşen / açık">
       <div className={realizedClass} style={{ width: `${realizedPct}%` }} />
       {openPct > 0 && <div className={openClass} style={{ width: `${openPct}%` }} />}
       {overduePct > 0 && overdueClass && <div className={overdueClass} style={{ width: `${overduePct}%` }} />}
@@ -974,12 +974,12 @@ function PipelineBar({
 function CashFlowBar({ incoming, outgoing }: { incoming: number; outgoing: number }) {
   const total = incoming + outgoing;
   if (total <= 0) {
-    return <div className="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700" />;
+    return <div className="flex-1 h-1.5 rounded-full bg-slate-200" />;
   }
 
   const inPct = pct(incoming, total);
   return (
-    <div className="flex-1 h-1.5 rounded-full overflow-hidden bg-slate-200 dark:bg-slate-700 flex">
+    <div className="flex-1 h-1.5 rounded-full overflow-hidden bg-slate-200 flex">
       <div className="bg-status-success transition-all duration-500" style={{ width: `${inPct}%` }} />
       <div className="bg-orange-400 flex-1 transition-all duration-500" />
     </div>
@@ -1002,24 +1002,24 @@ function KpiMetric({
   highlight?: boolean;
 }) {
   const valueCls: Record<KpiAccent, string> = {
-    slate: 'text-slate-700 dark:text-slate-200',
-    emerald: 'text-emerald-700 dark:text-emerald-400',
-    orange: 'text-orange-700 dark:text-orange-400',
-    red: 'text-red-600 dark:text-red-400',
-    blue: 'text-blue-700 dark:text-blue-400',
+    slate: 'text-slate-700',
+    emerald: 'text-emerald-700',
+    orange: 'text-orange-700',
+    red: 'text-red-600',
+    blue: 'text-blue-700',
   };
   const badgeCls: Record<KpiAccent, string> = {
-    slate: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300',
-    emerald: 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300',
-    orange: 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300',
-    red: 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300',
-    blue: 'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300',
+    slate: 'bg-slate-100 text-slate-600',
+    emerald: 'bg-emerald-100 text-emerald-700',
+    orange: 'bg-orange-100 text-orange-700',
+    red: 'bg-red-100 text-red-700',
+    blue: 'bg-blue-100 text-blue-700',
   };
 
   const inner = (
     <>
       <div className="flex items-center gap-1 min-w-0">
-        <span className="text-[10px] text-slate-500 dark:text-slate-400 truncate">{label}</span>
+        <span className="text-[10px] text-slate-500 truncate">{label}</span>
         {count != null && count > 0 && (
           <span className={`shrink-0 px-1 py-px rounded text-[9px] font-bold tabular-nums ${badgeCls[accent]}`}>{count}</span>
         )}
@@ -1030,8 +1030,8 @@ function KpiMetric({
 
   const cls = [
     'rounded-lg px-2 py-1.5 text-left min-w-0',
-    onClick ? 'hover:bg-slate-50 dark:hover:bg-slate-800/70 cursor-pointer transition-colors' : '',
-    highlight ? 'bg-red-50/80 dark:bg-red-950/25 ring-1 ring-red-100 dark:ring-red-900/40' : '',
+    onClick ? 'hover:bg-slate-50 cursor-pointer transition-colors' : '',
+    highlight ? 'bg-red-50/80 ring-1 ring-red-100' : '',
   ].join(' ');
 
   if (onClick) {
@@ -1046,16 +1046,16 @@ function KpiMetric({
 }
 
 function TableSkeleton() {
-  return <div className="bg-white dark:bg-slate-800 rounded-xl border animate-pulse h-64" />;
+  return <div className="bg-white rounded-xl border animate-pulse h-64" />;
 }
 
 function EmptyState({ title, hint }: { title: string; hint: string }) {
   return (
-    <div className="rounded-xl border border-slate-100 bg-white px-6 py-14 text-center shadow-sm dark:border-slate-700 dark:bg-slate-800">
-      <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-slate-50 text-slate-500 dark:bg-slate-900">
+    <div className="rounded-xl border border-slate-100 bg-white px-6 py-14 text-center shadow-sm">
+      <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-slate-50 text-slate-500">
         <Banknote className="h-6 w-6" strokeWidth={1.75} aria-hidden />
       </div>
-      <p className="inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-slate-800 dark:text-white">
+      <p className="inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-slate-800">
         {title}
         <HintIcon text={hint} />
       </p>

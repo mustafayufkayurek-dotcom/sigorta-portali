@@ -223,14 +223,14 @@ export default function KdvRaporuPage() {
   const s = report?.summary;
 
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-900 space-y-5 p-6">
+    <div className="min-h-screen bg-white space-y-5 p-6">
       <FinansSubpageBreadcrumb current="KDV Raporu" />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <h1 className="whitespace-nowrap text-xl font-bold text-slate-900 dark:text-white">
+          <h1 className="whitespace-nowrap text-xl font-bold text-slate-900">
             KDV Raporu
           </h1>
-          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-0.5 text-sm text-slate-500">
             {report?.period.label ?? 'Dönem seçin'}
           </p>
         </div>
@@ -250,8 +250,8 @@ export default function KdvRaporuPage() {
               onClick={() => setMethod(m.id)}
               className={`text-left rounded-lg border px-3 py-2 transition-colors ${
                 method === m.id
-                  ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-200'
-                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 hover:border-slate-300'
+                  ? 'border-blue-500 bg-blue-50 text-blue-800'
+                  : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
               }`}
             >
               <span className="text-xs font-semibold flex items-center gap-1.5">
@@ -266,7 +266,7 @@ export default function KdvRaporuPage() {
       </section>
 
       {loading ? (
-        <div className="animate-pulse h-48 bg-slate-200 dark:bg-slate-700 rounded-xl" />
+        <div className="animate-pulse h-48 bg-slate-200 rounded-xl" />
       ) : error ? (
         <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>
       ) : report && s ? (
@@ -328,7 +328,7 @@ export default function KdvRaporuPage() {
           )}
 
           {/* Detail tabs */}
-          <div className="flex flex-wrap gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg w-fit">
+          <div className="flex flex-wrap gap-1 bg-slate-100 p-1 rounded-lg w-fit">
             {(method === 'invoice_settlement' || method === 'compare'
               ? ([
                   ['mahsup', 'Mahsup Özeti'],
@@ -348,7 +348,7 @@ export default function KdvRaporuPage() {
                 onClick={() => setDetailTab(id)}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
                   detailTab === id
-                    ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
+                    ? 'bg-white text-slate-900 shadow-sm'
                     : 'text-slate-500 hover:text-slate-700'
                 }`}
               >
@@ -446,7 +446,7 @@ export default function KdvRaporuPage() {
             </div>
           ) : null}
 
-          <p className="text-[11px] text-slate-400 leading-relaxed border-t border-slate-200 dark:border-slate-700 pt-3">
+          <p className="text-[11px] text-slate-400 leading-relaxed border-t border-slate-200 pt-3">
             {report.methodology.formula}. Taslak fatura girer; iptal girmez. Resmi beyanname değildir.
           </p>
         </>
@@ -467,7 +467,7 @@ function PeriodControls({
       <div>
         <label className="block text-[10px] tracking-wide text-slate-500 mb-1">Yıl</label>
         <select value={year} onChange={(e) => onYear(parseInt(e.target.value, 10))}
-          className="text-sm border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 bg-white dark:bg-slate-800">
+          className="text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white">
           {[CURRENT_YEAR - 1, CURRENT_YEAR, CURRENT_YEAR + 1].map((y) => (
             <option key={y} value={y}>{y}</option>
           ))}
@@ -477,7 +477,7 @@ function PeriodControls({
         <div>
           <label className="block text-[10px] tracking-wide text-slate-500 mb-1">Ay</label>
           <select value={month} onChange={(e) => onMonth(parseInt(e.target.value, 10))}
-            className="text-sm border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 bg-white dark:bg-slate-800">
+            className="text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white">
             {MONTHS.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
           </select>
         </div>
@@ -502,25 +502,25 @@ function SettlementWaterfall({
 }) {
   const net = netPayable > 0 ? netPayable : netCredit;
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
-      <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-100 dark:divide-slate-700">
+    <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+      <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-100">
         <CompactVatCell
           label="Hesaplanan KDV"
           meta={`${salesCount} satış faturası`}
           value={outputVat}
-          className="text-emerald-700 dark:text-emerald-400"
+          className="text-emerald-700"
         />
         <CompactVatCell
           label="İndirilecek KDV"
           meta={`${purchaseCount} alış faturası`}
           value={inputVat}
-          className="text-amber-700 dark:text-amber-400"
+          className="text-amber-700"
         />
         <CompactVatCell
           label={netPayable > 0 ? 'Devlete ödenecek' : 'Mahsup / iade pot.'}
           meta="Net pozisyon"
           value={net}
-          className={netPayable > 0 ? 'text-blue-700 dark:text-blue-300 font-bold' : 'text-violet-700 dark:text-violet-300 font-bold'}
+          className={netPayable > 0 ? 'text-blue-700 font-bold' : 'text-violet-700 font-bold'}
           highlight
         />
       </div>
@@ -534,7 +534,7 @@ function CompactVatCell({
   label: string; meta: string; value: number; className: string; highlight?: boolean;
 }) {
   return (
-    <div className={`px-4 py-3 ${highlight ? 'bg-slate-50 dark:bg-slate-700/30' : ''}`}>
+    <div className={`px-4 py-3 ${highlight ? 'bg-slate-50' : ''}`}>
       <p className="text-[10px] tracking-wide text-slate-500">{label}</p>
       <p className="text-[10px] text-slate-400">{meta}</p>
       <p className={`text-lg tabular-nums mt-1 ${className}`}>{fmtCurrency(value)}</p>
@@ -575,7 +575,7 @@ function Row({ label, value, bold }: { label: string; value: string; bold?: bool
   return (
     <div className="flex justify-between text-sm">
       <dt className="text-slate-500">{label}</dt>
-      <dd className={`tabular-nums ${bold ? 'font-bold text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-200'}`}>{value}</dd>
+      <dd className={`tabular-nums ${bold ? 'font-bold text-slate-900' : 'text-slate-700'}`}>{value}</dd>
     </div>
   );
 }
@@ -603,7 +603,7 @@ function LinesTable({
 
   return (
     <TableColumnsProvider value={tableColumns}>
-      <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-700 flex justify-end">
+      <div className="px-4 py-2 border-b border-slate-100 flex justify-end">
         <PanelListToolbarPickers>
           <PanelTableColumnPicker tableColumns={tableColumns} />
         </PanelListToolbarPickers>
@@ -611,7 +611,7 @@ function LinesTable({
       <PanelTableScroll>
         <table className="text-sm" style={panelTableLayoutStyle(tableColumns)}>
           <PanelTableColGroup />
-          <thead className="bg-slate-50 dark:bg-slate-700/50">
+          <thead className="bg-slate-50">
             <tr>
               <PanelOrderedHeaderRow
                 tableColumns={tableColumns}
@@ -623,7 +623,7 @@ function LinesTable({
               />
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
+          <tbody className="divide-y divide-slate-100">
             {lines.length === 0 ? (
               <tr><td colSpan={tableColumns.prefs.orderedVisibleColumns.length} className="px-4 py-8"><FinansEmptyState title="Bu dönemde KDV kaydı yok." description="Seçilen ayda satış veya alış faturası yoksa burası boş kalır. Ayı Faturalar’dan kontrol edin." /></td></tr>
             ) : paged.slice.map((l) => {
@@ -672,14 +672,14 @@ function LinesTable({
                 ),
               };
               return (
-                <tr key={l.id} className="hover:bg-slate-50/80 dark:hover:bg-slate-700/30">
+                <tr key={l.id} className="hover:bg-slate-50/80">
                   {tableColumns.prefs.orderedVisibleColumns.map((col) => cells[col.id] ?? null)}
                 </tr>
               );
             })}
           </tbody>
           {lines.length > 0 && (
-            <tfoot className="bg-slate-50 dark:bg-slate-700/50 font-semibold text-xs">
+            <tfoot className="bg-slate-50 font-semibold text-xs">
               <tr>
                 {(() => {
                   const numericIds = new Set(['netAmount', 'vatRate', 'vatAmount', 'grossAmount']);

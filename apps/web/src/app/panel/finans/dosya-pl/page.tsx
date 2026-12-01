@@ -93,7 +93,7 @@ export default function DosyaPLPage() {
   const pagedRanking = sliceFinansPage(ranking, page, pageSize);
 
   return (
-    <div className="space-y-6 min-h-screen bg-white dark:bg-slate-900 p-6">
+    <div className="space-y-6 min-h-screen bg-white p-6">
       <FinansSubpageBreadcrumb current="Dosya P&L" />
       <FinansVerimlilikAnalizUyariBant href="/panel/finans/dosya-pl" />
       <div className="flex items-center justify-between">
@@ -168,7 +168,7 @@ export default function DosyaPLPage() {
           </div>
         ) : (
           <>
-            <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-700 flex justify-end">
+            <div className="px-4 py-2 border-b border-slate-100 flex justify-end">
               <PanelTableColumnPicker tableColumns={tableColumns} />
             </div>
             <PanelTableScroll>

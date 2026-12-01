@@ -37,7 +37,7 @@ ref,
   return (
     <div
       ref={ref}
-      className={cn('overflow-hidden rounded-card border border-border bg-surface shadow-sm', className)}
+      className={cn('overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm', className)}
       {...props}
     >
       <div

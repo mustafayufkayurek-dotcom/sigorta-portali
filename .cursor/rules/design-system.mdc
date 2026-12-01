@@ -1,0 +1,47 @@
+---
+description: Kurumsal tasarım sistemi — Hasar ekranı referans; sapma yasak
+alwaysApply: true
+---
+
+# Tasarım Sistemi (Hasar Referansı)
+
+**Kaynak (Mustafa · 01.12.2026):** Tüm panel arayüzü Hasar dosya ekranı dilindedir. Ayrı tema, mor/indigo gradyan, `dark:` yığını ve amatör modal üretilmez.
+
+**Temel cümle:** Yeni veya revize ekran **Hasar kabuğunun kardeşidir.** Renk, kart, buton, tablo ve boş/yükleme halleri ortak sözlüktedir.
+
+## Renk
+
+1. Ana vurgu: `brand` (`#2563EB` / `bg-brand-600`, `text-brand-600`, `border-brand-100`).
+2. Zemin: beyaz + `slate-50` / `slate-100`. Metin: `slate-700` / `slate-950` / yardımcı `slate-500`.
+3. Durum rozetleri: `status-*` veya yeşil / amber / kırmızı / slate aileleri — anlam için.
+4. **Yasak:** mor / indigo / violet gradyan; teal kutu süsü; `dark:` sınıf yığını; dekoratif gökkuşağı.
+
+## Kart ve Modal
+
+1. Kart: `bg-white rounded-xl border border-slate-100 shadow-sm` (veya ortak `SectionCard`).
+2. Modal / onay: `PanelConfirmDialog` veya aynı kabuk — `rounded-xl shadow-lg`.
+3. **Yasak:** `shadow-2xl`, ağır `rounded-2xl` modal kabuğu (üst bant kartı hariç kilitli Hasar iskeleti bozulmaz).
+
+## Buton ve Yazı
+
+1. Birincil: `bg-brand-600 rounded-xl px-4 py-2.5 text-sm font-semibold text-white`.
+2. İkincil: beyaz zemin, `border border-slate-200`, aynı ölçü.
+3. Etiket Title Case. Zorunlu CSS `uppercase` yasak. Placeholder küçük kalır (`Örn. duvar işleri`).
+
+## Tablo ve Ortak Bileşenler
+
+1. Liste tabloları: `PanelTableScroll` + `PanelTableColGroup` (+ `panelTableLayoutStyle`).
+2. Yeni sayfa: ortak `SectionCard`, dosya üst bandı (`DosyaSayfaUstu` / eşdeğer), ortak boş ve yükleme halleri.
+3. Finans boş hali: `FinansEmptyState`; onay: `PanelConfirmDialog`. Sayfaya özel kopya kart/empty üretilmez.
+
+## Durdurma
+
+Mor/indigo gradyan, `dark:` finans/panel yığını veya `shadow-2xl` modal geri gelirse → **dur, Hasar diline çek.**
+
+Regresyon:
+
+```bash
+node --experimental-strip-types --test \
+ apps/web/src/utils/design-system.lock.spec.ts
+bash scripts/smoke-canli-bitmis-is.sh
+```

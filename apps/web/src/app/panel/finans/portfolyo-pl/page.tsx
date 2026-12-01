@@ -143,27 +143,27 @@ export default function PortfolyoPLPage() {
   const netKZ      = rows.reduce((s, r) => s + r.netKZ, 0);
 
   return (
-    <div className="space-y-6 min-h-screen bg-white dark:bg-slate-900 p-6">
+    <div className="space-y-6 min-h-screen bg-white p-6">
       <FinansSubpageBreadcrumb current="Portföy Kârlılık" />
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">Portföy Kârlılık Analizi</h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+          <h2 className="text-xl font-bold text-slate-900">Portföy Kârlılık Analizi</h2>
+          <p className="text-sm text-slate-500 mt-0.5">
             Tüm aktif dosyaların portföy bazında kar/zarar özeti. Sigorta şirketi bazlı, dönemsel karşılaştırma.
           </p>
         </div>
 
         {/* Period Selector */}
-        <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-700 rounded-xl p-1">
+        <div className="flex items-center gap-1 bg-slate-100 rounded-xl p-1">
           {PERIOD_OPTIONS.map((p) => (
             <button
               key={p}
               onClick={() => setPeriod(p)}
               className={`px-4 py-1.5 text-sm font-medium rounded-lg transition-all ${
                 period === p
-                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 shadow-sm'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-500 hover:text-slate-700'
               }`}
             >
               {p}
@@ -192,16 +192,16 @@ export default function PortfolyoPLPage() {
         subtitle={`${period}${!loading && rows.length > 0 ? ` · ${rows.length} şirket` : ''}`}
         noPadding
       >
-        <div className="flex justify-end px-4 py-2 border-b border-slate-100 dark:border-slate-700">
+        <div className="flex justify-end px-4 py-2 border-b border-slate-100">
           <PanelTableColumnPicker tableColumns={tableColumns} />
         </div>
 
         {loading ? (
           <div className="animate-pulse p-6 space-y-3">
-            {[...Array(4)].map((_, i) => <div key={i} className="h-10 bg-slate-100 dark:bg-slate-700 rounded" />)}
+            {[...Array(4)].map((_, i) => <div key={i} className="h-10 bg-slate-100 rounded" />)}
           </div>
         ) : error ? (
-          <div className="px-5 py-4 text-sm text-red-600 dark:text-red-400">{error}</div>
+          <div className="px-5 py-4 text-sm text-red-600">{error}</div>
         ) : rows.length === 0 ? (
           <div className="p-4">
             <FinansEmptyState title="Portföy kaydı yok." description="Seçilen dönemde sigorta şirketi bazlı kâr/zarar burada durur." />
@@ -212,42 +212,42 @@ export default function PortfolyoPLPage() {
             <table className="text-sm" style={panelTableLayoutStyle(tableColumns)}>
               <PanelTableColGroup />
               <thead>
-                <tr className="border-b border-slate-100 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-700/50">
+                <tr className="border-b border-slate-100 bg-slate-50/70">
                   <PanelOrderedHeaderRow
                     tableColumns={tableColumns}
-                    thClass="px-5 py-3 text-xs font-semibold text-slate-500 dark:text-slate-400 tracking-wider text-center"
+                    thClass="px-5 py-3 text-xs font-semibold text-slate-500 tracking-wider text-center"
                     sortKey={clientSort?.key ?? null}
                     sortDir={clientSort?.dir ?? 'asc'}
                     onSort={(k) => setClientSort((p) => cycleClientSort(p, k))}
                   />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-50 dark:divide-slate-700/60">
+              <tbody className="divide-y divide-slate-50">
                 {pagedRows.slice.map((row) => {
                   const cells: Record<string, ReactNode> = {
                     sigortaSirketi: (
                       <PanelTableTd key="sigortaSirketi" colId="sigortaSirketi" className="px-5 py-3.5">
                         <div className="flex items-center gap-2.5">
-                          <div className="w-2 h-2 rounded-full bg-blue-400 dark:bg-blue-500 flex-shrink-0" />
-                          <span className="font-medium text-slate-800 dark:text-slate-100">{row.sigortaSirketi}</span>
+                          <div className="w-2 h-2 rounded-full bg-blue-400 flex-shrink-0" />
+                          <span className="font-medium text-slate-800">{row.sigortaSirketi}</span>
                         </div>
                       </PanelTableTd>
                     ),
                     donem: (
-                      <PanelTableTd key="donem" colId="donem" className="px-5 py-3.5 text-slate-500 dark:text-slate-400">{row.donem}</PanelTableTd>
+                      <PanelTableTd key="donem" colId="donem" className="px-5 py-3.5 text-slate-500">{row.donem}</PanelTableTd>
                     ),
                     dosyaSayisi: (
-                      <PanelTableTd key="dosyaSayisi" colId="dosyaSayisi" className="px-5 py-3.5 text-right text-slate-700 dark:text-slate-300">{row.dosyaSayisi}</PanelTableTd>
+                      <PanelTableTd key="dosyaSayisi" colId="dosyaSayisi" className="px-5 py-3.5 text-right text-slate-700">{row.dosyaSayisi}</PanelTableTd>
                     ),
                     gelir: (
-                      <PanelTableTd key="gelir" colId="gelir" className="px-5 py-3.5 text-right font-medium text-slate-700 dark:text-slate-300">{fmtCurrency(row.gelir)}</PanelTableTd>
+                      <PanelTableTd key="gelir" colId="gelir" className="px-5 py-3.5 text-right font-medium text-slate-700">{fmtCurrency(row.gelir)}</PanelTableTd>
                     ),
                     gider: (
-                      <PanelTableTd key="gider" colId="gider" className="px-5 py-3.5 text-right font-medium text-slate-700 dark:text-slate-300">{fmtCurrency(row.gider)}</PanelTableTd>
+                      <PanelTableTd key="gider" colId="gider" className="px-5 py-3.5 text-right font-medium text-slate-700">{fmtCurrency(row.gider)}</PanelTableTd>
                     ),
                     netKZ: (
                       <PanelTableTd key="netKZ" colId="netKZ" className="px-5 py-3.5 text-right">
-                        <span className={`font-bold ${row.netKZ >= 0 ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}`}>
+                        <span className={`font-bold ${row.netKZ >= 0 ? 'text-green-700' : 'text-red-700'}`}>
                           {row.netKZ >= 0 ? '+' : ''}{fmtCurrency(row.netKZ)}
                         </span>
                       </PanelTableTd>
@@ -256,10 +256,10 @@ export default function PortfolyoPLPage() {
                       <PanelTableTd key="marjPct" colId="marjPct" className="px-5 py-3.5 text-right">
                         <span className={`inline-flex items-center justify-center text-xs font-bold px-2.5 py-1 rounded-full ${
                           row.marjPct >= 20
-                            ? 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-400'
+                            ? 'bg-green-100 text-green-700'
                             : row.marjPct >= 0
-                            ? 'bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-400'
-                            : 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-400'
+                            ? 'bg-yellow-100 text-yellow-700'
+                            : 'bg-red-100 text-red-700'
                         }`}>
                           {row.marjPct >= 0 ? '+' : ''}{row.marjPct.toFixed(2)}%
                         </span>
@@ -267,47 +267,47 @@ export default function PortfolyoPLPage() {
                     ),
                   };
                   return (
-                    <tr key={row.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-700/40 transition-colors">
+                    <tr key={row.id} className="hover:bg-slate-50/60 transition-colors">
                       {tableColumns.prefs.orderedVisibleColumns.map((col) => cells[col.id] ?? null)}
                     </tr>
                   );
                 })}
               </tbody>
               <tfoot>
-                <tr className="border-t-2 border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-slate-700/60">
+                <tr className="border-t-2 border-slate-200 bg-slate-50">
                   {(() => {
                     const footCells: Record<string, ReactNode> = {
                       sigortaSirketi: (
-                        <PanelTableTd key="sigortaSirketi" colId="sigortaSirketi" className="px-5 py-3 font-bold text-slate-800 dark:text-slate-100">Toplam</PanelTableTd>
+                        <PanelTableTd key="sigortaSirketi" colId="sigortaSirketi" className="px-5 py-3 font-bold text-slate-800">Toplam</PanelTableTd>
                       ),
                       donem: (
                         <PanelTableTd key="donem" colId="donem" className="px-5 py-3">{null}</PanelTableTd>
                       ),
                       dosyaSayisi: (
-                        <PanelTableTd key="dosyaSayisi" colId="dosyaSayisi" className="px-5 py-3 text-right font-bold text-slate-800 dark:text-slate-100">
+                        <PanelTableTd key="dosyaSayisi" colId="dosyaSayisi" className="px-5 py-3 text-right font-bold text-slate-800">
                           {rows.reduce((s, r) => s + r.dosyaSayisi, 0)}
                         </PanelTableTd>
                       ),
                       gelir: (
-                        <PanelTableTd key="gelir" colId="gelir" className="px-5 py-3 text-right font-bold text-slate-800 dark:text-slate-100">
+                        <PanelTableTd key="gelir" colId="gelir" className="px-5 py-3 text-right font-bold text-slate-800">
                           {fmtCurrency(rows.reduce((s, r) => s + r.gelir, 0))}
                         </PanelTableTd>
                       ),
                       gider: (
-                        <PanelTableTd key="gider" colId="gider" className="px-5 py-3 text-right font-bold text-slate-800 dark:text-slate-100">
+                        <PanelTableTd key="gider" colId="gider" className="px-5 py-3 text-right font-bold text-slate-800">
                           {fmtCurrency(rows.reduce((s, r) => s + r.gider, 0))}
                         </PanelTableTd>
                       ),
                       netKZ: (
                         <PanelTableTd key="netKZ" colId="netKZ" className="px-5 py-3 text-right">
-                          <span className={`font-bold ${netKZ >= 0 ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}`}>
+                          <span className={`font-bold ${netKZ >= 0 ? 'text-green-700' : 'text-red-700'}`}>
                             {netKZ >= 0 ? '+' : ''}{fmtCurrency(netKZ)}
                           </span>
                         </PanelTableTd>
                       ),
                       marjPct: (
                         <PanelTableTd key="marjPct" colId="marjPct" className="px-5 py-3 text-right">
-                          <span className={`font-bold text-sm ${netKZ >= 0 ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}`}>
+                          <span className={`font-bold text-sm ${netKZ >= 0 ? 'text-green-700' : 'text-red-700'}`}>
                             {totalPortfolyoDegeri > 0
                               ? `${netKZ >= 0 ? '+' : ''}${((netKZ / totalPortfolyoDegeri) * 100).toFixed(2)}%`
                               : '—'}

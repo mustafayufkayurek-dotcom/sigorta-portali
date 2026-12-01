@@ -39,15 +39,15 @@ function FaturaTalepleriPageContent() {
   });
 
   return (
-    <div className="min-h-screen bg-white dark:bg-slate-900 space-y-5 p-6">
+    <div className="min-h-screen bg-white space-y-5 p-6">
       <FinansSubpageBreadcrumb current="Satış Fatura Talepleri" />
 
       <div>
-        <h2 className="inline-flex items-center gap-1.5 text-xl font-bold text-slate-900 dark:text-white">
+        <h2 className="inline-flex items-center gap-1.5 text-xl font-bold text-slate-900">
           Satış Fatura Talepleri
           <HintIcon text="Kapanıştan gelen kesilecek iş. Resmi fatura başka programda kesilir; numarası yazılınca iş Faturalandı görünür." />
         </h2>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-sm text-slate-500">
           Tedarikçi ödemesi bu sayfada değildir.{' '}
           <Link href="/panel/finans/faturalar" className="font-medium text-brand-700 hover:underline">
             Kesilmiş faturalar

@@ -399,9 +399,9 @@ export function ButceTab({ claimId, claimCity }: { claimId: string; claimCity?: 
                     const groupTotal = Object.values(group.children).flatMap(ch => ch.entries).reduce((s: number, e: any) => s + e.amount, 0);
                     return (
                       <div key={group.parentId} className="border border-slate-100 rounded-xl overflow-hidden">
-                        <div className="bg-orange-50 px-4 py-2.5 flex items-center justify-between">
-                          <span className="text-sm font-semibold text-orange-800">{group.parentName}</span>
-                          <span className="text-sm font-bold text-orange-700">{fmtCurrency(groupTotal)}</span>
+                        <div className="bg-amber-50 px-4 py-2.5 flex items-center justify-between">
+                          <span className="text-sm font-semibold text-amber-800">{group.parentName}</span>
+                          <span className="text-sm font-bold text-amber-700">{fmtCurrency(groupTotal)}</span>
                         </div>
                         <table className="w-full text-sm">
                           <tbody className="divide-y divide-slate-50">
@@ -491,7 +491,7 @@ export function ButceTab({ claimId, claimCity }: { claimId: string; claimCity?: 
       {/* Kalem Modal */}
       {showItemModal && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-2xl shadow-xl p-6 w-full max-w-md">
+          <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-md">
             <h3 className="text-base font-semibold text-slate-800 mb-4">Bütçe Kalemi Ekle</h3>
             <div className="space-y-3">
               <select className="w-full border border-slate-200 rounded-lg px-3 py-2 text-sm" value={itemForm.category} onChange={(e) => setItemForm((p) => ({ ...p, category: e.target.value }))}>
@@ -551,7 +551,7 @@ export function ButceTab({ claimId, claimCity }: { claimId: string; claimCity?: 
       {/* Maliyet Modal */}
       {showCostModal && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-2xl shadow-xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-md max-h-[90vh] overflow-y-auto">
             <h3 className="text-base font-semibold text-slate-800 mb-4">Gerçekleşen Maliyet Ekle</h3>
             <div className="space-y-3">
               <div>
@@ -668,7 +668,7 @@ export function ButceTab({ claimId, claimCity }: { claimId: string; claimCity?: 
               )}
             </div>
             <div className="flex gap-2 mt-4">
-              <button type="button" onClick={handleAddCost} disabled={saving || !costForm.description || !costForm.amount || !costForm.entryDate} className="flex-1 bg-orange-600 text-white py-2 rounded-lg text-sm hover:bg-orange-700 disabled:opacity-50">
+              <button type="button" onClick={handleAddCost} disabled={saving || !costForm.description || !costForm.amount || !costForm.entryDate} className="flex-1 bg-brand-600 text-white py-2 rounded-lg text-sm hover:bg-brand-700 disabled:opacity-50">
                 {saving ? 'Kaydediliyor...' : 'Ekle'}
               </button>
               <button type="button" onClick={() => setShowCostModal(false)} className="flex-1 border border-slate-200 py-2 rounded-lg text-sm text-slate-600">İptal</button>
@@ -1018,7 +1018,7 @@ export function FaturalarTab({ claimId, claim }: { claimId: string; claim: any }
                 <tr key={inv.id} className="hover:bg-slate-50/80">
                   <td className="px-3 py-2.5 font-mono text-xs text-slate-700">{inv.invoiceNo}</td>
                   <td className="px-3 py-2.5">
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${inv.invoiceType === 'sales' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>
+                    <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${inv.invoiceType === 'sales' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-amber-700'}`}>
                       {INVOICE_TYPE_LABEL[inv.invoiceType] ?? inv.invoiceType}
                     </span>
                   </td>
@@ -1403,7 +1403,7 @@ export function TahsilatlarTab({ claimId, claim }: { claimId: string; claim?: an
               {payments.map((p) => (
                 <tr key={p.id} className="hover:bg-slate-50/80">
                   <td className="px-3 py-2.5 text-slate-600">{fmtDate(p.paymentDate)}</td>
-                  <td className="px-3 py-2.5"><span className={`px-2 py-0.5 rounded-full text-xs font-medium ${p.paymentType === 'incoming' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>{PAYMENT_TYPE_LABEL[p.paymentType] ?? p.paymentType}</span></td>
+                  <td className="px-3 py-2.5"><span className={`px-2 py-0.5 rounded-full text-xs font-medium ${p.paymentType === 'incoming' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-amber-700'}`}>{PAYMENT_TYPE_LABEL[p.paymentType] ?? p.paymentType}</span></td>
                   <td className="px-3 py-2.5 text-slate-600">{PAYMENT_METHOD_LABEL[p.method] ?? p.method}</td>
                   <td className="px-3 py-2.5 text-xs font-mono text-slate-500">{p.invoice?.invoiceNo ?? '—'}</td>
                   <td className="px-3 py-2.5 text-right font-medium tabular-nums text-slate-800">{fmtCurrency(p.amount)}</td>
@@ -1647,7 +1647,7 @@ export function GelirlerTab({ claimId }: { claimId: string }) {
                 <td className="px-3 py-2.5 text-slate-600 whitespace-nowrap">{fmtDate(r.entryDate)}</td>
                 <td className="px-3 py-2.5 text-slate-700">
                   {typeLabel(r.revenueType)}
-                  {r.extraWorkItem && <span className="text-xs text-purple-600 ml-1">({r.extraWorkItem.title})</span>}
+                  {r.extraWorkItem && <span className="text-xs text-brand-600 ml-1">({r.extraWorkItem.title})</span>}
                 </td>
                 <td className="px-3 py-2.5 text-slate-600">{sourceLabel(r.collectionSource)}</td>
                 <td className="px-3 py-2.5 text-right font-semibold tabular-nums text-slate-800 whitespace-nowrap">

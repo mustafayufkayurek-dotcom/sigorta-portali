@@ -16,11 +16,11 @@ export type FileStatusTone =
 export const FILE_STATUS_TONE: Record<FileStatusTone, string> = {
   gray: 'border-slate-200 bg-slate-100 text-slate-700',
   blue: 'border-blue-200 bg-blue-50 text-blue-800',
-  teal: 'border-teal-200 bg-teal-50 text-teal-800',
+  teal: 'border-emerald-200 bg-emerald-50 text-emerald-800',
   amber: 'border-amber-200 bg-amber-50 text-amber-800',
-  orange: 'border-orange-200 bg-orange-50 text-orange-800',
+  orange: 'border-amber-200 bg-amber-50 text-amber-800',
   green: 'border-green-200 bg-green-50 text-green-800',
-  purple: 'border-purple-200 bg-purple-50 text-purple-800',
+  purple: 'border-brand-200 bg-brand-50 text-brand-800',
   red: 'border-red-200 bg-red-50 text-red-800',
 };
 

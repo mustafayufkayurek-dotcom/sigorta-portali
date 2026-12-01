@@ -120,7 +120,7 @@ export default function BankaHesaplariPage() {
   };
 
   return (
-    <div className="space-y-5 min-h-screen bg-white dark:bg-slate-900 p-6">
+    <div className="space-y-5 min-h-screen bg-white p-6">
       <FinansSubpageBreadcrumb current="Banka Hesapları" />
       <div className="flex items-center justify-between">
         <div>

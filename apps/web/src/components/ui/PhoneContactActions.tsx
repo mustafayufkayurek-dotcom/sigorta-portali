@@ -10,7 +10,7 @@ type PhoneContactActionsProps = {
   variant?: PhoneContactActionsVariant;
   className?: string;
   /** panel varyantında vurgu rengi */
-  accent?: 'blue' | 'indigo' | 'emerald' | 'teal' | 'purple';
+  accent?: 'blue' | 'indigo' | 'emerald' | 'brand' | 'teal' | 'purple';
   /** inline varyantında metin boyutu */
   size?: 'xs' | 'sm';
   /** WhatsApp mesaj gövdesi */
@@ -105,16 +105,24 @@ export function PhoneContactActions({
   const displayPhone = formatPhoneGrouped(trimmed);
 
   if (variant === 'panel') {
-    const iconBg = accent === 'indigo'
-      ? 'bg-brand-50 group-hover:bg-brand-100'
-      : accent === 'emerald'
-        ? 'bg-emerald-50 group-hover:bg-emerald-100'
-        : 'bg-blue-50 group-hover:bg-blue-100';
-    const linkCls = accent === 'indigo'
-      ? 'text-brand-600 hover:text-brand-700'
-      : accent === 'emerald'
-        ? 'text-emerald-600 hover:text-emerald-700'
-        : 'text-brand-600 hover:text-blue-700';
+    const resolved =
+      accent === 'emerald' || accent === 'teal'
+        ? 'emerald'
+        : accent === 'indigo' || accent === 'brand' || accent === 'purple'
+          ? 'brand'
+          : 'blue';
+    const iconBg =
+      resolved === 'brand'
+        ? 'bg-brand-50 group-hover:bg-brand-100'
+        : resolved === 'emerald'
+          ? 'bg-emerald-50 group-hover:bg-emerald-100'
+          : 'bg-blue-50 group-hover:bg-blue-100';
+    const linkCls =
+      resolved === 'brand'
+        ? 'text-brand-600 hover:text-brand-700'
+        : resolved === 'emerald'
+          ? 'text-emerald-600 hover:text-emerald-700'
+          : 'text-brand-600 hover:text-blue-700';
 
     return (
       <div className={`flex items-center gap-2 ${className}`}>

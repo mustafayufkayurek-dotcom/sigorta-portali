@@ -444,15 +444,15 @@ function WorkGroupProfitSummary({ items, workGroups }: { items: any[]; workGroup
   const profitBg = (pct: number) => pct >= 20 ? 'bg-green-50' : pct >= 10 ? 'bg-yellow-50' : pct >= 0 ? 'bg-orange-50' : 'bg-red-50';
 
   return (
-    <div id="dosya-butcesi" className="bg-white rounded-xl border border-indigo-100 shadow-sm overflow-hidden scroll-mt-24">
+    <div id="dosya-butcesi" className="bg-white rounded-xl border border-slate-100 shadow-sm overflow-hidden scroll-mt-24">
       {/* Başlık — tıklanınca açılır/kapanır */}
       <button
         type="button"
-        className="relative w-full flex items-center justify-center px-5 py-3.5 hover:bg-indigo-50/40 transition-colors text-center"
+        className="relative w-full flex items-center justify-center px-5 py-3.5 hover:bg-brand-50/40 transition-colors text-center"
         onClick={() => setOpen((v) => !v)}
       >
         <div className="flex items-center justify-center gap-2">
-          <span className="w-5 h-5 rounded-md bg-indigo-100 flex items-center justify-center text-indigo-600 text-xs font-bold">%</span>
+          <span className="w-5 h-5 rounded-md bg-brand-100 flex items-center justify-center text-brand-600 text-xs font-bold">%</span>
           <span className="text-sm font-semibold text-slate-700">Dosya Bütçesi</span>
         </div>
         <svg
@@ -465,7 +465,7 @@ function WorkGroupProfitSummary({ items, workGroups }: { items: any[]; workGroup
       </button>
 
       {open && (
-        <div className="border-t border-indigo-50 px-5 pb-5 pt-3">
+        <div className="border-t border-slate-50 px-5 pb-5 pt-3">
           <div className="overflow-x-auto">
             <style>{`
               @keyframes lossFlash {
@@ -981,7 +981,7 @@ function MetrajHesaplamaModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col">
+      <div className="bg-white rounded-xl shadow-lg w-full max-w-3xl max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100">
           <div className="flex items-center gap-2">
@@ -2275,7 +2275,7 @@ function CalcInput({
   return (
     <div ref={wrapRef} className="relative flex items-center w-full min-h-11">
       {isFormula && !editing && !shadowOpen && (
-        <span className="absolute left-1 top-1/2 -translate-y-1/2 text-[9px] font-bold text-indigo-400 bg-indigo-50 rounded px-0.5 leading-none select-none">fx</span>
+        <span className="absolute left-1 top-1/2 -translate-y-1/2 text-[9px] font-bold text-brand-400 bg-brand-50 rounded px-0.5 leading-none select-none">fx</span>
       )}
       <input
         ref={inputRef}
@@ -3670,7 +3670,7 @@ const EditableItemsTable = forwardRef<EditableItemsTableHandle, EditableItemsTab
                       ))}
                     </select>
                   ) : (
-                    <span className={`px-2 text-xs block py-3 font-medium ${row.damageCategory === 'esya' ? 'text-teal-700' : row.damageCategory === 'mm' ? 'text-amber-700' : 'text-orange-700'}`}>
+                    <span className={`px-2 text-xs block py-3 font-medium ${row.damageCategory === 'esya' ? 'text-emerald-700' : row.damageCategory === 'mm' ? 'text-amber-700' : 'text-orange-700'}`}>
                       {repairDamageCategoryDisplay(row.damageCategory, damageCategories)}
                     </span>
                   )}
@@ -6373,7 +6373,7 @@ export default function RepairReportPage() {
       {canReviseThisReport && (
         <button type="button"
           onClick={handleRevise}
-          className="text-xs bg-purple-600 text-white px-3 py-1.5 rounded-lg hover:bg-purple-700"
+          className="text-xs bg-brand-600 text-white px-3 py-1.5 rounded-lg hover:bg-brand-700"
         >
           Revize Et
         </button>
@@ -6473,7 +6473,7 @@ export default function RepairReportPage() {
                 onClick={() => void handleDownloadPdf('internal')}
                 className="flex w-full items-center gap-2 px-3 py-2 text-xs text-slate-700 hover:bg-slate-50 disabled:opacity-50"
               >
-                <IconDocumentDownload className="w-4 h-4 text-indigo-500" />
+                <IconDocumentDownload className="w-4 h-4 text-brand-500" />
                 PDF (İç)
               </button>
             )}
@@ -6544,10 +6544,10 @@ export default function RepairReportPage() {
             extraBadges={
               <>
                 {isRepairReportRevision(report.versionNo) && (
-                  <span className="inline-flex items-center rounded-md border border-purple-200 bg-purple-50 px-2 py-1 text-xs font-semibold text-purple-700">v{report.versionNo}</span>
+                  <span className="inline-flex items-center rounded-md border border-brand-200 bg-brand-50 px-2 py-1 text-xs font-semibold text-brand-700">v{report.versionNo}</span>
                 )}
                 {pendingInsurancePortalApproval && (
-                  <Badge text="Sigorta Portalında · Bekliyor" color="bg-indigo-100 text-indigo-700" />
+                  <Badge text="Sigorta Portalında · Bekliyor" color="bg-brand-100 text-brand-700" />
                 )}
               </>
             }
@@ -6836,7 +6836,7 @@ export default function RepairReportPage() {
                 type="button"
                 disabled={!isEditable || quickDamageTypes.length === 0}
                 onClick={() => setShowQuickRepairModal(true)}
-                className="rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:from-blue-700 hover:to-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 ⚡ Hızlı Onarım Türü Ekle
               </button>
@@ -6954,9 +6954,9 @@ export default function RepairReportPage() {
                   <p className="text-xs text-orange-600 font-medium mb-1">Bina Hasar Toplamı</p>
                   <p className="text-xl font-bold text-orange-700">{fmtCurrency(buildingTotal)}</p>
                 </div>
-                <div className="bg-teal-50 border border-teal-200 rounded-xl px-4 py-3 text-center">
-                  <p className="text-xs text-teal-600 font-medium mb-1">Eşya Hasar Toplamı</p>
-                  <p className="text-xl font-bold text-teal-700">{fmtCurrency(goodsTotal)}</p>
+                <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3 text-center">
+                  <p className="text-xs text-emerald-600 font-medium mb-1">Eşya Hasar Toplamı</p>
+                  <p className="text-xl font-bold text-emerald-700">{fmtCurrency(goodsTotal)}</p>
                 </div>
                 {mmTotal > 0 && (
                   <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-center">
@@ -7115,7 +7115,7 @@ export default function RepairReportPage() {
                 el.value = buildSuggestedLegalNotesText();
                 handleUpdateField('legalNotes', el.value);
               }}
-              className="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200"
+              className="px-2.5 py-1 rounded-lg text-xs font-medium bg-brand-50 text-brand-700 hover:bg-brand-100 border border-brand-200"
             >
               Önerilen Notları Ekle
             </button>
@@ -7287,7 +7287,7 @@ export default function RepairReportPage() {
       {/* Hasar Nedeni Ekleme Modal */}
       {showDamageTypeModal && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-2xl shadow-xl p-6 w-full max-w-sm">
+          <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-sm">
             <h3 className="text-base font-semibold text-slate-800 mb-4">Hasar Nedeni Ekle</h3>
             <div className="space-y-3">
               <div>
@@ -7326,7 +7326,7 @@ export default function RepairReportPage() {
       {/* WhatsApp Paylaşım Modal */}
       {showWhatsApp && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-          <div className="bg-white rounded-2xl shadow-xl p-6 w-full max-w-md">
+          <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-md">
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-xl bg-green-100 flex items-center justify-center">
                 <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 text-green-600"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
@@ -7504,7 +7504,7 @@ export default function RepairReportPage() {
           aria-modal="true"
           aria-label="Raporu onaya gönder"
         >
-          <div className="flex max-h-[min(92vh,100dvh)] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-xl sm:max-h-[calc(100dvh-2rem)] sm:rounded-2xl">
+          <div className="flex max-h-[min(92vh,100dvh)] w-full max-w-xl flex-col overflow-hidden rounded-t-xl bg-white shadow-xl sm:max-h-[calc(100dvh-2rem)] sm:rounded-xl">
             <div className="shrink-0 border-b border-slate-100 px-5 py-4">
               <p className="text-[11px] font-semibold tracking-wide text-brand-600">Meridyen · Rapor Gönderimi</p>
               <h3 className="mt-1 text-lg font-semibold text-slate-900">Raporu Gönder</h3>
@@ -7626,8 +7626,8 @@ export default function RepairReportPage() {
 
       {/* Dış Onay Geçmişi */}
       {externalApprovals.length > 0 && (
-        <div className="bg-white rounded-xl border border-indigo-100 shadow-sm p-5">
-          <h4 className="text-sm font-semibold text-indigo-700 mb-3 border-b border-slate-100 pb-2">Dış Onay Talepleri</h4>
+        <div className="bg-white rounded-xl border border-slate-100 shadow-sm p-5">
+          <h4 className="text-sm font-semibold text-brand-700 mb-3 border-b border-slate-100 pb-2">Dış Onay Talepleri</h4>
           <div className="space-y-2">
             {externalApprovals.map((ea: any) => (
               <div key={ea.id} className="flex items-center gap-3 rounded-lg px-3 py-2 bg-slate-50">
@@ -7668,7 +7668,7 @@ export default function RepairReportPage() {
           aria-modal="true"
           aria-label="Müşteriye onay bildir"
         >
-          <div className="w-full max-w-md rounded-t-2xl bg-white p-5 shadow-xl sm:rounded-2xl">
+          <div className="w-full max-w-md rounded-t-xl bg-white p-5 shadow-xl sm:rounded-xl">
             <h3 className="text-lg font-semibold text-slate-900">Müşteriye Onay Bildir</h3>
             <p className="mt-1 text-sm text-slate-500">
               Broker veya eksper mutabakatı sonrası onaylanan bedeli yazın. Müşteri kartına «Dosyanıza onay alınmıştır» maili gider.
@@ -7752,7 +7752,7 @@ export default function RepairReportPage() {
       {/* ── Dış Onaya Gönder Modal ─────────────────────────────────────── */}
       {showExternalApprovalModal && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+          <div className="bg-white rounded-xl shadow-lg w-full max-w-md p-6">
             <h3 className="text-base font-bold text-slate-900 mb-4">E-posta / WhatsApp ile Gönder</h3>
 
             <div className="space-y-3">
@@ -7859,7 +7859,7 @@ export default function RepairReportPage() {
       {/* Önerilen Kalemler Modal */}
       {showSuggestModal && templateSuggestions.length > 0 && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[85vh] flex flex-col">
+          <div className="bg-white rounded-xl shadow-lg w-full max-w-2xl max-h-[85vh] flex flex-col">
             {/* Header */}
             <div className="flex items-center justify-between px-6 pt-6 pb-4 border-b border-slate-100">
               <div>
@@ -7979,7 +7979,7 @@ export default function RepairReportPage() {
       )}
       {showRejectReason && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[80] p-4">
-          <div className="bg-white rounded-2xl shadow-xl p-6 w-full max-w-sm">
+          <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-sm">
             <h3 className="text-base font-semibold text-slate-800 mb-2">Raporu Reddet</h3>
             <label className="block text-xs font-medium text-slate-600 mb-1">Neden (Zorunlu)</label>
             <textarea
@@ -8013,7 +8013,7 @@ export default function RepairReportPage() {
       )}
       {confirmDialog && (
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-[80] p-4">
-          <div className="bg-white rounded-2xl shadow-xl p-6 w-full max-w-sm">
+          <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-sm">
             <h3 className="text-base font-semibold text-slate-800 mb-2">Onay</h3>
             <p className="text-sm text-slate-600 mb-5 whitespace-pre-wrap">{confirmDialog.message}</p>
             <div className="flex gap-2">

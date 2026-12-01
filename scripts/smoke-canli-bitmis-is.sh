@@ -138,6 +138,7 @@ node --experimental-strip-types --test \
   packages/shared/src/repair-report-mail-pdf.lock.spec.ts \
   packages/shared/src/finance-report-mail.lock.spec.ts \
   packages/shared/src/ui-kalite.lock.spec.ts \
+  apps/web/src/utils/design-system.lock.spec.ts \
   packages/shared/src/role-account-family.lock.spec.ts \
   packages/shared/src/customer-general-mailbox.lock.spec.ts \
   packages/shared/src/authorized-person-name.lock.spec.ts \

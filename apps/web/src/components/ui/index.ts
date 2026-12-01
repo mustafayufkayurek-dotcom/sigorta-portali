@@ -9,6 +9,7 @@ export { SectionCard } from './SectionCard';
 export { StatCard } from './StatCard';
 export { EmptyState } from './EmptyState';
 export type { EmptyStateProps } from './EmptyState';
+export { PanelLoadingState } from './PanelLoadingState';
 export type { PageHeaderBreadcrumb, PageHeaderProps } from './PageHeader';
 export type { SectionCardProps } from './SectionCard';
 export type { StatCardProps } from './StatCard';

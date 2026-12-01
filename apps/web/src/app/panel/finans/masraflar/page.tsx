@@ -154,15 +154,15 @@ const PLAN_META: Record<string, { label: string; short: string; badgeCls: string
   [PLAN_BUTCE]: {
     label:    'Dosya Bütçesi',
     short:    'Bütçe',
-    badgeCls: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
-    cardCls:  'bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800',
+    badgeCls: 'bg-blue-100 text-blue-700',
+    cardCls:  'bg-blue-50 border-blue-200',
     barCls:   'bg-blue-500',
   },
   [PLAN_EK]: {
     label:    'Ek İşler',
     short:    'Ek',
-    badgeCls: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
-    cardCls:  'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800',
+    badgeCls: 'bg-amber-100 text-amber-700',
+    cardCls:  'bg-amber-50 border-amber-200',
     barCls:   'bg-amber-400',
   },
 };
@@ -277,10 +277,10 @@ const BUDGET_SOURCE_LABEL: Record<string, string> = {
 };
 
 const STATUS_META: Record<BudgetFileRow['status'], { label: string; cls: string }> = {
-  ok: { label: 'Uygun', cls: 'text-slate-600 dark:text-slate-300' },
-  warning: { label: 'Sınıra yakın', cls: 'text-slate-700 dark:text-slate-200' },
+  ok: { label: 'Uygun', cls: 'text-slate-600' },
+  warning: { label: 'Sınıra yakın', cls: 'text-slate-700' },
   over: { label: 'Bütçe aşıldı', cls: 'text-status-danger' },
-  no_budget: { label: 'Bütçe yok', cls: 'text-slate-500 dark:text-slate-400' },
+  no_budget: { label: 'Bütçe yok', cls: 'text-slate-500' },
 };
 
 const GROUP_ENUM_LABELS: Record<string, string> = {
@@ -1994,8 +1994,8 @@ export default function MasraflarPage() {
   };
 
   // CSS sınıfları
-  const inputCls = 'w-full text-sm border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-2 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-colors';
-  const fieldLabelCls = 'mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-400';
+  const inputCls = 'w-full text-sm border border-slate-200 rounded-lg px-3 py-2 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-colors';
+  const fieldLabelCls = 'mb-1 flex items-center gap-1.5 text-xs font-medium text-slate-600';
   const requiredHint = (
     <span className="text-xs font-normal text-slate-400">(Zorunlu)</span>
   );
@@ -2041,8 +2041,8 @@ export default function MasraflarPage() {
       {/* Başlık */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">Masraf İzleme</h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+          <h2 className="text-xl font-bold text-slate-900">Masraf İzleme</h2>
+          <p className="text-sm text-slate-500 mt-0.5">
             Üst kartlar yalnız Hasar dosyasını toplar. Danışmanlık ve asistans bu kartlara girmez.
           </p>
         </div>
@@ -2071,11 +2071,11 @@ export default function MasraflarPage() {
         </div>
       </div>
 
-      <div className="rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50/80 dark:bg-amber-950/20 px-4 py-3">
+      <div className="rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <p className="text-sm font-semibold text-amber-900 dark:text-amber-100">Bütçe Disiplini</p>
-            <p className="text-xs text-amber-800/90 dark:text-amber-200/90 mt-1">
+            <p className="text-sm font-semibold text-amber-900">Bütçe Disiplini</p>
+            <p className="text-xs text-amber-800/90 mt-1">
               Hasar dosyaya, danışmanlık/asistans müşteriye yazılır. Harici ve belgesiz KDV kayıp / telafi olarak KDV Raporu’na düşer.
             </p>
           </div>
@@ -2108,18 +2108,18 @@ export default function MasraflarPage() {
       />
 
       {/* Özet analiz — katlanır (QuickBooks / Xero progressive disclosure) */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 shadow-sm overflow-hidden">
+      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <button
           type="button"
           onClick={() => setAnalyticsOpen((v) => !v)}
-          className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition-colors"
+          className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-slate-50/80 transition-colors"
         >
           <div>
-            <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">Bütçe Sapma Analizi</p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-sm font-semibold text-slate-800">Bütçe Sapma Analizi</p>
+            <p className="text-xs text-slate-500">
               Dosya bazlı plan, harcama, kalan ve sapma
               {!analyticsOpen && budgetSummary && (
-                <span className={`ml-2 ${budgetSummary.totalVariance > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+                <span className={`ml-2 ${budgetSummary.totalVariance > 0 ? 'text-red-600' : 'text-emerald-600'}`}>
                   · Sapma {fmt(budgetSummary.totalVariance)}
                 </span>
               )}
@@ -2136,10 +2136,10 @@ export default function MasraflarPage() {
         </button>
 
         {analyticsOpen && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 border-t border-slate-100 dark:border-slate-700 p-4">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 border-t border-slate-100 p-4">
             <div data-testid="masraf-grup-dagilim">
-              <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200">Masraf Grubu Dağılımı</h3>
-              <p className="text-xs text-slate-400 dark:text-slate-500 mb-3">
+              <h3 className="text-sm font-semibold text-slate-700">Masraf Grubu Dağılımı</h3>
+              <p className="text-xs text-slate-400 mb-3">
                 Alt grup üst gruba bağlıdır; tutarlar grup bazında toplanır
               </p>
               {grupOzet.length === 0 ? (
@@ -2153,19 +2153,19 @@ export default function MasraflarPage() {
                       <button
                         key={g.groupId}
                         type="button"
-                        className="w-full rounded-lg border border-slate-100 px-2.5 py-2 text-left hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-700/40"
+                        className="w-full rounded-lg border border-slate-100 px-2.5 py-2 text-left hover:bg-slate-50"
                         onClick={() => setFGroup(g.groupId.startsWith('enum:') ? '' : g.groupId)}
                         data-testid={`masraf-grup-dagilim-${g.groupId}`}
                       >
                         <div className="mb-0.5 flex items-center justify-between gap-2">
-                          <span className="truncate text-xs font-semibold text-slate-800 dark:text-slate-100">
+                          <span className="truncate text-xs font-semibold text-slate-800">
                             {toTitleCaseTR(g.groupName)}
                           </span>
-                          <span className="shrink-0 text-xs font-semibold tabular-nums text-slate-700 dark:text-slate-300">
+                          <span className="shrink-0 text-xs font-semibold tabular-nums text-slate-700">
                             {fmt(g.amount)}
                           </span>
                         </div>
-                        <div className="h-1.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700">
+                        <div className="h-1.5 overflow-hidden rounded-full bg-slate-100">
                           <div className="h-full rounded-full bg-brand-500" style={{ width: `${barW}%` }} />
                         </div>
                         {g.subgroups.length > 0 && g.subgroups[0]?.name !== '—' ? (
@@ -2181,7 +2181,7 @@ export default function MasraflarPage() {
                   })}
                 </div>
               )}
-              <div className="mt-3 border-t border-slate-100 pt-3 dark:border-slate-700">
+              <div className="mt-3 border-t border-slate-100 pt-3">
                 <p className="mb-2 text-[11px] font-medium text-slate-500">Plan Dağılımı</p>
                 {planDagilimTotal === 0 ? (
                   <p className="text-xs text-slate-400">Veri yok</p>
@@ -2199,9 +2199,9 @@ export default function MasraflarPage() {
                             <span className={`text-[11px] font-semibold ${plan === PLAN_BUTCE ? 'text-brand-600' : 'text-amber-600'}`}>
                               {meta.label}
                             </span>
-                            <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">{fmt(value)}</span>
+                            <span className="text-[11px] font-semibold text-slate-700">{fmt(value)}</span>
                           </div>
-                          <div className="h-1 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700">
+                          <div className="h-1 overflow-hidden rounded-full bg-slate-100">
                             <div className={`h-full rounded-full ${meta.barCls}`} style={{ width: `${barW}%` }} />
                           </div>
                         </div>
@@ -2212,17 +2212,17 @@ export default function MasraflarPage() {
               </div>
             </div>
             <div className="lg:col-span-2">
-              <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200">Dosya Bazlı Bütçe İzleme</h3>
-              <p className="text-xs text-slate-400 dark:text-slate-500 mb-2">
+              <h3 className="text-sm font-semibold text-slate-700">Dosya Bazlı Bütçe İzleme</h3>
+              <p className="text-xs text-slate-400 mb-2">
                 Onaylı bütçe / tahmini maliyet ile gerçekleşen masraf karşılaştırması
               </p>
               {budgetFiles.length === 0 ? (
                 <p className="text-xs text-slate-400 text-center py-4">Henüz bütçe veya masraf verisi yok</p>
               ) : (
-                <div className="overflow-hidden rounded-lg border border-slate-100 dark:border-slate-700 max-h-52 overflow-y-auto">
+                <div className="overflow-hidden rounded-lg border border-slate-100 max-h-52 overflow-y-auto">
                   <table className="w-full text-xs">
-                    <thead className="sticky top-0 bg-slate-50 dark:bg-slate-700/40">
-                      <tr className="border-b border-slate-100 dark:border-slate-700">
+                    <thead className="sticky top-0 bg-slate-50">
+                      <tr className="border-b border-slate-100">
                         <th className="px-3 py-1.5 text-center text-slate-500 font-medium">Dosya</th>
                         <th className="px-3 py-1.5 text-right text-slate-500 font-medium">Plan</th>
                         <th className="px-3 py-1.5 text-right text-blue-500 font-medium">Harcanan</th>
@@ -2231,11 +2231,11 @@ export default function MasraflarPage() {
                         <th className="px-3 py-1.5 text-center text-slate-500 font-medium">Durum</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-50 dark:divide-slate-700/50">
+                    <tbody className="divide-y divide-slate-50">
                       {budgetFiles.map((row) => (
                         <tr
                           key={row.fileCaseId}
-                          className="hover:bg-slate-50/80 dark:hover:bg-slate-700/20 cursor-pointer"
+                          className="hover:bg-slate-50/80 cursor-pointer"
                           onClick={() => setFFile(row.fileCaseId)}
                         >
                           <td className="px-3 py-1.5">
@@ -2256,10 +2256,10 @@ export default function MasraflarPage() {
                               <span className="block text-[10px] text-blue-400">%{row.usagePercent}</span>
                             )}
                           </td>
-                          <td className={`px-3 py-1.5 text-right font-semibold whitespace-nowrap ${row.remainingButce < 0 ? 'text-red-600' : 'text-emerald-700 dark:text-emerald-400'}`}>
+                          <td className={`px-3 py-1.5 text-right font-semibold whitespace-nowrap ${row.remainingButce < 0 ? 'text-red-600' : 'text-emerald-700'}`}>
                             {row.budgetLimit > 0 ? fmt(row.remainingButce) : '—'}
                           </td>
-                          <td className={`px-3 py-1.5 text-right font-semibold whitespace-nowrap ${row.varianceButce > 0 ? 'text-red-600 dark:text-red-400' : 'text-slate-600 dark:text-slate-300'}`}>
+                          <td className={`px-3 py-1.5 text-right font-semibold whitespace-nowrap ${row.varianceButce > 0 ? 'text-red-600' : 'text-slate-600'}`}>
                             {row.budgetLimit > 0 ? (row.varianceButce > 0 ? `+${fmt(row.varianceButce)}` : fmt(row.varianceButce)) : '—'}
                           </td>
                           <td className="px-3 py-1.5 text-center">
@@ -2300,13 +2300,13 @@ export default function MasraflarPage() {
                 const file = files.find((f) => f.type.startsWith('image/'));
                 if (file) void handleReceiptScan(file);
               }}
-              className="rounded-lg border border-dashed border-brand-200 bg-brand-50/50 px-3 py-1.5 transition-colors dark:border-brand-800 dark:bg-brand-950/20"
-              activeClassName="border-brand-400 bg-brand-100/80 dark:bg-brand-900/40"
+              className="rounded-lg border border-dashed border-brand-200 bg-brand-50/50 px-3 py-1.5 transition-colors"
+              activeClassName="border-brand-400 bg-brand-100/80"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-slate-800 dark:text-slate-100">Akıllı Fiş / Fatura Okuma</p>
-                  <p className="text-[11px] leading-4 text-slate-500 dark:text-slate-400">
+                  <p className="text-xs font-semibold text-slate-800">Akıllı Fiş / Fatura Okuma</p>
+                  <p className="text-[11px] leading-4 text-slate-500">
                     Fişi çekin, seçin veya sürükleyin. Tutar, tarih ve açıklama dolar.
                   </p>
                 </div>
@@ -2348,14 +2348,14 @@ export default function MasraflarPage() {
                     tabIndex={-1}
                     disabled={scanning}
                     onClick={() => receiptFileInputRef.current?.click()}
-                    className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-white disabled:opacity-50 dark:border-slate-600 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-white disabled:opacity-50"
                   >
                     Dosyadan Seç
                   </button>
                 </div>
               </div>
               {scanInfo && (
-                <p className="mt-1.5 rounded-md bg-white/80 px-2 py-1 text-[11px] text-slate-600 dark:bg-slate-900/40 dark:text-slate-300">
+                <p className="mt-1.5 rounded-md bg-white/80 px-2 py-1 text-[11px] text-slate-600">
                   {scanInfo}
                 </p>
               )}
@@ -2365,9 +2365,9 @@ export default function MasraflarPage() {
                   <img
                     src={receiptPreview ?? form.receiptImageUrl}
                     alt="Yüklenen fiş"
-                    className="h-12 w-auto rounded-md border border-slate-200 object-cover dark:border-slate-600"
+                    className="h-12 w-auto rounded-md border border-slate-200 object-cover"
                   />
-                  <p className="text-[11px] text-brand-700/80 dark:text-brand-300/80">
+                  <p className="text-[11px] text-brand-700/80">
                     Okundu — tutar ve tarihi kontrol edin.
                   </p>
                 </div>
@@ -2381,7 +2381,7 @@ export default function MasraflarPage() {
             onKeyDown={handleMasrafKalemYonTusu}
           >
           {formError && (
-            <div className="rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 px-4 py-2.5 text-xs text-red-700 dark:text-red-400">
+            <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-2.5 text-xs text-red-700">
               {formError}
             </div>
           )}
@@ -2489,7 +2489,7 @@ export default function MasraflarPage() {
                     type="button"
                     tabIndex={-1}
                     onClick={() => setShowFilePicker(true)}
-                    className="shrink-0 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800 hover:bg-blue-100 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-200 dark:hover:bg-blue-900/40"
+                    className="shrink-0 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800 hover:bg-blue-100"
                     title="Hasar Onarım listesinden dosya seç"
                   >
                     Dosyadan Seç
@@ -2497,7 +2497,7 @@ export default function MasraflarPage() {
                 ) : null}
               </div>
               {form.fileCaseId && (
-                <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                <p className="mt-1.5 text-xs text-slate-500">
                   {(() => {
                     const sel = files.find((f) => f.id === form.fileCaseId);
                     if (!sel) return null;
@@ -2518,15 +2518,15 @@ export default function MasraflarPage() {
                 </p>
               )}
               {fileLookup?.found && !fileLookup.canEnterExpense && !form.fileCaseId && (
-                <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 dark:border-amber-800 dark:bg-amber-950/30">
-                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+                  <p className="text-sm font-semibold text-slate-800">
                     {fileLookup.fileNo}
                     {fileLookup.description ? ` — ${fileLookup.description}` : ''}
                   </p>
                   {fileLookup.claimNo && (
                     <p className="text-xs text-slate-500 mt-0.5">Hasar no: {fileLookup.claimNo}</p>
                   )}
-                  <p className="text-xs text-amber-800 dark:text-amber-200 mt-2">
+                  <p className="text-xs text-amber-800 mt-2">
                     {fileLookup.blockReason === 'CUSTOMER_LANE'
                       ? 'Bu dosya Hasar Onarım değildir. Hasar Tespit, Danışmanlık, Poliçe Yönetimi veya Acil Yardım masrafı müşteriye yazılır.'
                       : fileLookup.blockReason === 'WRONG_LANE'
@@ -2537,19 +2537,19 @@ export default function MasraflarPage() {
                   </p>
                   <a
                     href={fileLookup.id ? `/panel/hasar-dosyalari/${fileLookup.id}` : '/panel/hasar-dosyalari'}
-                    className="mt-2 inline-block text-xs font-semibold text-blue-700 underline dark:text-blue-300"
+                    className="mt-2 inline-block text-xs font-semibold text-blue-700 underline"
                   >
                     Hasar dosyası → Finans → Bütçe sekmesine git
                   </a>
                 </div>
               )}
               {fileLookup?.found === false && fileSearch.trim().length >= 2 && !fileLookupLoading && (
-                <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                <p className="mt-2 text-xs text-slate-500">
                   &quot;{fileSearch.trim()}&quot; ile eşleşen hasar dosyası bulunamadı.
                 </p>
               )}
               {selectableFiles.length === 0 && !fileLookup?.found && (
-                <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">
+                <p className="mt-2 text-xs text-amber-700">
                   Onaylı bütçeli dosya bulunamadı.{' '}
                   <a href="/panel/hasar-dosyalari" className="font-semibold underline">
                     Hasar dosyaları
@@ -2558,14 +2558,14 @@ export default function MasraflarPage() {
                 </p>
               )}
               {form.fileCaseId && !formFileEligible && (
-                <p className="mt-2 text-xs text-red-600 dark:text-red-400 font-medium">
+                <p className="mt-2 text-xs text-red-600 font-medium">
                   Bu dosya seçilen bütçe tipi için uygun değil. Dosya Bütçesi için onaylı bütçe, Ek İşler için ek satış kaydı gerekir.
                 </p>
               )}
               {selectedFileBudget && (
-                <div className="mt-3 rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-600 dark:bg-slate-800/40">
+                <div className="mt-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
                   <div className="flex items-center justify-between gap-2 mb-2">
-                    <p className="text-xs font-semibold text-slate-800 dark:text-slate-100">
+                    <p className="text-xs font-semibold text-slate-800">
                       <Link
                         href={`/panel/hasar-dosyalari/${form.fileCaseId}`}
                         className="text-brand-700 underline hover:text-brand-800"
@@ -2597,7 +2597,7 @@ export default function MasraflarPage() {
                     </div>
                   </div>
                   {selectedFileBudget.budgetLimit > 0 && form.expensePlan === PLAN_BUTCE && (
-                    <div className="mt-2 h-1.5 rounded-full bg-white/80 dark:bg-slate-900/40 overflow-hidden">
+                    <div className="mt-2 h-1.5 rounded-full bg-white/80 overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all ${selectedFileBudget.usagePercent != null && selectedFileBudget.usagePercent > 100 ? 'bg-status-danger' : selectedFileBudget.usagePercent != null && selectedFileBudget.usagePercent >= 85 ? 'bg-amber-400' : 'bg-blue-500'}`}
                         style={{ width: `${Math.min(selectedFileBudget.usagePercent ?? 0, 100)}%` }}
@@ -2608,7 +2608,7 @@ export default function MasraflarPage() {
                 </div>
               )}
               {projectedBudgetWarning && (
-                <p className="mt-2 text-xs font-medium text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg px-3 py-2">
+                <p className="mt-2 text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
                   {projectedBudgetWarning}
                 </p>
               )}
@@ -2750,7 +2750,7 @@ export default function MasraflarPage() {
                 <FieldLabel className={fieldLabelCls}>İşlem No</FieldLabel>
                 <input
                   readOnly
-                  className={`${inputCls} bg-slate-50 font-mono text-slate-700 dark:bg-slate-800 dark:text-slate-200`}
+                  className={`${inputCls} bg-slate-50 font-mono text-slate-700`}
                   value={financeOperationNo(
                     'MSF',
                     editId,
@@ -2761,7 +2761,7 @@ export default function MasraflarPage() {
               </div>
             ) : lastSavedOpNo ? (
               <div
-                className="md:col-span-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-100"
+                className="md:col-span-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800"
                 data-testid="masraf-son-kayit-seridi"
               >
                 Kaydedildi: {lastSavedOpNo}. Yeni fiş için tutar, belge ve açıklama alanları hazır.
@@ -3017,11 +3017,11 @@ export default function MasraflarPage() {
                 return (
                   <div
                     key={line.key}
-                    className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-600 dark:bg-slate-800/40"
+                    className="rounded-xl border border-slate-200 bg-white p-3"
                     data-testid={`masraf-kalem-satir-${idx + 1}`}
                   >
                     <div className="mb-2 flex items-center justify-between gap-2">
-                      <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                      <p className="text-xs font-semibold text-slate-600">
                         {kalemSatirlari.length > 1 ? `${idx + 1}. Satır` : 'Masraf Kalemi'}
                       </p>
                       {!editId ? (
@@ -3064,7 +3064,7 @@ export default function MasraflarPage() {
                     </div>
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                       <div>
-                        <p className="mb-1 text-[11px] text-slate-500 dark:text-slate-400">Masraf Grubu</p>
+                        <p className="mb-1 text-[11px] text-slate-500">Masraf Grubu</p>
                         <SearchableSelect
                           options={groupOptions}
                           value={line.expenseCategoryParentId}
@@ -3080,7 +3080,7 @@ export default function MasraflarPage() {
                         />
                       </div>
                       <div>
-                        <p className="mb-1 text-[11px] text-slate-500 dark:text-slate-400">Masraf Alt Grubu</p>
+                        <p className="mb-1 text-[11px] text-slate-500">Masraf Alt Grubu</p>
                         <SearchableSelect
                           options={subOpts}
                           value={line.expenseCategoryId}
@@ -3122,7 +3122,7 @@ export default function MasraflarPage() {
                                   type="button"
                                   onClick={openKdvDraft}
                                   tabIndex={-1}
-                                  className="text-[11px] font-semibold text-brand-700 hover:underline dark:text-brand-300"
+                                  className="text-[11px] font-semibold text-brand-700 hover:underline"
                                   data-testid="masraf-kdv-oran-ekle-ac"
                                 >
                                   + Oran
@@ -3152,7 +3152,7 @@ export default function MasraflarPage() {
                                   type="text"
                                   readOnly
                                   tabIndex={-1}
-                                  className={`${inputCls} bg-slate-50 tabular-nums text-slate-800 dark:bg-slate-800/80 dark:text-slate-100`}
+                                  className={`${inputCls} bg-slate-50 tabular-nums text-slate-800`}
                                   value={formatTryAmount(split.vatAmount)}
                                   data-testid={`masraf-kalem-kdv-tutar-${idx + 1}`}
                                   aria-label="Hesaplanan KDV"
@@ -3167,7 +3167,7 @@ export default function MasraflarPage() {
                 );
               })}
               {kdvDraftOpen ? (
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-600 dark:bg-slate-800">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
                   <p className="mb-1 text-[11px] text-slate-500">Yeni KDV Oranı</p>
                   <div className="flex gap-2">
                     <input
@@ -3197,7 +3197,7 @@ export default function MasraflarPage() {
                     <button
                       type="button"
                       onClick={() => { setKdvDraftOpen(false); setKdvDraftError(''); }}
-                      className="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-600 dark:border-slate-600 dark:text-slate-300"
+                      className="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-600"
                     >
                       Vazgeç
                     </button>
@@ -3211,7 +3211,7 @@ export default function MasraflarPage() {
                 <button
                   type="button"
                   tabIndex={-1}
-                  className="rounded-xl border border-dashed border-brand-300 bg-brand-50/50 px-3 py-2 text-xs font-semibold text-brand-700 hover:bg-brand-50 dark:border-brand-700 dark:bg-brand-950/20 dark:text-brand-300"
+                  className="rounded-xl border border-dashed border-brand-300 bg-brand-50/50 px-3 py-2 text-xs font-semibold text-brand-700 hover:bg-brand-50"
                   data-testid="masraf-kalem-satir-ekle"
                   onClick={() => appendMasrafKalemSatirAndFocus()}
                 >
@@ -3221,25 +3221,25 @@ export default function MasraflarPage() {
             </div>
             )}
 
-            <div className="md:col-span-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-600 dark:bg-slate-800/40" data-testid="masraf-kdv-ozet">
+            <div className="md:col-span-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5" data-testid="masraf-kdv-ozet">
               <div className="grid grid-cols-3 gap-2">
-                <div className="rounded-lg bg-white px-2.5 py-2 text-center dark:bg-slate-900/60">
+                <div className="rounded-lg bg-white px-2.5 py-2 text-center">
                   <p className="text-[10px] font-medium text-slate-500">Matrah</p>
-                  <p className="mt-0.5 text-sm font-semibold tabular-nums text-slate-800 dark:text-slate-100">
+                  <p className="mt-0.5 text-sm font-semibold tabular-nums text-slate-800">
                     {formatTryAmount(masrafVatSplit.matrah)}
                   </p>
                 </div>
-                <div className="rounded-lg bg-white px-2.5 py-2 text-center dark:bg-slate-900/60">
+                <div className="rounded-lg bg-white px-2.5 py-2 text-center">
                   <p className="text-[10px] font-medium text-slate-500">KDV</p>
-                  <p className="mt-0.5 text-sm font-semibold tabular-nums text-slate-800 dark:text-slate-100">
+                  <p className="mt-0.5 text-sm font-semibold tabular-nums text-slate-800">
                     {formatTryAmount(masrafVatSplit.vatAmount)}
                   </p>
                 </div>
-                <div className="rounded-lg border border-brand-100 bg-brand-50/70 px-2.5 py-2 text-center dark:border-brand-900/40 dark:bg-brand-950/30">
-                  <p className="text-[10px] font-medium text-brand-700 dark:text-brand-300">
+                <div className="rounded-lg border border-brand-100 bg-brand-50/70 px-2.5 py-2 text-center">
+                  <p className="text-[10px] font-medium text-brand-700">
                     {kalemSatirlari.length > 1 ? 'Fiş Toplamı' : 'Genel Toplam'}
                   </p>
-                  <p className="mt-0.5 text-sm font-semibold tabular-nums text-brand-900 dark:text-brand-100">
+                  <p className="mt-0.5 text-sm font-semibold tabular-nums text-brand-900">
                     {formatTryAmount(masrafVatSplit.genelToplam)}
                   </p>
                 </div>
@@ -3282,11 +3282,11 @@ export default function MasraflarPage() {
           </div>
 
           {!formCanSave && formSaveBlockers.length > 0 && (
-            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-600 dark:bg-slate-800/50">
-              <p className="mb-1 text-xs font-semibold text-slate-600 dark:text-slate-300">Kaydetmek için eksikler:</p>
+            <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
+              <p className="mb-1 text-xs font-semibold text-slate-600">Kaydetmek için eksikler:</p>
               <ul className="space-y-1">
                 {formSaveBlockers.map((b) => (
-                  <li key={b} className="flex items-start gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                  <li key={b} className="flex items-start gap-1.5 text-xs text-slate-500">
                     <span className="mt-0.5 text-status-danger">•</span>
                     {b}
                   </li>
@@ -3297,13 +3297,13 @@ export default function MasraflarPage() {
           </div>
 
           <div
-            className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-3 pt-3.5 pb-[max(2rem,calc(0.75rem+env(safe-area-inset-bottom,0px)))] sm:px-4 dark:border-slate-700 dark:bg-slate-900"
+            className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-3 pt-3.5 pb-[max(2rem,calc(0.75rem+env(safe-area-inset-bottom,0px)))] sm:px-4"
             data-testid="masraf-form-footer"
           >
             <button
               type="button"
               onClick={closeExpenseForm}
-              className="shrink-0 whitespace-nowrap rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-500 transition-colors hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700"
+              className="shrink-0 whitespace-nowrap rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-500 transition-colors hover:bg-slate-50"
             >
               İptal
             </button>
@@ -3322,7 +3322,7 @@ export default function MasraflarPage() {
                   type="button"
                   onClick={() => handleSave('close')}
                   disabled={saving || !formCanSave}
-                  className="shrink-0 whitespace-nowrap rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50 disabled:opacity-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                  className="shrink-0 whitespace-nowrap rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-600 transition-colors hover:bg-slate-50 disabled:opacity-50"
                 >
                   Kaydet ve Kapat
                 </button>
@@ -3374,7 +3374,7 @@ export default function MasraflarPage() {
         {categoryDraft === 'sub' ? (
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-600">Masraf Grubu</label>
-            <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
+            <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-800">
               {categoryTree.find(
                 (g) =>
                   g.id
@@ -3412,10 +3412,10 @@ export default function MasraflarPage() {
         </div>
         {categoryDraft === 'sub' ? (
           <div
-            className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-600 dark:bg-slate-800/60"
+            className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3"
             data-testid="masraf-kategori-draft-kdv"
           >
-            <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300">Masraf KDV Oranları</p>
+            <p className="text-[11px] font-medium text-slate-600">Masraf KDV Oranları</p>
             <p className="mt-0.5 text-[11px] text-slate-500">
               Seçilen oran mavi durur. Yeni oran Ayarlar listesine düşer. Masraf grubunda KDV aranmaz.
             </p>
@@ -3432,8 +3432,8 @@ export default function MasraflarPage() {
                     aria-pressed={selected}
                     className={
                       selected
-                        ? 'inline-flex rounded-full border border-brand-600 bg-brand-600 px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-sm dark:border-brand-500 dark:bg-brand-500'
-                        : 'inline-flex rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-700 hover:border-brand-300 hover:bg-brand-50 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200'
+                        ? 'inline-flex rounded-full border border-brand-600 bg-brand-600 px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-sm'
+                        : 'inline-flex rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-700 hover:border-brand-300 hover:bg-brand-50'
                     }
                     onClick={() => {
                       const vatRate = String(rate);
@@ -3595,9 +3595,9 @@ export default function MasraflarPage() {
       />
 
       {/* Filtreler */}
-      <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm flex flex-wrap gap-3 items-center">
+      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-wrap gap-3 items-center">
         {/* Kategori */}
-        <div className="flex items-center gap-1 bg-slate-50 dark:bg-slate-700/50 rounded-lg p-1">
+        <div className="flex items-center gap-1 bg-slate-50 rounded-lg p-1">
           {[
             { v: '', lane: '' as const, l: 'Tümü' },
             { v: PLAN_BUTCE, lane: '' as const, l: 'Dosya Bütçesi' },
@@ -3617,8 +3617,8 @@ export default function MasraflarPage() {
               }}
               className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
                 (lane ? fLane === lane : !fLane && fPlan === v)
-                  ? 'bg-white dark:bg-slate-600 text-slate-800 dark:text-slate-100 shadow-sm'
-                  : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                  ? 'bg-white text-slate-800 shadow-sm'
+                  : 'text-slate-500 hover:text-slate-700'
               }`}
             >
               {l}
@@ -3630,7 +3630,7 @@ export default function MasraflarPage() {
         <select
           value={fFile}
           onChange={(e) => setFFile(e.target.value)}
-          className="text-sm border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-1.5 bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200"
+          className="text-sm border border-slate-200 rounded-lg px-3 py-1.5 bg-white text-slate-700"
         >
           <option value="">Tüm Dosyalar</option>
           {files.map((f) => (
@@ -3643,7 +3643,7 @@ export default function MasraflarPage() {
         <select
           value={fGroup}
           onChange={(e) => setFGroup(e.target.value)}
-          className="text-sm border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-1.5 bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200"
+          className="text-sm border border-slate-200 rounded-lg px-3 py-1.5 bg-white text-slate-700"
           data-testid="masraf-filtre-grup"
           aria-label="Masraf Grubu"
         >
@@ -3661,29 +3661,29 @@ export default function MasraflarPage() {
             <TrDateInput
               value={fDateFrom}
               onChange={setFDateFrom}
-              className="w-full text-sm border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-1.5 bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200"
+              className="w-full text-sm border border-slate-200 rounded-lg px-3 py-1.5 bg-white text-slate-700"
               aria-label="Başlangıç tarihi"
             />
           </div>
-          <span className="text-slate-300 dark:text-slate-600 text-xs">—</span>
+          <span className="text-slate-300 text-xs">—</span>
           <div className="w-[11.5rem] shrink-0">
             <TrDateInput
               value={fDateTo}
               onChange={setFDateTo}
-              className="w-full text-sm border border-slate-200 dark:border-slate-600 rounded-lg px-3 py-1.5 bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200"
+              className="w-full text-sm border border-slate-200 rounded-lg px-3 py-1.5 bg-white text-slate-700"
               aria-label="Bitiş tarihi"
             />
           </div>
           {(fDateFrom || fDateTo) && (
             <button type="button" onClick={() => { setFDateFrom(''); setFDateTo(''); }}
-              className="text-xs text-red-400 hover:text-red-600 dark:hover:text-red-300">Temizle</button>
+              className="text-xs text-red-400 hover:text-red-600">Temizle</button>
           )}
         </div>
       </div>
 
       <TableColumnsProvider value={tableColumns}>
       <FinansPanelCard title="Masraf Listesi" subtitle={`${expenses.length} kayıt`} noPadding>
-        <div className="px-4 py-2 border-b border-slate-100 dark:border-slate-700 flex justify-end">
+        <div className="px-4 py-2 border-b border-slate-100 flex justify-end">
           <PanelListToolbarPickers>
             <PanelTableColumnPicker tableColumns={tableColumns} />
             <PortalRowActionsPicker
@@ -3696,7 +3696,7 @@ export default function MasraflarPage() {
         </div>
 
         {loading ? (
-          <div className="py-12 text-center text-sm text-slate-400 dark:text-slate-500">Yükleniyor...</div>
+          <div className="py-12 text-center text-sm text-slate-400">Yükleniyor...</div>
         ) : expenses.length === 0 ? (
           <div className="p-4">
             <FinansEmptyState title="Masraf kaydı yok." description="Onaylı bütçesi olan dosyaya masraf burada durur." />
@@ -3712,15 +3712,15 @@ export default function MasraflarPage() {
             <table className="text-sm" style={panelTableLayoutStyle(tableColumns)}>
               <PanelTableColGroup />
               <thead>
-                <tr className="border-b border-slate-100 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-700/40 text-left">
+                <tr className="border-b border-slate-100 bg-slate-50/70 text-left">
                   <PanelOrderedHeaderRow
                     tableColumns={tableColumns}
                     thClass={(id) =>
                       id === 'actions'
-                        ? 'px-2 py-3 text-xs font-medium text-slate-500 dark:text-slate-400 text-center'
+                        ? 'px-2 py-3 text-xs font-medium text-slate-500 text-center'
                         : id === 'amount'
-                          ? 'px-5 py-3 text-xs font-medium text-slate-500 dark:text-slate-400 text-center'
-                          : 'px-5 py-3 text-xs font-medium text-slate-500 dark:text-slate-400'
+                          ? 'px-5 py-3 text-xs font-medium text-slate-500 text-center'
+                          : 'px-5 py-3 text-xs font-medium text-slate-500'
                     }
                     unsortableIds={['actions']}
                     sortKey={clientSort?.key ?? null}
@@ -3730,13 +3730,13 @@ export default function MasraflarPage() {
                   />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-50 dark:divide-slate-700/50">
+              <tbody className="divide-y divide-slate-50">
                 {pagedExpenses.slice.map((e) => {
                   const meta = PLAN_META[e.expensePlan] ?? PLAN_META[PLAN_BUTCE];
                   const cells: Record<string, ReactNode> = {
                     operationNo: (
                       <PanelTableTd key="operationNo" colId="operationNo" className="px-5 py-3.5">
-                        <span className="font-mono text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+                        <span className="font-mono text-[11px] font-semibold text-slate-700">
                           {financeOperationNo('MSF', e.id, e.createdAt ?? e.date)}
                         </span>
                       </PanelTableTd>
@@ -3746,19 +3746,19 @@ export default function MasraflarPage() {
                         {e.fileCaseId && e.fileNo ? (
                           <Link
                             href={`/panel/hasar-dosyalari/${e.fileCaseId}`}
-                            className="font-mono text-xs font-semibold text-brand-700 bg-slate-100 dark:bg-slate-700 px-2 py-0.5 rounded hover:underline"
+                            className="font-mono text-xs font-semibold text-brand-700 bg-slate-100 px-2 py-0.5 rounded hover:underline"
                           >
                             {e.fileNo}
                           </Link>
                         ) : e.customerId && e.customerName ? (
                           <Link
                             href={`/panel/musteriler/${e.customerId}`}
-                            className="text-xs font-medium text-brand-700 bg-slate-100 dark:bg-slate-700 px-2 py-0.5 rounded hover:underline"
+                            className="text-xs font-medium text-brand-700 bg-slate-100 px-2 py-0.5 rounded hover:underline"
                           >
                             {e.customerName}
                           </Link>
                         ) : (
-                          <span className={`${e.customerName ? 'text-xs font-medium' : 'font-mono text-xs font-semibold'} text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-slate-700 px-2 py-0.5 rounded`}>
+                          <span className={`${e.customerName ? 'text-xs font-medium' : 'font-mono text-xs font-semibold'} text-slate-800 bg-slate-100 px-2 py-0.5 rounded`}>
                             {e.customerName || e.fileNo || '—'}
                           </span>
                         )}
@@ -3768,11 +3768,11 @@ export default function MasraflarPage() {
                       <PanelTableTd key="expensePlan" colId="expensePlan" className="px-5 py-3.5 max-w-0">
                         <span className={`inline-flex max-w-full truncate items-center text-xs font-semibold px-2.5 py-0.5 rounded-full ${
                           e.expenseLane === 'asistans'
-                            ? 'bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-200'
+                            ? 'bg-orange-100 text-orange-800'
                             : e.expenseLane === 'danismanlik'
-                              ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200'
+                              ? 'bg-blue-100 text-blue-800'
                               : e.expenseLane === 'harici'
-                                ? 'bg-violet-100 text-violet-800 dark:bg-violet-900/40 dark:text-violet-200'
+                                ? 'bg-violet-100 text-violet-800'
                                 : meta.badgeCls
                         }`}>
                           {isCustomerExpenseLane(e.expenseLane) || isHariciExpenseLane(e.expenseLane)
@@ -3782,44 +3782,44 @@ export default function MasraflarPage() {
                       </PanelTableTd>
                     ),
                     expenseGroupName: (
-                      <PanelTableTd key="expenseGroupName" colId="expenseGroupName" className="px-5 py-3.5 text-xs text-slate-600 dark:text-slate-300 max-w-0">
+                      <PanelTableTd key="expenseGroupName" colId="expenseGroupName" className="px-5 py-3.5 text-xs text-slate-600 max-w-0">
                         <span className="block truncate">{e.expenseGroupName ? toTitleCaseTR(e.expenseGroupName) : '—'}</span>
                       </PanelTableTd>
                     ),
                     expenseSubgroupName: (
-                      <PanelTableTd key="expenseSubgroupName" colId="expenseSubgroupName" className="px-5 py-3.5 text-xs text-slate-600 dark:text-slate-300">
+                      <PanelTableTd key="expenseSubgroupName" colId="expenseSubgroupName" className="px-5 py-3.5 text-xs text-slate-600">
                         {e.expenseSubgroupName ? toTitleCaseTR(e.expenseSubgroupName) : '—'}
                       </PanelTableTd>
                     ),
                     documentType: (
-                      <PanelTableTd key="documentType" colId="documentType" className="px-5 py-3.5 text-xs text-slate-600 dark:text-slate-300">
+                      <PanelTableTd key="documentType" colId="documentType" className="px-5 py-3.5 text-xs text-slate-600">
                         {e.documentType || (e.hasTaxDocument === false ? 'Belgesiz' : '—')}
                       </PanelTableTd>
                     ),
                     documentOwner: (
-                      <PanelTableTd key="documentOwner" colId="documentOwner" className="px-5 py-3.5 text-xs text-slate-600 dark:text-slate-300 max-w-0">
+                      <PanelTableTd key="documentOwner" colId="documentOwner" className="px-5 py-3.5 text-xs text-slate-600 max-w-0">
                         <span className="block truncate">
                           {e.documentOwner ? toTitleCaseTR(e.documentOwner) : '—'}
                         </span>
                       </PanelTableTd>
                     ),
                     documentNo: (
-                      <PanelTableTd key="documentNo" colId="documentNo" className="px-5 py-3.5 text-xs tabular-nums text-slate-600 dark:text-slate-300">
+                      <PanelTableTd key="documentNo" colId="documentNo" className="px-5 py-3.5 text-xs tabular-nums text-slate-600">
                         {e.documentNo || '—'}
                       </PanelTableTd>
                     ),
                     description: (
-                      <PanelTableTd key="description" colId="description" className="px-5 py-3.5 text-slate-600 dark:text-slate-300" title={e.description || undefined}>
-                        {e.description ? toTitleCaseTR(e.description) : <span className="text-slate-300 dark:text-slate-600 italic">Açıklama yok</span>}
+                      <PanelTableTd key="description" colId="description" className="px-5 py-3.5 text-slate-600" title={e.description || undefined}>
+                        {e.description ? toTitleCaseTR(e.description) : <span className="text-slate-300 italic">Açıklama yok</span>}
                       </PanelTableTd>
                     ),
                     amount: (
-                      <PanelTableTd key="amount" colId="amount" className="px-5 py-3.5 text-right font-semibold text-slate-900 dark:text-slate-100">
+                      <PanelTableTd key="amount" colId="amount" className="px-5 py-3.5 text-right font-semibold text-slate-900">
                         {fmt(e.amount)}
                       </PanelTableTd>
                     ),
                     date: (
-                      <PanelTableTd key="date" colId="date" className="px-5 py-3.5 text-xs text-slate-500 dark:text-slate-400">
+                      <PanelTableTd key="date" colId="date" className="px-5 py-3.5 text-xs text-slate-500">
                         {fmtDate(e.date)}
                       </PanelTableTd>
                     ),
@@ -3860,7 +3860,7 @@ export default function MasraflarPage() {
                     ),
                   };
                   return (
-                    <tr key={e.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-700/30 transition-colors">
+                    <tr key={e.id} className="hover:bg-slate-50/60 transition-colors">
                       {tableColumns.prefs.orderedVisibleColumns.map((col) => cells[col.id] ?? null)}
                     </tr>
                   );

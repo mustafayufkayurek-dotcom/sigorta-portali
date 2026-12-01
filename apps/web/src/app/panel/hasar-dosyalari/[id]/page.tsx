@@ -611,15 +611,15 @@ function AssignPopover({
   align = 'left',
 }: {
   title: string;
-  accent: 'blue' | 'teal' | 'purple';
+  accent: 'blue' | 'emerald' | 'brand';
   children: React.ReactNode;
   wide?: boolean;
   align?: 'left' | 'right';
 }) {
   const frame = {
-    blue: 'border-blue-200 bg-white shadow-xl ring-1 ring-blue-100',
-    teal: 'border-teal-200 bg-white shadow-xl ring-1 ring-teal-100',
-    purple: 'border-purple-200 bg-white shadow-xl ring-1 ring-purple-100',
+    blue: 'border-blue-200 bg-white shadow-lg ring-1 ring-blue-100',
+    emerald: 'border-emerald-200 bg-white shadow-lg ring-1 ring-emerald-100',
+    brand: 'border-brand-200 bg-white shadow-lg ring-1 ring-brand-100',
   }[accent];
 
   return (
@@ -1169,14 +1169,14 @@ function DosyadaKimlerVarCard({
         </div>
 
         {/* Saha Tespitçisi */}
-        <div className={`relative overflow-visible rounded-xl border p-3 flex flex-col min-h-[88px] ${activePanel === 'field' ? 'border-teal-400 ring-2 ring-teal-200 bg-teal-50/70' : 'border-teal-200 bg-teal-50/50'}`}>
+        <div className={`relative overflow-visible rounded-xl border p-3 flex flex-col min-h-[88px] ${activePanel === 'field' ? 'border-emerald-400 ring-2 ring-emerald-200 bg-emerald-50/70' : 'border-emerald-200 bg-emerald-50/50'}`}>
           <div className="flex items-start justify-between gap-2">
             <p className="text-[11px] font-medium text-slate-500">Saha Tespitçisi</p>
             {canAssign && (
               <button
                 type="button"
                 onClick={() => togglePanel('field')}
-                className="text-[11px] font-medium text-teal-600 hover:text-teal-800 shrink-0"
+                className="text-[11px] font-medium text-emerald-600 hover:text-emerald-800 shrink-0"
               >
                 {activePanel === 'field' ? 'Kapat' : 'Değiştir'}
               </button>
@@ -1185,17 +1185,17 @@ function DosyadaKimlerVarCard({
           <div className="mt-1.5 flex items-center gap-2.5 min-w-0">
             {currentInspectorVendor ? (
               <>
-                <div className="w-9 h-9 rounded-full bg-teal-600 text-white text-sm font-bold flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-full bg-emerald-600 text-white text-sm font-bold flex items-center justify-center shrink-0">
                   {currentInspectorVendor.name?.charAt(0) ?? 'T'}
                 </div>
                 <div className="min-w-0">
                   <p className="text-base font-semibold text-slate-900 truncate">{currentInspectorVendor.name}</p>
-                  <p className="text-[10px] text-teal-700">Tespitçi Tedarikçi</p>
+                  <p className="text-[10px] text-emerald-700">Tespitçi Tedarikçi</p>
                 </div>
               </>
             ) : (
               <>
-                <div className="w-9 h-9 rounded-full bg-teal-600 text-white text-sm font-bold flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-full bg-emerald-600 text-white text-sm font-bold flex items-center justify-center shrink-0">
                   {currentFieldUser ? userInitial(currentFieldUser) : '—'}
                 </div>
                 <p className={`text-base font-semibold truncate ${currentFieldUser ? 'text-slate-900' : 'text-slate-400 italic'}`}>
@@ -1209,13 +1209,13 @@ function DosyadaKimlerVarCard({
               <PhoneContactActions
                 phone={currentFieldUser?.phone ?? vendorPhone(currentInspectorVendor)}
                 whatsappMessage={whatsappTespitçi}
-                accent="teal"
+                accent="emerald"
                 size="sm"
               />
             </div>
           )}
           {canAssign && activePanel === 'field' && (
-            <AssignPopover title="Saha Personeli Seç" accent="teal" wide>
+            <AssignPopover title="Saha Personeli Seç" accent="emerald" wide>
               {regionLabel ? (
                 <p className="mb-2 text-[11px] text-slate-500">Bölge: {regionLabel}</p>
               ) : (
@@ -1232,9 +1232,9 @@ function DosyadaKimlerVarCard({
                 staffPool.field,
                 manualFieldId,
                 setManualFieldId,
-                'bg-teal-600',
+                'bg-emerald-600',
               )}
-              <div className="mt-3 border-t border-teal-100 pt-3">
+              <div className="mt-3 border-t border-emerald-100 pt-3">
                 <p className="mb-1 text-sm font-semibold text-slate-800">Tespitçi Tedarikçi Seç</p>
                 <p className="mb-2 text-[11px] text-slate-500">
                   Tedarikçi kaydında &quot;Tespitçi Olarak Görevlendir&quot; işaretli firmalar listelenir.
@@ -1250,7 +1250,7 @@ function DosyadaKimlerVarCard({
                 ) : (
                   <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center">
                     <select
-                      className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-400"
+                      className="flex-1 rounded-lg border border-slate-200 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-400"
                       value={selectedInspectorVendorId}
                       onChange={(e) => setSelectedInspectorVendorId(e.target.value)}
                     >
@@ -1265,7 +1265,7 @@ function DosyadaKimlerVarCard({
                       type="button"
                       onClick={handleAssignInspectorVendor}
                       disabled={assigningInspectorVendor || !selectedInspectorVendorId}
-                      className="px-4 py-2 rounded-lg bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 disabled:opacity-60 shrink-0"
+                      className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 disabled:opacity-60 shrink-0"
                     >
                       {assigningInspectorVendor ? 'Atanıyor...' : 'Ata'}
                     </button>
@@ -1277,7 +1277,7 @@ function DosyadaKimlerVarCard({
         </div>
 
         {/* Tedarikçi (çoklu — teklif toplama) */}
-        <div className={`relative overflow-visible rounded-xl border p-3 flex flex-col min-h-[88px] md:col-span-2 lg:col-span-1 ${activePanel === 'supplier' ? 'border-purple-400 ring-2 ring-purple-200 bg-purple-50/70' : 'border-purple-200 bg-purple-50/50'}`}>
+        <div className={`relative overflow-visible rounded-xl border p-3 flex flex-col min-h-[88px] md:col-span-2 lg:col-span-1 ${activePanel === 'supplier' ? 'border-brand-400 ring-2 ring-brand-200 bg-brand-50/70' : 'border-brand-200 bg-brand-50/50'}`}>
           <div className="flex items-start justify-between gap-2">
             <p className="text-[11px] font-medium text-slate-500">
               Tedarikçi{currentSuppliers.length > 1 ? `ler (${currentSuppliers.length})` : ''}
@@ -1286,7 +1286,7 @@ function DosyadaKimlerVarCard({
               <button
                 type="button"
                 onClick={() => togglePanel('supplier')}
-                className="text-[11px] font-medium text-purple-600 hover:text-purple-800 shrink-0"
+                className="text-[11px] font-medium text-brand-600 hover:text-brand-800 shrink-0"
               >
                 {activePanel === 'supplier' ? 'Kapat' : 'Değiştir'}
               </button>
@@ -1296,17 +1296,17 @@ function DosyadaKimlerVarCard({
             {currentSuppliers.length > 0 ? (
               currentSuppliers.map((s) => (
                 <div key={s.id} className="flex items-start gap-2.5 min-w-0">
-                  <div className="w-9 h-9 rounded-full bg-purple-600 text-white text-sm font-bold flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-brand-600 text-white text-sm font-bold flex items-center justify-center shrink-0">
                     {s.name?.charAt(0) ?? '?'}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-semibold text-purple-900 truncate">{s.name}</p>
+                    <p className="text-sm font-semibold text-brand-900 truncate">{s.name}</p>
                     {vendorPhone(s) && (
                       <div className="mt-1">
                         <PhoneContactActions
                           phone={vendorPhone(s)}
                           whatsappMessage={whatsappTedarikçi}
-                          accent="purple"
+                          accent="brand"
                           size="sm"
                         />
                       </div>
@@ -1322,7 +1322,7 @@ function DosyadaKimlerVarCard({
             )}
           </div>
           {canAssign && activePanel === 'supplier' && (
-            <AssignPopover title="Tedarikçi Seç" accent="purple" align="right">
+            <AssignPopover title="Tedarikçi Seç" accent="brand" align="right">
               {regionLabel ? (
                 <p className="mb-2 text-[11px] text-slate-500">Bölge: {regionLabel}</p>
               ) : (
@@ -1331,12 +1331,12 @@ function DosyadaKimlerVarCard({
                 </p>
               )}
               {currentSuppliers.length > 0 && (
-                <div className="mb-3 rounded-lg border border-purple-100 bg-purple-50/80 p-2">
+                <div className="mb-3 rounded-lg border border-brand-100 bg-brand-50/80 p-2">
                   <p className="mb-1.5 text-[11px] font-medium text-slate-600">Atanmış Tedarikçiler</p>
                   <ul className="space-y-1 max-h-28 overflow-y-auto">
                     {currentSuppliers.map((s) => (
                       <li key={s.id} className="flex items-center justify-between gap-2 text-xs">
-                        <span className="font-medium text-purple-900 truncate">{s.name}</span>
+                        <span className="font-medium text-brand-900 truncate">{s.name}</span>
                         <button
                           type="button"
                           onClick={() => handleRemoveSupplier(s.id, s.name)}
@@ -1379,8 +1379,8 @@ function DosyadaKimlerVarCard({
                                 blocked
                                   ? 'border-amber-200 bg-amber-50 text-amber-900'
                                   : selected
-                                    ? 'border-purple-400 bg-purple-100 text-purple-900'
-                                    : 'border-slate-200 bg-white hover:border-purple-200'
+                                    ? 'border-brand-400 bg-brand-100 text-brand-900'
+                                    : 'border-slate-200 bg-white hover:border-brand-200'
                               }`}
                             >
                               <div className="flex items-center justify-between gap-2">
@@ -1424,7 +1424,7 @@ function DosyadaKimlerVarCard({
                           >
                             <input
                               type="checkbox"
-                              className="mt-0.5 rounded border-slate-300 text-purple-600 focus:ring-purple-400"
+                              className="mt-0.5 rounded border-slate-300 text-brand-600 focus:ring-brand-400"
                               checked={already || selected}
                               disabled={blocked}
                               onChange={() => toggleVendorSelect(v.id)}
@@ -1445,7 +1445,7 @@ function DosyadaKimlerVarCard({
                     type="button"
                     onClick={handleAssignSupplier}
                     disabled={assigningSupplier || selectedVendorIds.filter((id) => !assignedSupplierIdSet.has(id)).length === 0}
-                    className="w-full px-4 py-2 rounded-lg bg-purple-600 text-white text-sm font-semibold hover:bg-purple-700 disabled:opacity-60"
+                    className="w-full px-4 py-2 rounded-lg bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 disabled:opacity-60"
                   >
                     {assigningSupplier
                       ? 'Atanıyor...'
@@ -1457,7 +1457,7 @@ function DosyadaKimlerVarCard({
                     {vendors.length} tedarikçi listeleniyor. Dosyaya birden fazla tedarikçi atanabilir (mobilyacı, boyacı, sıvacı…).
                   </p>
                   <input
-                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
+                    className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400"
                     value={assignNote}
                     onChange={(e) => setAssignNote(e.target.value)}
                     placeholder="Not (Opsiyonel)..."

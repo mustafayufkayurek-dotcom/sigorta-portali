@@ -214,16 +214,16 @@ export default function SabitGiderlerPage() {
       ) : null}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">Yönetim Giderleri & Dağıtım</h2>
+          <h2 className="text-xl font-bold text-slate-900">Yönetim Giderleri & Dağıtım</h2>
           <p className="text-sm text-slate-500 mt-0.5">
             Masraf havuzundaki kira, maaş, araç vb. (KDV hariç) → hasar, özel operasyon ve acil yardım dosyalarına eşit pay
           </p>
         </div>
         <div className="flex gap-2">
-          <select value={year} onChange={(e) => setYear(Number(e.target.value))} className="text-sm border border-slate-300 rounded-lg px-3 py-1.5 dark:bg-slate-800 dark:border-slate-600">
+          <select value={year} onChange={(e) => setYear(Number(e.target.value))} className="text-sm border border-slate-300 rounded-lg px-3 py-1.5">
             {[2024, 2025, 2026, 2027].map((y) => <option key={y} value={y}>{y}</option>)}
           </select>
-          <select value={month} onChange={(e) => setMonth(Number(e.target.value))} className="text-sm border border-slate-300 rounded-lg px-3 py-1.5 dark:bg-slate-800 dark:border-slate-600">
+          <select value={month} onChange={(e) => setMonth(Number(e.target.value))} className="text-sm border border-slate-300 rounded-lg px-3 py-1.5">
             {months.map((m) => <option key={m.v} value={m.v}>{m.l}</option>)}
           </select>
         </div>
@@ -234,13 +234,13 @@ export default function SabitGiderlerPage() {
           {overdueReminders.map((r) => (
             <div
               key={`overdue-${r.year}-${r.month}`}
-              className="rounded-xl border border-red-300 bg-red-50 dark:bg-red-950/30 dark:border-red-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+              className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 flex flex-wrap items-center justify-between gap-3"
             >
               <div className="flex items-start gap-3 min-w-0">
                 <AlertTriangle className="h-5 w-5 shrink-0 text-red-600 mt-0.5" />
                 <div>
-                  <p className="text-sm font-semibold text-red-900 dark:text-red-100">Gecikmiş dağıtım — {r.periodLabel}</p>
-                  <p className="text-xs text-red-800/90 dark:text-red-200/90 mt-0.5">{r.message}</p>
+                  <p className="text-sm font-semibold text-red-900">Gecikmiş dağıtım — {r.periodLabel}</p>
+                  <p className="text-xs text-red-800/90 mt-0.5">{r.message}</p>
                 </div>
               </div>
               {!(r.year === year && r.month === month) && (
@@ -257,15 +257,15 @@ export default function SabitGiderlerPage() {
             r.urgency === 'overdue' ? null : (
               <div
                 key={`month-${r.year}-${r.month}`}
-                className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800 px-4 py-3"
+                className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3"
               >
                 <div className="flex items-start gap-3">
                   <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 mt-0.5" />
                   <div>
-                    <p className="text-sm font-semibold text-amber-900 dark:text-amber-100">
+                    <p className="text-sm font-semibold text-amber-900">
                       Ay sonu dağıtım hatırlatması — {r.periodLabel}
                     </p>
-                    <p className="text-xs text-amber-800/90 dark:text-amber-200/90 mt-0.5">{r.message}</p>
+                    <p className="text-xs text-amber-800/90 mt-0.5">{r.message}</p>
                   </div>
                 </div>
               </div>
@@ -276,14 +276,14 @@ export default function SabitGiderlerPage() {
             && currentMonthReminders.length === 0
             && overdueReminders.length === 0
             && !(entries.length > 0 && !isAllocated) && (
-            <div className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800 px-4 py-3">
+            <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3">
               <div className="flex items-start gap-3">
                 <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 mt-0.5" />
                 <div>
-                  <p className="text-sm font-semibold text-amber-900 dark:text-amber-100">
+                  <p className="text-sm font-semibold text-amber-900">
                     Ay sonu dağıtım kontrolü — {months.find((m) => m.v === month)?.l} {year}
                   </p>
-                  <p className="text-xs text-amber-800/90 dark:text-amber-200/90 mt-0.5">
+                  <p className="text-xs text-amber-800/90 mt-0.5">
                     Masraf İzleme&apos;de yönetim gideri havuzunu kontrol edin. Kayıt varsa{' '}
                     <strong>Havuzdan Aktar</strong> → <strong>Dağıt</strong> adımlarını ay kapanmadan tamamlayın.
                     {preview && preview.fileCount > 0
@@ -295,12 +295,12 @@ export default function SabitGiderlerPage() {
             </div>
           )}
           {!isAllocated && entries.length > 0 && activeRemindersForPeriod.length === 0 && currentMonthReminders.length === 0 && overdueReminders.length === 0 && (
-            <div className="rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800 px-4 py-3">
+            <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3">
               <div className="flex items-start gap-3">
                 <AlertTriangle className="h-5 w-5 shrink-0 text-amber-600 mt-0.5" />
                 <div>
-                  <p className="text-sm font-semibold text-amber-900 dark:text-amber-100">Bu dönemin gideri dağıtılmadı</p>
-                  <p className="text-xs text-amber-800/90 dark:text-amber-200/90 mt-0.5">
+                  <p className="text-sm font-semibold text-amber-900">Bu dönemin gideri dağıtılmadı</p>
+                  <p className="text-xs text-amber-800/90 mt-0.5">
                     {periodStatus?.needsSync
                       ? 'Önce Masraf İzleme havuzundan aktarın, ardından dosyalara dağıtın.'
                       : `${fmtCurrency(totals)} tutarı dosyalara eşit pay ile dağıtılmayı bekliyor.`}
@@ -312,9 +312,9 @@ export default function SabitGiderlerPage() {
         </div>
       )}
 
-      <div className="rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50/80 dark:bg-blue-950/20 px-4 py-3">
-        <p className="text-sm font-semibold text-blue-900 dark:text-blue-100">İş akışı</p>
-        <p className="text-xs text-blue-800/90 dark:text-blue-200/90 mt-1">
+      <div className="rounded-xl border border-blue-200 bg-blue-50/80 px-4 py-3">
+        <p className="text-sm font-semibold text-blue-900">İş akışı</p>
+        <p className="text-xs text-blue-800/90 mt-1">
           1) <strong>Masraf Ekle</strong> ile Yönetim Giderleri kaydı açın (kira, maaş, araç; dosya seçilmez) →
           2) <strong>Havuzdan Aktar</strong> → 3) Dosyalara eşit dağıtın. Danışmanlık dağıtıma dahil değildir.
         </p>
@@ -330,7 +330,7 @@ export default function SabitGiderlerPage() {
             type="button"
             onClick={handleSyncPool}
             disabled={syncing || isAllocated}
-            className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+            className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
             data-testid="sabit-gider-havuzdan-aktar"
           >
             {syncing ? 'Aktarılıyor...' : 'Havuzdan Aktar'}
@@ -341,15 +341,15 @@ export default function SabitGiderlerPage() {
       {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">{error}</div>}
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-4">
+        <div className="bg-white rounded-lg border border-slate-200 p-4">
           <p className="text-[11px] text-slate-500">Toplam (KDV hariç)</p>
           <p className="text-xl font-bold">{fmtCurrency(totals)}</p>
         </div>
-        <div className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-4">
+        <div className="bg-white rounded-lg border border-slate-200 p-4">
           <p className="text-[11px] text-slate-500">Kategori</p>
           <p className="text-xl font-bold">{entries.length}</p>
         </div>
-        <div className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-4">
+        <div className="bg-white rounded-lg border border-slate-200 p-4">
           <p className="text-[11px] text-slate-500">Hedef dosya</p>
           <p className="text-xl font-bold">{preview?.fileCount ?? 0}</p>
           {breakdownText && <p className="text-[10px] text-slate-400 mt-1">{breakdownText}</p>}
@@ -360,13 +360,13 @@ export default function SabitGiderlerPage() {
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700">
-        <div className="flex items-center justify-between p-4 border-b border-slate-100 dark:border-slate-700 flex-wrap gap-2">
+      <div className="bg-white rounded-xl border border-slate-200">
+        <div className="flex items-center justify-between p-4 border-b border-slate-100 flex-wrap gap-2">
           <p className="text-sm font-semibold">{year}/{String(month).padStart(2, '0')} — Havuz Özeti</p>
           <div className="flex flex-wrap gap-2">
             <Link
               href={masrafEkleHref}
-              className="text-xs border border-brand-300 bg-brand-50 text-brand-800 px-3 py-1.5 rounded-lg hover:bg-brand-100 dark:border-brand-700 dark:bg-brand-950/40 dark:text-brand-100"
+              className="text-xs border border-brand-300 bg-brand-50 text-brand-800 px-3 py-1.5 rounded-lg hover:bg-brand-100"
             >
               Masraf Ekle
             </Link>
@@ -374,7 +374,7 @@ export default function SabitGiderlerPage() {
               type="button"
               onClick={handleSyncPool}
               disabled={syncing || isAllocated}
-              className="text-xs border border-slate-300 dark:border-slate-600 px-3 py-1.5 rounded-lg disabled:opacity-40 hover:bg-slate-50 dark:hover:bg-slate-700"
+              className="text-xs border border-slate-300 px-3 py-1.5 rounded-lg disabled:opacity-40 hover:bg-slate-50"
             >
               {syncing ? 'Aktarılıyor...' : 'Havuzdan Aktar'}
             </button>
@@ -399,14 +399,14 @@ export default function SabitGiderlerPage() {
                 type="button"
                 onClick={handleSyncPool}
                 disabled={syncing || isAllocated}
-                className="inline-flex items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-600 dark:text-slate-100"
+                className="inline-flex items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40"
               >
                 {syncing ? 'Aktarılıyor...' : 'Havuzdan Aktar'}
               </button>
             </div>
           </div>
         ) : (
-          <div className="divide-y divide-slate-50 dark:divide-slate-700">
+          <div className="divide-y divide-slate-50">
             {entries.map((e: any) => (
               <div key={e.id} className="flex items-center justify-between px-4 py-3">
                 <div>
@@ -426,13 +426,13 @@ export default function SabitGiderlerPage() {
       </div>
 
       {!isAllocated && entries.length > 0 && preview && preview.fileCount > 0 && (
-        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-4">
+        <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-4">
           <p className="text-sm font-semibold">Dosyalara Dağıtım Önizlemesi</p>
           <div className="flex flex-wrap items-center gap-3">
             <select
               value={allocMethod}
               onChange={(e) => setAllocMethod(e.target.value)}
-              className="text-sm border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 flex-1 min-w-[200px] dark:bg-slate-900"
+              className="text-sm border border-slate-300 rounded-lg px-3 py-2 flex-1 min-w-[200px]"
             >
               {ALLOCATION_METHODS.map((m) => (
                 <option key={m.value} value={m.value}>{m.label}</option>
@@ -447,9 +447,9 @@ export default function SabitGiderlerPage() {
               {allocating ? 'Dağıtılıyor...' : `${fmtCurrency(totals)} Dağıt`}
             </button>
           </div>
-          <div className="overflow-x-auto max-h-48 overflow-y-auto rounded-lg border border-slate-100 dark:border-slate-700">
+          <div className="overflow-x-auto max-h-48 overflow-y-auto rounded-lg border border-slate-100">
             <table className="w-full text-xs">
-              <thead className="bg-slate-50 dark:bg-slate-700/40 sticky top-0">
+              <thead className="bg-slate-50 sticky top-0">
                 <tr>
                   <th className="px-3 py-2 text-center">Dosya</th>
                   <th className="px-3 py-2 text-center">Tür</th>
@@ -457,7 +457,7 @@ export default function SabitGiderlerPage() {
                   <th className="px-3 py-2 text-right">Referans</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-50 dark:divide-slate-700">
+              <tbody className="divide-y divide-slate-50">
                 {preview.files.map((f) => (
                   <tr key={`${f.targetType ?? 'claim'}-${f.fileNo}`}>
                     <td className="px-3 py-2 font-mono font-semibold">{f.fileNo}</td>
