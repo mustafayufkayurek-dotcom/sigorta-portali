@@ -25,6 +25,6 @@ Alım yalnız Mustafa «canlıya al» deyince.
 
 ## Sırada (henüz alınmadı — yalnız «canlıya al» deyince)
 
-Şu an bekleyen alım yok.
+**v740 (hazır — alınmadı):** Güvenlik kalkanı — login/forgot 5/dk, `tokenVersion` oturum iptali, davet «Şifreni Belirle» (açık şifre yok), not/scope+path kilitleri, mail sessiz-başarı yasağı. Geri alma web **v739** / backend **v739**.
 
 Canlı web **v739** · backend **v739**.

@@ -14,6 +14,9 @@ export interface WelcomeEmailData {
   supportEmail?: string;
   guideUrl?: string;
   accountEmail?: string;
+  /** Süreli şifre belirleme linki — davet/hoş geldinde açık şifre yerine */
+  setPasswordUrl?: string;
+  /** @deprecated Davet mailinde kullanılmaz; yalnız eski uyumluluk */
   temporaryPassword?: string;
   forcePasswordChange?: boolean;
 }
@@ -71,11 +74,6 @@ const COLORS = {
   muted: '#64748B',
   amber: '#B45309',
 };
-
-/** Panoya alma ipucu — HTML e-postada clipboard API yok; şifre `user-select:all`. */
-const WELCOME_PASSWORD_COPY_ICON = `data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
-)}`;
 
 const PORTAL_WELCOME_TITLE = "Meridyen Hasar Yönetim Platformu'na Hoş Geldiniz";
 const INSURANCE_BROKER_SUBJECT =
@@ -384,21 +382,24 @@ export function generateWelcomeEmail(
   const greetingLine = buildGreetingLine(role, data.recipientName);
   const guideUrl = data.guideUrl;
   const accountEmail = data.accountEmail?.trim();
-  const temporaryPassword = data.temporaryPassword?.trim();
+  const setPasswordUrl = data.setPasswordUrl?.trim();
   const escapedPortalUrl = escapeHtml(portalUrl);
   const escapedSupportEmail = escapeHtml(supportEmail);
   const escapedGuideFile = escapeHtml(content.guideFileName);
   const logoUrl = resolveWelcomeEmailLogoUrl(portalUrl);
   const escapedLogoUrl = escapeHtml(logoUrl);
+  const escapedSetPasswordUrl = setPasswordUrl ? escapeHtml(setPasswordUrl) : '';
 
   const guideButton = guideUrl
     ? `<a href="${escapeHtml(guideUrl)}" style="display:inline-block;border:1px solid ${COLORS.blue};background:#ffffff;color:${COLORS.blue};text-decoration:none;padding:12px 18px;border-radius:8px;font-size:13px;font-weight:700;" title="${escapedGuideFile}">Kullanım Kılavuzunu İndir veya İncele</a>`
     : '';
 
-  const primaryCta = `<a href="${escapedPortalUrl}" style="display:inline-block;background:${COLORS.blue};color:#ffffff;text-decoration:none;padding:13px 24px;border-radius:8px;font-size:14px;font-weight:800;box-shadow:0 4px 12px rgba(30,90,168,.28);">Meridyen'e Giriş Yap</a>`;
+  const primaryCta = setPasswordUrl
+    ? `<a href="${escapedSetPasswordUrl}" style="display:inline-block;background:${COLORS.blue};color:#ffffff;text-decoration:none;padding:13px 24px;border-radius:8px;font-size:14px;font-weight:800;box-shadow:0 4px 12px rgba(30,90,168,.28);">Şifreni Belirle</a>`
+    : `<a href="${escapedPortalUrl}" style="display:inline-block;background:${COLORS.blue};color:#ffffff;text-decoration:none;padding:13px 24px;border-radius:8px;font-size:14px;font-weight:800;box-shadow:0 4px 12px rgba(30,90,168,.28);">Meridyen'e Giriş Yap</a>`;
 
   const accountInfoBlock =
-    accountEmail || temporaryPassword
+    accountEmail || setPasswordUrl
       ? `
               <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;border:1px solid ${COLORS.border};border-radius:10px;overflow:hidden;background:#ffffff;">
                 <tr>
@@ -420,16 +421,16 @@ export function generateWelcomeEmail(
                     : ''
                 }
                 ${
-                  temporaryPassword
+                  setPasswordUrl
                     ? `
                 <tr>
                   <td colspan="2" style="padding:0;border-top:1px solid ${COLORS.border};background:${COLORS.blue};">
                     <table width="100%" cellpadding="0" cellspacing="0">
                       <tr>
                         <td style="padding:14px 16px;">
-                          <div style="font-size:13px;font-weight:800;color:#FFFFFF;margin-bottom:8px;">Geçici Şifre</div>
-                          <span class="welcome-temp-pwd" tabindex="0" data-pwd="${escapeHtml(temporaryPassword)}" onclick="try{navigator.clipboard.writeText(this.getAttribute('data-pwd'))}catch(e){}" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:18px;font-weight:800;color:#FFFFFF;letter-spacing:.04em;word-break:break-all;-webkit-user-select:all;user-select:all;">${escapeHtml(temporaryPassword)}<span class="welcome-temp-pwd-copy" aria-hidden="true"><img src="${WELCOME_PASSWORD_COPY_ICON}" width="16" height="16" alt="" style="display:block;border:0;outline:none;" /></span></span>
-                          <div style="font-size:13px;font-weight:600;color:#FFFFFF;margin-top:10px;line-height:1.5;">İlk girişte bu şifreyi kullanın; ardından kişisel şifrenizi belirleyin.</div>
+                          <div style="font-size:13px;font-weight:800;color:#FFFFFF;margin-bottom:8px;">Şifreni Belirle</div>
+                          <div style="font-size:13px;font-weight:600;color:#FFFFFF;line-height:1.5;margin-bottom:12px;">Açık şifre gönderilmez. Aşağıdaki bağlantı ile kişisel şifrenizi oluşturun (sınırlı süre).</div>
+                          <a href="${escapedSetPasswordUrl}" style="display:inline-block;background:#FFFFFF;color:${COLORS.blue};text-decoration:none;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:800;">Şifreni Belirle</a>
                         </td>
                       </tr>
                     </table>
@@ -440,7 +441,17 @@ export function generateWelcomeEmail(
               </table>`
       : '';
 
-  const passwordChangeNotice = data.forcePasswordChange
+  const passwordChangeNotice = setPasswordUrl
+    ? `
+              <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;">
+                <tr>
+                  <td style="padding:16px;">
+                    <div style="font-size:14px;font-weight:800;color:${COLORS.amber};margin-bottom:6px;">Güvenli davet</div>
+                    <div style="font-size:13px;line-height:1.6;color:#7C2D12;">Şifrenizi yalnızca size özel bağlantıdan belirleyin. Bağlantıyı kimseyle paylaşmayın.</div>
+                  </td>
+                </tr>
+              </table>`
+    : data.forcePasswordChange
     ? `
               <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;">
                 <tr>
@@ -463,25 +474,6 @@ export function generateWelcomeEmail(
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>${escapeHtml(content.subject)}</title>
-  <style>
-    .welcome-temp-pwd { position: relative; display: inline-block; cursor: pointer; }
-    .welcome-temp-pwd-copy {
-      position: absolute;
-      left: 100%;
-      bottom: 2px;
-      margin-left: 8px;
-      width: 16px;
-      height: 16px;
-      opacity: 0;
-      pointer-events: none;
-      user-select: none;
-      transition: opacity .16s ease;
-    }
-    .welcome-temp-pwd:hover .welcome-temp-pwd-copy,
-    .welcome-temp-pwd:focus .welcome-temp-pwd-copy {
-      opacity: 1;
-    }
-  </style>
 </head>
 <body style="margin:0;padding:0;background:${COLORS.surface};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:${COLORS.ink};">
   <table width="100%" cellpadding="0" cellspacing="0" style="background:${COLORS.surface};padding:32px 16px;">
@@ -541,8 +533,16 @@ export function generateWelcomeEmail(
               <div style="font-size:15px;font-weight:800;color:${COLORS.ink};margin:0 0 12px;">3 Adımda Başlayın</div>
               <table width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;">
                 <tr>
-                  ${compactStepCell('Geçici Şifre ile Giriş', 'Giriş bilgilerinizi karttan kullanın.', 1)}
-                  ${compactStepCell('Şifrenizi Güncelleyin', 'İlk oturumda kişisel şifrenizi belirleyin.', 2)}
+                  ${
+                    setPasswordUrl
+                      ? compactStepCell('Şifreni Belirle', 'E-postadaki bağlantı ile kişisel şifrenizi oluşturun.', 1)
+                      : compactStepCell('Sisteme Giriş', 'Giriş bilgilerinizi karttan kullanın.', 1)
+                  }
+                  ${
+                    setPasswordUrl
+                      ? compactStepCell('Panele Giriş', 'Belirlediğiniz şifreyle oturum açın.', 2)
+                      : compactStepCell('Şifrenizi Güncelleyin', 'İlk oturumda kişisel şifrenizi belirleyin.', 2)
+                  }
                   ${compactStepCell(content.stepThreeTitle, content.stepThreeDescription, 3)}
                 </tr>
               </table>
@@ -603,18 +603,26 @@ export function generateWelcomeEmail(
     content.storyTitle || '',
     content.storyBody || '',
     content.intro,
-    accountEmail || temporaryPassword ? '\nGiriş Bilgileri:' : '',
+    accountEmail || setPasswordUrl ? '\nGiriş Bilgileri:' : '',
     `Giriş Adresi: ${portalUrl}`,
     accountEmail ? `E-posta: ${accountEmail}` : '',
-    temporaryPassword ? `Geçici Şifre: ${temporaryPassword}` : '',
-    data.forcePasswordChange ? 'Güvenliğiniz için ilk girişinizde şifrenizi değiştirmeniz zorunludur.' : '',
+    setPasswordUrl ? `Şifreni Belirle: ${setPasswordUrl}` : '',
+    setPasswordUrl
+      ? 'Açık şifre gönderilmez. Bağlantı ile kişisel şifrenizi oluşturun.'
+      : data.forcePasswordChange
+        ? 'Güvenliğiniz için ilk girişinizde şifrenizi değiştirmeniz zorunludur.'
+        : '',
     '',
     `${content.whyTitle ?? 'Meridyen ile Neler Kazanırsınız?'}:`,
     ...content.whyPoints.map((point) => `- ${point}`),
     '',
     '3 Adımda Başlayın:',
-    '1. Sisteme geçici şifrenizle giriş yapın.',
-    '2. İlk girişte yeni şifrenizi belirleyin.',
+    setPasswordUrl
+      ? '1. «Şifreni Belirle» bağlantısıyla kişisel şifrenizi oluşturun.'
+      : '1. Sisteme giriş yapın.',
+    setPasswordUrl
+      ? '2. Belirlediğiniz şifreyle panele girin.'
+      : '2. İlk girişte yeni şifrenizi belirleyin.',
     `3. ${content.stepThreeTitle} — ${content.stepThreeDescription}`,
     '',
     ...(content.actions.length

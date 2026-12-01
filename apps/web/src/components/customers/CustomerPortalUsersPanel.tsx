@@ -29,7 +29,8 @@ type PortalUserRow = {
 
 type InviteResult = {
   email: string;
-  temporaryPassword: string;
+  temporaryPassword?: string;
+  setPasswordUrl?: string;
   mailMessage: string;
 };
 
@@ -116,13 +117,22 @@ export function CustomerPortalUsersPanel({
         setError('Davet tamamlanamadı.');
         return;
       }
-      const missingPassword = invited.find((row: { temporaryPassword?: string }) => !row.temporaryPassword);
-      if (missingPassword) {
-        setError('Kullanıcı oluştu ancak geçici şifre görüntülenemedi.');
+      const failedMail = invited.find((row: { welcomeEmail?: { sent?: boolean; message?: string } }) =>
+        row.welcomeEmail?.sent === false
+        || String(row.welcomeEmail?.message ?? '').toLowerCase().includes('gönderilemedi'),
+      );
+      if (failedMail?.welcomeEmail?.message) {
+        setError(failedMail.welcomeEmail.message);
       }
-      setInvites(invited.map((row: { email: string; temporaryPassword: string; welcomeEmail?: { message?: string } }) => ({
+      setInvites(invited.map((row: {
+        email: string;
+        temporaryPassword?: string;
+        setPasswordUrl?: string;
+        welcomeEmail?: { message?: string };
+      }) => ({
         email: row.email,
         temporaryPassword: row.temporaryPassword,
+        setPasswordUrl: row.setPasswordUrl,
         mailMessage: row.welcomeEmail?.message ?? 'Hoş geldin maili gönderimi denendi.',
       })));
       setPeople([emptyInvitePersonDraft()]);
@@ -183,7 +193,23 @@ export function CustomerPortalUsersPanel({
                 {invites.map((row) => (
                   <div key={row.email} className="text-xs text-emerald-900">
                     <p className="font-medium">{row.email}</p>
-                    <p className="mt-0.5">Geçici şifre: {row.temporaryPassword}</p>
+                    <p className="mt-0.5">
+                      {row.temporaryPassword
+                        ? `Geçici şifre: ${row.temporaryPassword}`
+                        : row.setPasswordUrl
+                          ? 'Şifre belirleme bağlantısı e-postada (veya aşağıda).'
+                          : 'Açık şifre yok — bağlantı e-postada.'}
+                    </p>
+                    {row.setPasswordUrl ? (
+                      <a
+                        href={row.setPasswordUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1 inline-block text-xs font-semibold text-brand-700 underline"
+                      >
+                        Şifreni Belirle
+                      </a>
+                    ) : null}
                     <p className="mt-0.5 text-emerald-800">{row.mailMessage}</p>
                   </div>
                 ))}

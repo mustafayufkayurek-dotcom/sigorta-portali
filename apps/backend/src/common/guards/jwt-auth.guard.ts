@@ -70,6 +70,11 @@ export class JwtAuthGuard implements CanActivate {
         throw new UnauthorizedException('Kullanıcı bulunamadı veya aktif değil');
       }
 
+      const tokenTv = typeof payload?.tv === 'number' ? payload.tv : 0;
+      if (tokenTv !== (user.tokenVersion ?? 0)) {
+        throw new UnauthorizedException('Oturum geçersiz');
+      }
+
       const rolePermissions = user.role.rolePermissions.map((rp) => rp.permission.code);
       const acilFunctionGrant = await this.prisma.operationalAccessGrant.findFirst({
         where: {

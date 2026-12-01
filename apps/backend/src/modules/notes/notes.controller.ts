@@ -15,16 +15,16 @@ export class NotesController {
   @Get()
   @RequirePermissions('note.view')
   @ApiOperation({ summary: 'Notları listele' })
-  async findAll(@Query() query: any) {
-    const result = await this.notesService.findAll(query);
+  async findAll(@Query() query: any, @CurrentUser() user: any) {
+    const result = await this.notesService.findAll(query, user);
     return { success: true, data: result.data, meta: result.meta };
   }
 
   @Get(':id')
   @RequirePermissions('note.view')
   @ApiOperation({ summary: 'Not detayı' })
-  async findOne(@Param('id') id: string) {
-    const data = await this.notesService.findOne(id);
+  async findOne(@Param('id') id: string, @CurrentUser() user: any) {
+    const data = await this.notesService.findOne(id, user);
     return { success: true, data };
   }
 
@@ -32,7 +32,7 @@ export class NotesController {
   @RequirePermissions('note.create')
   @ApiOperation({ summary: 'Yeni not oluştur' })
   async create(@Body() createDto: any, @CurrentUser() user: any) {
-    const data = await this.notesService.create(createDto, user.id);
+    const data = await this.notesService.create(createDto, user.id, user);
     return { success: true, data };
   }
 
@@ -40,7 +40,7 @@ export class NotesController {
   @RequirePermissions('note.update')
   @ApiOperation({ summary: 'Not güncelle' })
   async update(@Param('id') id: string, @Body() updateDto: any, @CurrentUser() user: any) {
-    const data = await this.notesService.update(id, updateDto, user.id);
+    const data = await this.notesService.update(id, updateDto, user.id, user);
     return { success: true, data };
   }
 
@@ -48,7 +48,7 @@ export class NotesController {
   @RequirePermissions('note.delete')
   @ApiOperation({ summary: 'Not sil' })
   async remove(@Param('id') id: string, @CurrentUser() user: any) {
-    const data = await this.notesService.remove(id, user.id);
+    const data = await this.notesService.remove(id, user.id, user);
     return { success: true, data };
   }
 }

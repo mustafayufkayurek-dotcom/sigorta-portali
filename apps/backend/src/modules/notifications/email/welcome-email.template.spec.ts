@@ -8,7 +8,7 @@ describe('generateWelcomeEmail', () => {
       portalUrl: 'https://app.meridyen-tr.com/giris',
       guideUrl: 'https://app.meridyen-tr.com/docs/03-eksper-portal-tanitim.pdf',
       accountEmail: 'ayse@ornek.com',
-      temporaryPassword: 'fPNt#T6n%th5',
+      setPasswordUrl: 'https://app.meridyen-tr.com/giris/sifre-sifirla?token=invite-demo',
       forcePasswordChange: true,
     });
 
@@ -24,11 +24,10 @@ describe('generateWelcomeEmail', () => {
     expect(rendered.html).not.toContain('oto dışı branşlarda');
     expect(rendered.html).toContain('Meridyen Hasar Yönetim Platformu;');
     expect(rendered.html).toContain('Konut, Endüstriyel Ve Denizcilik');
-    expect(rendered.html).toContain('user-select:all');
-    expect(rendered.html).not.toContain('Kopyala');
-    expect(rendered.html).toContain('welcome-temp-pwd-copy');
-    expect(rendered.html).toContain('.welcome-temp-pwd:hover');
-    expect(rendered.html).toContain('data:image/svg+xml');
+    expect(rendered.html).toContain('Şifreni Belirle');
+    expect(rendered.html).not.toContain('Geçici Şifre');
+    expect(rendered.html).not.toContain('welcome-temp-pwd');
+    expect(rendered.html).toContain('sifre-sifirla?token=invite-demo');
     expect(rendered.html).toContain('Platformla neler yapabilirsiniz?');
     expect(rendered.html).not.toContain('Dosya Açma — Saha');
     expect(rendered.html).toContain('Mobil Uyumlu Tasarım:');
@@ -55,7 +54,7 @@ describe('generateWelcomeEmail', () => {
     expect(rendered.html).toContain('width:120px');
     expect(rendered.html).not.toContain('196px');
     expect(rendered.attachments).toEqual([]);
-    expect(rendered.html.split("Meridyen'e Giriş Yap").length - 1).toBe(1);
+    expect(rendered.html.split('Şifreni Belirle').length - 1).toBeGreaterThanOrEqual(1);
   });
 
   it('uses staff welcome title for Meridyen personnel', () => {
@@ -64,7 +63,7 @@ describe('generateWelcomeEmail', () => {
       portalUrl: 'https://app.meridyen-tr.com/giris',
       guideUrl: 'https://app.meridyen-tr.com/docs/01-personel-kullanim-kilavuzu.pdf',
       accountEmail: 'ayse@ornek.com',
-      temporaryPassword: 'Ab12#cd34',
+      setPasswordUrl: 'https://app.meridyen-tr.com/giris/sifre-sifirla?token=staff-demo',
       forcePasswordChange: true,
     });
 
@@ -90,7 +89,7 @@ describe('generateWelcomeEmail', () => {
       portalUrl: 'https://app.meridyen-tr.com/giris',
       guideUrl: 'https://app.meridyen-tr.com/docs/02-sigorta-portal-kilavuzu.pdf',
       accountEmail: 'sigorta@ornek.com',
-      temporaryPassword: 'Xy9#mN2p',
+      setPasswordUrl: 'https://app.meridyen-tr.com/giris/sifre-sifirla?token=ins-demo',
       forcePasswordChange: true,
     });
 
@@ -127,7 +126,7 @@ describe('generateWelcomeEmail', () => {
     expect(rendered.html).not.toContain('Operasyon Merkezi');
     expect(rendered.html).not.toContain('vade');
     expect(rendered.html).not.toContain('Türkiye Hasar Haritası');
-    expect(rendered.html.split("Meridyen'e Giriş Yap").length - 1).toBe(1);
+    expect(rendered.html.split('Şifreni Belirle').length - 1).toBeGreaterThanOrEqual(1);
     expect(rendered.guideFileName).toBe('02-sigorta-portal-kilavuzu.pdf');
   });
 
@@ -138,7 +137,7 @@ describe('generateWelcomeEmail', () => {
       portalUrl: 'https://app.meridyen-tr.com/giris',
       guideUrl: 'https://app.meridyen-tr.com/docs/04-broker-portal-kilavuzu.pdf',
       accountEmail: 'elif@neova.com',
-      temporaryPassword: 'Br9#kLm2',
+      setPasswordUrl: 'https://app.meridyen-tr.com/giris/sifre-sifirla?token=demo',
       forcePasswordChange: true,
     });
 
@@ -169,7 +168,7 @@ describe('generateWelcomeEmail', () => {
       organizationName: 'Remed Uluslararası Destek Ve Danışmanlık Hizmetleri Tic. A.Ş.',
       portalUrl: 'https://app.meridyen-tr.com/giris',
       accountEmail: 'deniz@asistans.com',
-      temporaryPassword: 'As7#kLm2',
+      setPasswordUrl: 'https://app.meridyen-tr.com/giris/sifre-sifirla?token=demo',
       forcePasswordChange: true,
     });
 
@@ -200,7 +199,7 @@ describe('generateWelcomeEmail', () => {
     expect(rendered.html).not.toContain('Operasyon Merkezi');
     expect(rendered.html).not.toContain('Finans Modülleri');
     expect(rendered.html).not.toContain('Operasyon Bildirimi');
-    expect(rendered.html.split("Meridyen'e Giriş Yap").length - 1).toBe(1);
+    expect(rendered.html.split('Şifreni Belirle').length - 1).toBeGreaterThanOrEqual(1);
   });
 
   it('localhost giriş adresini canlı siteye çevirir', () => {

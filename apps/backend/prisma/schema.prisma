@@ -103,6 +103,8 @@ model User {
   phone        String?
   passwordHash String    @map("password_hash")
   mustChangePassword Boolean @default(false) @map("must_change_password")
+  /// JWT tv claim — şifre/pasif/tüm cihaz çıkışında artar; eski bilet düşer
+  tokenVersion Int       @default(0) @map("token_version")
   temporaryPasswordIssuedAt DateTime? @map("temporary_password_issued_at")
   status       String    @default("active")
   archivedEmail String?  @map("archived_email")

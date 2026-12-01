@@ -1,17 +1,44 @@
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '@/prisma/prisma.service';
 import { toTitleCaseTR } from '@/common/utils/text-helpers';
+import {
+  assertClaimFileAccess,
+  normalizeRequestUser,
+} from '@/common/helpers/claim-file-scope.helper';
+import { scopesFromUser } from '@/common/helpers/document-download-access';
 
 @Injectable()
 export class NotesService {
   constructor(private prisma: PrismaService) {}
 
-  async findAll(params?: {
-    page?: number;
-    limit?: number;
-    claimFileId?: string;
-    noteType?: string;
-  }) {
+  private async assertNoteClaimAccess(claimFileId: string | null | undefined, user: any) {
+    if (!claimFileId) return;
+    const requestingUser = normalizeRequestUser(user);
+    if (!requestingUser) throw new ForbiddenException('Bu nota erişiminiz yok');
+    const claimFile = await this.prisma.claimFile.findUnique({
+      where: { id: claimFileId },
+      select: {
+        id: true,
+        insuranceCompanyId: true,
+        customerId: true,
+        assignedFieldUserId: true,
+        closedAt: true,
+      },
+    });
+    if (!claimFile) throw new NotFoundException('Not bulunamadı');
+    const { insuranceCompanyIds, assistantCustomerIds } = scopesFromUser(user);
+    assertClaimFileAccess(claimFile, requestingUser, insuranceCompanyIds, assistantCustomerIds);
+  }
+
+  async findAll(
+    params?: {
+      page?: number;
+      limit?: number;
+      claimFileId?: string;
+      noteType?: string;
+    },
+    user?: any,
+  ) {
     const page = Number(params?.page) || 1;
     const limit = Number(params?.limit) || 20;
     const skip = (page - 1) * limit;
@@ -19,6 +46,10 @@ export class NotesService {
     const where: any = {};
     if (params?.claimFileId) where.claimFileId = params.claimFileId;
     if (params?.noteType) where.noteType = params.noteType;
+
+    if (params?.claimFileId) {
+      await this.assertNoteClaimAccess(params.claimFileId, user);
+    }
 
     const [data, total] = await Promise.all([
       this.prisma.note.findMany({
@@ -39,7 +70,7 @@ export class NotesService {
     };
   }
 
-  async findOne(id: string) {
+  async findOne(id: string, user?: any) {
     const note = await this.prisma.note.findUnique({
       where: { id },
       include: {
@@ -50,14 +81,16 @@ export class NotesService {
     if (!note) {
       throw new NotFoundException('Not bulunamadı');
     }
+    await this.assertNoteClaimAccess(note.claimFileId, user);
     return note;
   }
 
-  async create(data: any, userId: string) {
+  async create(data: any, userId: string, user?: any) {
     const payload = { ...data };
     if (typeof payload.content === 'string') {
       payload.content = toTitleCaseTR(payload.content.trim()) || payload.content.trim();
     }
+    await this.assertNoteClaimAccess(payload.claimFileId, user ?? { id: userId });
     return this.prisma.note.create({
       data: { ...payload, authorUserId: userId },
       include: {
@@ -66,8 +99,8 @@ export class NotesService {
     });
   }
 
-  async update(id: string, data: any, userId: string) {
-    const note = await this.findOne(id);
+  async update(id: string, data: any, userId: string, user?: any) {
+    const note = await this.findOne(id, user);
     if (note.authorUserId !== userId) {
       throw new ForbiddenException('Bu notu düzenleme yetkiniz yok');
     }
@@ -81,8 +114,8 @@ export class NotesService {
     });
   }
 
-  async remove(id: string, userId: string) {
-    const note = await this.findOne(id);
+  async remove(id: string, userId: string, user?: any) {
+    const note = await this.findOne(id, user);
     if (note.authorUserId !== userId) {
       throw new ForbiddenException('Bu notu silme yetkiniz yok');
     }

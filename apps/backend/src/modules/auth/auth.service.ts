@@ -179,7 +179,7 @@ export class AuthService {
 
       const owner = await this.prisma.user.findUnique({
         where: { id: storedToken.userId },
-        select: { id: true, email: true, status: true },
+        select: { id: true, email: true, status: true, tokenVersion: true },
       });
       if (!owner || owner.status !== 'active') {
         await this.prisma.refreshToken.update({
@@ -187,6 +187,14 @@ export class AuthService {
           data: { revokedAt: new Date() },
         });
         throw new UnauthorizedException('Hesabınız aktif değil');
+      }
+      const tokenTv = typeof payload?.tv === 'number' ? payload.tv : 0;
+      if (tokenTv !== (owner.tokenVersion ?? 0)) {
+        await this.prisma.refreshToken.update({
+          where: { id: storedToken.id },
+          data: { revokedAt: new Date() },
+        });
+        throw new UnauthorizedException('Oturum geçersiz');
       }
 
       const tokens = await this.generateTokens(owner.id, owner.email);
@@ -342,7 +350,11 @@ export class AuthService {
   }
 
   private async generateTokens(userId: string, email: string): Promise<AuthTokens> {
-    const payload = { sub: userId, email };
+    const row = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { tokenVersion: true },
+    });
+    const payload = { sub: userId, email, tv: row?.tokenVersion ?? 0 };
 
     const accessToken = await this.jwtService.signAsync(payload, {
       secret: this.config.get('JWT_SECRET'),
@@ -358,6 +370,31 @@ export class AuthService {
       accessToken,
       refreshToken,
     };
+  }
+
+  /** Pasif / şifre / tüm cihaz çıkış — eski JWT tv eşleşmez */
+  async bumpTokenVersion(userId: string): Promise<void> {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { tokenVersion: { increment: 1 } },
+    });
+  }
+
+  async logoutAll(userId: string): Promise<void> {
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: userId },
+        data: { tokenVersion: { increment: 1 } },
+      }),
+      this.prisma.refreshToken.updateMany({
+        where: { userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      }),
+      this.prisma.loginEmailChallenge.updateMany({
+        where: { userId, consumedAt: null },
+        data: { consumedAt: new Date() },
+      }),
+    ]);
   }
 
   private async saveRefreshToken(userId: string, token: string): Promise<void> {
@@ -497,19 +534,25 @@ export class AuthService {
 
     const hashedPassword = await hashPassword(assertNewPassword(newPassword));
 
-    await this.prisma.user.update({
-      where: { id: resetToken.userId },
-      data: {
-        passwordHash: hashedPassword,
-        mustChangePassword: false,
-        temporaryPasswordIssuedAt: null,
-      },
-    });
-
-    await this.prisma.passwordResetToken.update({
-      where: { id: resetToken.id },
-      data: { usedAt: new Date() },
-    });
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: resetToken.userId },
+        data: {
+          passwordHash: hashedPassword,
+          mustChangePassword: false,
+          temporaryPasswordIssuedAt: null,
+          tokenVersion: { increment: 1 },
+        },
+      }),
+      this.prisma.refreshToken.updateMany({
+        where: { userId: resetToken.userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      }),
+      this.prisma.passwordResetToken.update({
+        where: { id: resetToken.id },
+        data: { usedAt: new Date() },
+      }),
+    ]);
   }
 
   private async verifyCaptcha(token: string): Promise<boolean> {
@@ -681,13 +724,20 @@ export class AuthService {
     }
 
     const passwordHash = await hashPassword(assertNewPassword(newPassword));
-    await this.prisma.user.update({
-      where: { id: userId },
-      data: {
-        passwordHash,
-        mustChangePassword: false,
-        temporaryPasswordIssuedAt: null,
-      },
-    });
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: userId },
+        data: {
+          passwordHash,
+          mustChangePassword: false,
+          temporaryPasswordIssuedAt: null,
+          tokenVersion: { increment: 1 },
+        },
+      }),
+      this.prisma.refreshToken.updateMany({
+        where: { userId, revokedAt: null },
+        data: { revokedAt: new Date() },
+      }),
+    ]);
   }
 }

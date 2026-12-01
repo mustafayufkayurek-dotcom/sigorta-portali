@@ -95,7 +95,7 @@ export class AuthController {
   ) {}
 
   @Public()
-  @Throttle({ default: { limit: 20, ttl: 300000 } })
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('login')
   @ApiOperation({ summary: 'Kullanıcı girişi' })
   async login(
@@ -177,7 +177,7 @@ export class AuthController {
   }
 
   @Public()
-  @Throttle({ default: { limit: 10, ttl: 300000 } })
+  @Throttle({ default: { limit: 5, ttl: 60000 } })
   @Post('forgot-password')
   @ApiOperation({ summary: 'Şifre sıfırlama talebi' })
   async forgotPassword(@Body() dto: ForgotPasswordDto) {
@@ -227,6 +227,31 @@ export class AuthController {
     return {
       success: true,
       message: 'Çıkış yapıldı',
+    };
+  }
+
+  @ApiBearerAuth()
+  @Post('logout-all')
+  @ApiOperation({ summary: 'Tüm cihazlardan çıkış — tokenVersion artar' })
+  async logoutAll(
+    @CurrentUser() user: any,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const token = extractAccessToken(request) || '';
+    if (token) {
+      const decoded = this.jwtService.decode(token) as { exp?: number } | null;
+      const now = Math.floor(Date.now() / 1000);
+      const ttl = decoded?.exp ? decoded.exp - now : 0;
+      if (ttl > 0) {
+        await this.tokenBlacklistService.blacklist(token, ttl);
+      }
+    }
+    await this.authService.logoutAll(user.id);
+    clearAuthCookies(request, response);
+    return {
+      success: true,
+      message: 'Tüm oturumlar kapatıldı',
     };
   }
 

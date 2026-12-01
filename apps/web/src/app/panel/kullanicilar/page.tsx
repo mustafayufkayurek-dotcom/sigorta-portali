@@ -166,6 +166,7 @@ function CredentialSuccessPanel({
   description,
   email,
   temporaryPassword,
+  setPasswordUrl,
   mailMessage,
   invites,
   onClose,
@@ -174,15 +175,18 @@ function CredentialSuccessPanel({
   description: string;
   email?: string;
   temporaryPassword?: string;
+  setPasswordUrl?: string;
   mailMessage?: string;
-  invites?: Array<{ email: string; temporaryPassword: string; mailMessage?: string }>;
+  invites?: Array<{ email: string; temporaryPassword?: string; setPasswordUrl?: string; mailMessage?: string }>;
   onClose: () => void;
 }) {
   const rows = invites && invites.length > 0
     ? invites
-    : email && temporaryPassword
-      ? [{ email, temporaryPassword, mailMessage }]
-      : [];
+    : email && (temporaryPassword || setPasswordUrl)
+      ? [{ email, temporaryPassword, setPasswordUrl, mailMessage }]
+      : email
+        ? [{ email, mailMessage }]
+        : [];
 
   return (
     <div className="px-6 py-5 text-sm text-emerald-900">
@@ -197,7 +201,7 @@ function CredentialSuccessPanel({
           </div>
         </div>
         <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
-          Tek seferlik
+          {temporaryPassword || rows.some((r) => r.temporaryPassword) ? 'Tek seferlik' : 'Davet'}
         </span>
       </div>
 
@@ -210,8 +214,29 @@ function CredentialSuccessPanel({
                 <p className="mt-1 break-all font-medium text-slate-800">{row.email}</p>
               </div>
               <div>
-                <p className="text-xs font-semibold tracking-wide text-emerald-600">Geçici Şifre</p>
-                <TemporaryPasswordCopy value={row.temporaryPassword} />
+                {row.temporaryPassword ? (
+                  <>
+                    <p className="text-xs font-semibold tracking-wide text-emerald-600">Geçici Şifre</p>
+                    <TemporaryPasswordCopy value={row.temporaryPassword} />
+                  </>
+                ) : row.setPasswordUrl ? (
+                  <>
+                    <p className="text-xs font-semibold tracking-wide text-emerald-600">Şifre Belirleme</p>
+                    <a
+                      href={row.setPasswordUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1 inline-flex break-all text-sm font-semibold text-brand-700 underline"
+                    >
+                      Şifreni Belirle bağlantısı
+                    </a>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-xs font-semibold tracking-wide text-emerald-600">Şifre</p>
+                    <p className="mt-1 text-sm text-slate-700">Açık şifre yok — bağlantı e-postada.</p>
+                  </>
+                )}
               </div>
             </div>
             <p className={`mt-3 rounded-xl px-3 py-2 text-xs leading-5 ${
@@ -777,12 +802,14 @@ export default function KullanicilarPage() {
   const [inactiveDuplicateUser, setInactiveDuplicateUser] = useState<User | null>(null);
   const [createdCredential, setCreatedCredential] = useState<{
     email: string;
-    temporaryPassword: string;
+    temporaryPassword?: string;
+    setPasswordUrl?: string;
     mailMessage: string;
   } | null>(null);
   const [createdInvites, setCreatedInvites] = useState<Array<{
     email: string;
-    temporaryPassword: string;
+    temporaryPassword?: string;
+    setPasswordUrl?: string;
     mailMessage: string;
   }> | null>(null);
   const [bulkDeleting, setBulkDeleting] = useState(false);
@@ -2096,19 +2123,19 @@ export default function KullanicilarPage() {
         const response = await axios.post(`${API}/users`, payload, { headers: authHeader() });
         const created = response.data?.data;
         const mailMessage = created?.welcomeEmail?.message ?? 'Hoş geldin maili gönderimi denendi.';
-        const oneTimePassword = created?.temporaryPassword;
-        if (!oneTimePassword) {
-          setFormError('Kullanıcı oluşturuldu ancak geçici şifre oluşturma cevabında görüntülenemedi. Kabul testine devam etmeyin.');
-          await loadUsers();
-          return;
-        }
+        const mailFailed = created?.welcomeEmail?.sent === false
+          || String(mailMessage).toLowerCase().includes('gönderilemedi');
         const row = {
           email: created.email ?? payload.email,
-          temporaryPassword: oneTimePassword,
+          temporaryPassword: created?.temporaryPassword as string | undefined,
+          setPasswordUrl: created?.setPasswordUrl as string | undefined,
           mailMessage: created?.reinvited
             ? `${mailMessage} Pasif/arşiv kullanıcı yeniden açıldı.`
             : mailMessage,
         };
+        if (mailFailed && !row.setPasswordUrl && !row.temporaryPassword) {
+          setFormError(mailMessage || 'Hoş geldin e-postası gönderilemedi.');
+        }
         setCreatedInvites([row]);
         setCreatedCredential(row);
         setInactiveDuplicateUser(null);
@@ -2726,15 +2753,16 @@ export default function KullanicilarPage() {
               }
               description={
                 modal === 'edit'
-                  ? 'Kullanıcının rolü güncellendi ve yeni geçici şifre üretildi. Bu şifre yalnızca bir kez görüntülenir.'
+                  ? 'Kullanıcının rolü güncellendi. Açık şifre mailde yok; gerekirse şifre belirleme bağlantısı gösterilir.'
                   : formError && (createdInvites?.length ?? 0) > 0
                     ? formError
                     : (createdInvites?.length ?? 0) > 1
-                      ? 'Kullanıcılar oluşturuldu ve geçici şifreler üretildi. Bu şifreler yalnızca bir kez görüntülenir.'
-                      : 'Yeni kullanıcı oluşturuldu ve geçici şifre üretildi. Bu şifre yalnızca bir kez görüntülenir.'
+                      ? 'Kullanıcılar oluşturuldu. Şifre belirleme bağlantısı e-posta ile gider; açık şifre gönderilmez.'
+                      : 'Yeni kullanıcı oluşturuldu. Şifre belirleme bağlantısı e-posta ile gider; açık şifre gönderilmez.'
               }
               email={createdCredential.email}
               temporaryPassword={createdCredential.temporaryPassword}
+              setPasswordUrl={createdCredential.setPasswordUrl}
               mailMessage={createdCredential.mailMessage}
               invites={createdInvites ?? [createdCredential]}
               onClose={closeModal}

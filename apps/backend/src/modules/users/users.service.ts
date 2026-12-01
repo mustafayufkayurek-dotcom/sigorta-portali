@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '@/prisma/prisma.service';
@@ -9,7 +9,7 @@ import { buildAppPath } from '@/common/utils/app-url';
 import { normalizeEmailAddress } from '@/common/utils/normalize-email';
 import { applyTitleCase } from '@/common/utils/text-helpers';
 import { assertNewPassword, hashPassword, verifyPassword } from '@/common/security/password-hash';
-import { randomInt } from 'crypto';
+import { randomInt, randomUUID } from 'crypto';
 import {
   buildPlatformMailCopyNotice,
   isAssistanceCompanyRoleCode,
@@ -147,6 +147,8 @@ type InvitePortalContext = {
 
 @Injectable()
 export class UsersService {
+  private readonly logger = new Logger(UsersService.name);
+
   constructor(
     private prisma: PrismaService,
     private readonly auditLogsService: AuditLogsService,
@@ -373,10 +375,9 @@ export class UsersService {
       assistantCustomerIds,
     });
 
-    const temporaryPassword = typeof password === 'string' && password.trim().length > 0
-      ? assertNewPassword(password.trim())
-      : generateTemporaryPassword();
-    const hashedPassword = await hashPassword(temporaryPassword);
+    // Davet: açık şifre yok — rastgele hash + süreli «Şifreni Belirle» linki
+    const bootstrapPassword = generateTemporaryPassword(24);
+    const hashedPassword = await hashPassword(bootstrapPassword);
 
     const user = await this.prisma.$transaction(async (tx) => {
       const adjusterId = await this.resolveExpertAdjusterIdForInvite(tx, {
@@ -488,18 +489,19 @@ export class UsersService {
       insuranceCompanyIds: resolvedInsuranceCompanyIds,
       assistantCustomerIds,
     });
+    const setPassword = await this.issueInviteSetPasswordLink(result.id);
     const welcomeEmail = await this.sendWelcomeInviteEmail({
       email: normalizedEmail,
       firstName: result.firstName,
       lastName: result.lastName,
-      temporaryPassword,
+      setPasswordUrl: setPassword.url,
       roleCode: result.role?.code,
       organizationName,
     });
 
     return {
       ...result,
-      temporaryPassword,
+      setPasswordUrl: welcomeEmail.sent ? undefined : setPassword.url,
       welcomeEmail,
     };
   }
@@ -510,9 +512,7 @@ export class UsersService {
   ) {
     applyTitleCase(data, ['firstName', 'lastName', 'jobTitle']);
 
-    const temporaryPassword = typeof data.password === 'string' && data.password.trim().length > 0
-      ? assertNewPassword(data.password.trim())
-      : generateTemporaryPassword();
+    const bootstrapPassword = generateTemporaryPassword(24);
 
     const {
       password: _password,
@@ -551,7 +551,7 @@ export class UsersService {
       archivedEmail: null,
       archivedAt: null,
       status: 'active',
-      password: temporaryPassword,
+      password: bootstrapPassword,
       departmentMemberships,
       responsibilityAssignments,
       serviceAreas,
@@ -585,18 +585,19 @@ export class UsersService {
       assistantCustomerIds,
     });
 
+    const setPassword = await this.issueInviteSetPasswordLink(existingUser.id);
     const welcomeEmail = await this.sendWelcomeInviteEmail({
       email: restoreEmail,
       firstName: reactivated.firstName,
       lastName: reactivated.lastName,
-      temporaryPassword,
+      setPasswordUrl: setPassword.url,
       roleCode: reactivatedUser.role?.code,
       organizationName,
     });
 
     return {
       ...reactivated,
-      temporaryPassword,
+      setPasswordUrl: welcomeEmail.sent ? undefined : setPassword.url,
       welcomeEmail,
       reinvited: true,
     };
@@ -946,7 +947,7 @@ export class UsersService {
       firstName: string;
       lastName: string;
       jobTitle?: string | null;
-      temporaryPassword: string;
+      setPasswordUrl?: string;
       welcomeEmail?: { sent: boolean; message: string };
       reinvited?: boolean;
     }> = [];
@@ -977,7 +978,7 @@ export class UsersService {
         firstName: created.firstName,
         lastName: created.lastName,
         jobTitle: created.jobTitle ?? jobTitle,
-        temporaryPassword: created.temporaryPassword,
+        setPasswordUrl: 'setPasswordUrl' in created ? created.setPasswordUrl : undefined,
         welcomeEmail: created.welcomeEmail,
         reinvited: 'reinvited' in created ? created.reinvited : undefined,
       });
@@ -1107,11 +1108,29 @@ export class UsersService {
       }));
   }
 
+  /** Davet / hoş geldin: süreli şifre belirleme linki (açık şifre yok). */
+  private async issueInviteSetPasswordLink(userId: string): Promise<{ token: string; url: string }> {
+    await this.prisma.passwordResetToken.updateMany({
+      where: { userId, usedAt: null },
+      data: { usedAt: new Date() },
+    });
+    const token = randomUUID();
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+    await this.prisma.passwordResetToken.create({
+      data: { userId, token, expiresAt },
+    });
+    const url = buildAppPath(
+      this.config,
+      `/giris/sifre-sifirla?token=${encodeURIComponent(token)}`,
+    );
+    return { token, url };
+  }
+
   private async sendWelcomeInviteEmail(params: {
     email: string;
     firstName: string;
     lastName: string;
-    temporaryPassword: string;
+    setPasswordUrl: string;
     roleCode?: string | null;
     organizationName?: string | null;
   }): Promise<{ sent: boolean; message: string }> {
@@ -1144,7 +1163,7 @@ export class UsersService {
       portalUrl: loginUrl,
       guideUrl: buildAppPath(this.config, this.guidePathForWelcomeRole(role)),
       accountEmail: params.email,
-      temporaryPassword: params.temporaryPassword,
+      setPasswordUrl: params.setPasswordUrl,
       forcePasswordChange: true,
     }, leadAdmin
       ? {
@@ -1156,17 +1175,20 @@ export class UsersService {
       : undefined);
 
     if (!result.sent) {
+      this.logger.error(
+        `Hoş geldin e-postası gönderilemedi → ${params.email} | ${result.errorMsg ?? 'bilinmeyen'}`,
+      );
       return {
         sent: false,
         message: result.errorMsg
-          ? `Hoş geldin e-postası gönderilemedi: ${result.errorMsg} Geçici şifreyi kullanıcıya manuel iletin.`
-          : 'Hoş geldin e-postası gönderilemedi. Geçici şifreyi kullanıcıya manuel iletin.',
+          ? `Hoş geldin e-postası gönderilemedi: ${result.errorMsg} Şifre belirleme bağlantısını kullanıcıya manuel iletin.`
+          : 'Hoş geldin e-postası gönderilemedi. Şifre belirleme bağlantısını kullanıcıya manuel iletin.',
       };
     }
 
     return {
       sent: true,
-      message: 'Hoş geldin e-postası gönderildi.',
+      message: 'Hoş geldin e-postası gönderildi. Kullanıcı şifresini bağlantıdan belirleyecek.',
     };
   }
 
@@ -1255,6 +1277,9 @@ export class UsersService {
     const nextStatus = String(updateData.status ?? user.status ?? '');
     const closingAccount = !isInactiveUserStatus(user.status) && isInactiveUserStatus(nextStatus);
     const shouldRevokeSessions = Boolean(password) || roleChanged || closingAccount;
+    if (shouldRevokeSessions) {
+      updateData.tokenVersion = { increment: 1 };
+    }
     const hasNestedUpdates =
       Array.isArray(departmentMemberships) ||
       Array.isArray(responsibilityAssignments) ||
@@ -1576,6 +1601,7 @@ export class UsersService {
           passwordHash,
           mustChangePassword: true,
           temporaryPasswordIssuedAt: issuedAt,
+          tokenVersion: { increment: 1 },
         },
       });
       await tx.refreshToken.updateMany({
