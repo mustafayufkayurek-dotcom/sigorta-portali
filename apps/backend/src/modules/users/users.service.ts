@@ -346,7 +346,7 @@ export class UsersService {
     applyTitleCase(data, ['firstName', 'lastName', 'jobTitle']);
 
     const {
-      password,
+      password: _password,
       departmentMemberships,
       responsibilityAssignments,
       serviceAreas,
