@@ -778,7 +778,14 @@ export function StepSupplier() {
     recordWhatsAppContact,
   } = usePlanner();
   const [assignWarn, setAssignWarn] = useState('');
+  const [supplierQuery, setSupplierQuery] = useState('');
   const inspectorVendorId = assignedInspectorId || claim.preAssignedInspectorId || null;
+  const supplierNeedle = supplierQuery.trim().toLocaleLowerCase('tr-TR');
+  const visibleSuppliers = claim.suppliers.filter((s) => {
+    if (assigned.includes(s.id)) return true;
+    if (!supplierNeedle) return true;
+    return s.name.toLocaleLowerCase('tr-TR').includes(supplierNeedle);
+  });
 
   const assignedRows = useMemo(
     () => claim.suppliers.filter((s) => assigned.includes(s.id)),
@@ -882,7 +889,20 @@ export function StepSupplier() {
           {sub === 'kayitli' ? (
             <div className="space-y-2">
               <p className="text-[11px] font-semibold text-slate-700">Önerilen Tedarikçiler</p>
-              {claim.suppliers.map((s) => {
+              <input
+                type="search"
+                value={supplierQuery}
+                onChange={(e) => setSupplierQuery(e.target.value)}
+                placeholder="Örn. tedarikçi adı"
+                aria-label="Tedarikçi Ara"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400"
+              />
+              {visibleSuppliers.length === 0 ? (
+                <p className="text-[11px] text-slate-500">
+                  Bu isimde tedarikçi yok. Kayıt Tedarikçiler ekranından açılır; bölge eşleşince burada durur.
+                </p>
+              ) : null}
+              {visibleSuppliers.map((s) => {
                 const isOn = assigned.includes(s.id);
                 const isInspector = Boolean(inspectorVendorId && s.id === inspectorVendorId);
                 return (

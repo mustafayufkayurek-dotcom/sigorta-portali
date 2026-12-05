@@ -4934,23 +4934,24 @@ export class ClaimFilesService {
 
     const vendorSelect = {
       id: true, name: true, type: true, phone: true, email: true, authorizedPhone: true,
-      city: true, district: true, category: true, canActAsInspector: true,
+      city: true, district: true, category: true, canActAsInspector: true, createdAt: true,
       serviceAreas: { include: { province: true, district: true } },
     } as const;
 
+    // Ada göre ilk 100 kesilmez: yeni kayıt (createdAt) pencerede kalır.
     let vendors = await this.prisma.vendor.findMany({
       where,
       select: vendorSelect,
-      take: 100,
-      orderBy: { name: 'asc' },
+      take: 500,
+      orderBy: { createdAt: 'desc' },
     });
 
     if (vendors.length === 0 && purpose !== 'inspector') {
       vendors = await this.prisma.vendor.findMany({
         where: buildSupplierFallbackWhere(['hasar', 'her_ikisi']),
         select: vendorSelect,
-        take: 100,
-        orderBy: { name: 'asc' },
+        take: 500,
+        orderBy: { createdAt: 'desc' },
       });
     }
 

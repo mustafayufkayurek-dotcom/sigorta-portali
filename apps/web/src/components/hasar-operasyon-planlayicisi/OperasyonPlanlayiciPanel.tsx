@@ -569,21 +569,26 @@ export function OperasyonPlanlayiciPanel({
           ...staffList,
           ...vendorInspectors.filter((v) => !staffList.some((s) => s.id === v.id)),
         ];
-        const vendorList: PlannerSupplier[] = Array.isArray(vendorRaw)
-          ? vendorRaw.slice(0, 12).map((v: any) => ({
-              id: v.id,
-              name: v.name ?? v.companyName ?? 'Tedarikçi',
-              serviceGroup:
-                (v.workGroups ?? [])
-                  .map((w: { name?: string }) => w.name)
-                  .filter(Boolean)
-                  .join(', ') || 'Hizmet',
-              place: [v.district, v.city].filter(Boolean).join(' / ') || '—',
-              rating: v.rating != null ? String(v.rating) : '—',
-              avail: 'Müsait' as const,
-              phone: v.phone ?? undefined,
-            }))
-          : [];
+        const vendorRows = Array.isArray(vendorRaw) ? [...vendorRaw] : [];
+        vendorRows.sort((a: { createdAt?: string; name?: string }, b: { createdAt?: string; name?: string }) => {
+          const aTime = Date.parse(a.createdAt ?? '') || 0;
+          const bTime = Date.parse(b.createdAt ?? '') || 0;
+          if (aTime !== bTime) return bTime - aTime;
+          return String(a.name ?? '').localeCompare(String(b.name ?? ''), 'tr');
+        });
+        const vendorList: PlannerSupplier[] = vendorRows.map((v: any) => ({
+          id: v.id,
+          name: v.name ?? v.companyName ?? 'Tedarikçi',
+          serviceGroup:
+            (v.workGroups ?? [])
+              .map((w: { name?: string }) => w.name)
+              .filter(Boolean)
+              .join(', ') || 'Hizmet',
+          place: [v.district, v.city].filter(Boolean).join(' / ') || '—',
+          rating: v.rating != null ? String(v.rating) : '—',
+          avail: 'Müsait' as const,
+          phone: v.phone ?? undefined,
+        }));
 
         const liveFile = claimRes.data?.data ?? claimRes.data ?? claimFileRef.current;
         const next = mapLiveSnapshot(
