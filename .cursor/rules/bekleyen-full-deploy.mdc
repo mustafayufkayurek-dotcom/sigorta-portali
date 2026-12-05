@@ -1,11 +1,11 @@
 ---
-description: Canlı web v742 / backend v742
+description: Canlı web v743 / backend v743
 alwaysApply: true
 ---
 
 # Canlı (05.12.2026)
 
-Canlı: web **v742** · backend **v742**. Geri alma: web **v741** / backend **v741**.
+Canlı: web **v743** · backend **v743**. Geri alma: web **v742** / backend **v742**.
 
 Her alımda üç önlem birlikte:
 
@@ -17,14 +17,14 @@ Alım yalnız Mustafa «canlıya al» deyince.
 
 ## Alınan
 
+**v743 (full):** Tedarikçi Kaldır ve Değiştir dosyadan düşer; yenileyince geri gelmez. Rapor iş grubu tedarikçi kartındaki grupla uyuşmasa da hakedişte durur. Eski alım veritabanı kopyasından son 10 kalır; günlük yedek ve fotoğraf arşivi durur. Kilit smoke listesinde. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v742** / backend **v742**.
+
 **v742 (full):** Yeni tedarikçi seçim listesinde durur — alfabetik 12’lik kesme kalktı, yeni kayıt en üstte, ada göre arama. Kilit smoke listesinde. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v741** / backend **v741**.
 
 **v741 (full):** Sentry KVKK maskeleme (`[REDACTED]`, DSN kapalı) + tasarım Tur-2 (raporlar/ayarlar/carilerim `dark:` temizliği, müşteri/tedarikçi kabuk, Yönetim Dashboard brand). Kilitler smoke listesinde. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v740** / backend **v740**.
-
-**v740 (full):** Güvenlik kalkanı — login/forgot 5/dk, `tokenVersion` oturum iptali, davet «Şifreni Belirle» (açık şifre yok), not/scope+path kilitleri, mail sessiz-başarı yasağı. Kilitler smoke listesinde. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v739** / backend **v739**.
 
 ## Sırada (henüz alınmadı — yalnız «canlıya al» deyince)
 
 *(boş)*
 
-Canlı web **v742** · backend **v742**.
+Canlı web **v743** · backend **v743**.

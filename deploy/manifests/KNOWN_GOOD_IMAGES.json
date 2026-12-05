@@ -1,17 +1,17 @@
 {
   "updatedAt": "2026-12-05",
-  "label": "v742-tedarikci-liste",
-  "description": "v742 full: yeni tedarikçi seçim listesinde durur (12’lik alfabetik kesme kalktı, yeni kayıt üstte, ada göre arama). Geri alma web v741 / backend v741.",
+  "label": "v743-tedarikci-kaldir-hakedis",
+  "description": "v743 full: tedarikçi kaldırma kayda geçer; rapor iş grubu hakedişte durur. Geri alma web v742 / backend v742.",
   "composeProject": "sigorta-hasar-sistemi",
   "remoteHost": "94.138.216.18",
   "remoteAppDir": "/opt/app",
   "images": {
-    "backend": "app-backend:dalga2-agreement-hr-01-v742-amd64",
-    "web": "sigorta-web:dalga2-agreement-hr-01-v742-amd64"
+    "backend": "app-backend:dalga2-agreement-hr-01-v743-amd64",
+    "web": "sigorta-web:dalga2-agreement-hr-01-v743-amd64"
   },
   "rollbackImages": {
-    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v741-amd64",
-    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v741-amd64"
+    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v742-amd64",
+    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v742-amd64"
   },
   "mustPassSmokeRoutes": [
     "/giris",
