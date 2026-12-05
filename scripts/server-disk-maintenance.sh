@@ -27,15 +27,20 @@ find "$APP_DIR/backups" /var/backups/meridyen -name '*.sql.gz' -size -10k -delet
 find "$APP_DIR" -maxdepth 1 -name 'sigorta-web-*.tar.gz' -mtime +14 -delete 2>/dev/null || true
 find "$APP_DIR" -maxdepth 1 -name 'sigorta-web-*.tar' -mtime +14 -delete 2>/dev/null || true
 
-# 30 günden eski yedekleri tutma (son 10 dosya kalır)
-if [ -d "$APP_DIR/backups" ]; then
-  mapfile -t _pre_backups < <(ls -1t "$APP_DIR"/backups/pre_*.sql.gz 2>/dev/null || true)
+# Alım öncesi veritabanı kopyası (pre_) birikir. Günlük backup_ ve uploads arşivi durur.
+# Son 10 pre_ kalır; daha eskiler silinir. İki yer aynı kapıdadır.
+trim_pre_sql() {
+  local dir="$1"
+  [ -d "$dir" ] || return 0
+  mapfile -t _pre_backups < <(ls -1t "$dir"/pre_*.sql.gz 2>/dev/null || true)
   if [ "${#_pre_backups[@]}" -gt 10 ]; then
     for _old_backup in "${_pre_backups[@]:10}"; do
       rm -f "$_old_backup"
     done
   fi
-fi
+}
+trim_pre_sql "$APP_DIR/backups"
+trim_pre_sql /var/backups/meridyen
 
 log "=== Korunan Docker image'lar (manifest + çalışan container) ==="
 PROTECTED_IMAGES=()

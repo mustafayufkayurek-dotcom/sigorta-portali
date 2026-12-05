@@ -56,8 +56,10 @@ describe('alım disk kapısı LOCK', () => {
     assert.match(src, /PROTECTED_IMAGES\[@\]/);
     assert.match(src, /RUNNING_IMAGES/);
     assert.match(src, /docker rmi "\$img"/);
+    assert.match(src, /trim_pre_sql \/var\/backups\/meridyen/);
     assert.doesNotMatch(src, /^docker image prune -af/m);
     assert.doesNotMatch(src, /rm -rf[^\n]*uploads/);
+    assert.doesNotMatch(src, /uploads_\*\.tar\.gz/);
   });
 
   it('canlı alım kapısında durur', () => {
