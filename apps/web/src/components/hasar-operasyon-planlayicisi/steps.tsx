@@ -770,6 +770,7 @@ export function StepSupplier() {
     claim,
     assignedSupplierIds: assigned,
     setAssignedSupplierIds: setAssigned,
+    removeAssignedSupplier,
     assignedInspectorId,
     supplierTasks: tasks,
     setSupplierTasks: setTasks,
@@ -791,6 +792,11 @@ export function StepSupplier() {
     () => claim.suppliers.filter((s) => assigned.includes(s.id)),
     [assigned, claim.suppliers],
   );
+  const dropSupplier = (vendorId: string) => {
+    void removeAssignedSupplier(vendorId).then((result) => {
+      setAssignWarn(result.ok ? '' : result.message);
+    });
+  };
 
   return (
     <div className="mt-3 space-y-3">
@@ -937,10 +943,10 @@ export function StepSupplier() {
                         </Btn>
                       ) : isOn ? (
                         <>
-                          <Btn tone="secondary" onClick={() => setAssigned((a) => a.filter((x) => x !== s.id))}>
+                          <Btn tone="secondary" onClick={() => { void dropSupplier(s.id); }}>
                             Değiştir
                           </Btn>
-                          <Btn tone="danger" onClick={() => setAssigned((a) => a.filter((x) => x !== s.id))}>
+                          <Btn tone="danger" onClick={() => { void dropSupplier(s.id); }}>
                             Kaldır
                           </Btn>
                         </>

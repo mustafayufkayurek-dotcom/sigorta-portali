@@ -65,6 +65,7 @@ type PlannerDraft = {
   setAssignedInspectorId: (v: string | null) => void;
   assignedSupplierIds: string[];
   setAssignedSupplierIds: (v: string[] | ((prev: string[]) => string[])) => void;
+  removeAssignedSupplier: (vendorId: string) => Promise<{ ok: boolean; message: string }>;
   supplierTasks: Record<string, string>;
   setSupplierTasks: (
     v: Record<string, string> | ((prev: Record<string, string>) => Record<string, string>),
@@ -551,15 +552,30 @@ export function PlannerProvider({
               const t = (supplierTasks[id] || '').trim();
               if (t) supplierNotes[id] = t;
             }
-            await axios.post(
-              `${API}/claim-files/${claimId}/assign-supplier`,
-              {
-                supplierIds: ids,
-                supplierNotes,
-                note: Object.values(supplierNotes).join(' | ') || undefined,
-              },
-              { headers: authHeader(), timeout: UI_ACTION_TIMEOUT_MS },
+            const removed = claim.preAssignedSupplierIds.filter(
+              (id) => id && id !== assignedInspectorId && !ids.includes(id),
             );
+            for (const vendorId of removed) {
+              try {
+                await axios.delete(
+                  `${API}/claim-files/${claimId}/suppliers/${vendorId}`,
+                  { headers: authHeader(), timeout: UI_ACTION_TIMEOUT_MS },
+                );
+              } catch (error: unknown) {
+                if (!(axios.isAxiosError(error) && error.response?.status === 404)) throw error;
+              }
+            }
+            if (ids.length > 0) {
+              await axios.post(
+                `${API}/claim-files/${claimId}/assign-supplier`,
+                {
+                  supplierIds: ids,
+                  supplierNotes,
+                  note: Object.values(supplierNotes).join(' | ') || undefined,
+                },
+                { headers: authHeader(), timeout: UI_ACTION_TIMEOUT_MS },
+              );
+            }
             await refreshClaim();
             if (assignedInspectorId && assignedSupplierIds.includes(assignedInspectorId)) {
               return {
@@ -874,6 +890,38 @@ export function PlannerProvider({
     [mode, claimId, canEdit, refreshClaim, setClaim, claim.kapanisButce],
   );
 
+  const removeAssignedSupplier = useCallback(
+    async (vendorId: string) => {
+      const dropLocal = () => setAssignedSupplierIds((current) => current.filter((id) => id !== vendorId));
+      if (mode === 'preview' || !claimId) {
+        dropLocal();
+        return { ok: true, message: 'Tedarikçi dosyadan kaldırıldı.' };
+      }
+      if (!canEdit) return { ok: false, message: 'Bu işlem için yetkiniz yok.' };
+      const persisted = claim.preAssignedSupplierIds.includes(vendorId);
+      if (!persisted) {
+        dropLocal();
+        return { ok: true, message: 'Tedarikçi dosyadan kaldırıldı.' };
+      }
+      try {
+        await axios.delete(
+          `${API}/claim-files/${claimId}/suppliers/${vendorId}`,
+          { headers: authHeader(), timeout: UI_ACTION_TIMEOUT_MS },
+        );
+        dropLocal();
+        await refreshClaim();
+        return { ok: true, message: 'Tedarikçi dosyadan kaldırıldı.' };
+      } catch (error: unknown) {
+        if (axios.isAxiosError(error) && error.response?.status === 404) {
+          dropLocal();
+          return { ok: true, message: 'Tedarikçi dosyadan kaldırıldı.' };
+        }
+        return { ok: false, message: getApiErrorMessage(error, 'Tedarikçi kaldırılamadı.') };
+      }
+    },
+    [mode, claimId, canEdit, claim.preAssignedSupplierIds, refreshClaim],
+  );
+
   const value: PlannerDraft = {
     mode,
     canEdit,
@@ -892,6 +940,7 @@ export function PlannerProvider({
     setAssignedInspectorId,
     assignedSupplierIds,
     setAssignedSupplierIds,
+    removeAssignedSupplier,
     supplierTasks,
     setSupplierTasks,
     waRecipientType,

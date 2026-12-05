@@ -22,6 +22,13 @@ describe('hasar tedarikçi seçim listesi LOCK', () => {
     assert.match(panel, /createdAt/);
     assert.match(steps, /Tedarikçi Ara/);
     assert.match(steps, /visibleSuppliers/);
+    assert.match(steps, /removeAssignedSupplier\(vendorId\)/);
+    assert.doesNotMatch(steps, /setAssigned\(\(a\) => a\.filter/);
+    const planner = read(
+      'apps/web/src/components/hasar-operasyon-planlayicisi/planner-context.tsx',
+    );
+    assert.match(planner, /\/suppliers\/\$\{vendorId\}/);
+    assert.match(planner, /preAssignedSupplierIds\.filter/);
   });
 
   it('yakın tedarikçi sorgusu ada göre ilk 100’de kesilmez; yeni kayıt pencerededir', () => {

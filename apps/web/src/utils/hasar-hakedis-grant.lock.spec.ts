@@ -185,6 +185,28 @@ describe('hasar hakediş maliyeti LOCK', () => {
     assert.equal(rows[0]?.amount, 12500);
   });
 
+  it('tedarikçi grubu raporla uyuşmazsa rapor iş grubu durur', () => {
+    const rows = buildHasarHakedisSecimSatirlari({
+      lines: [{
+        key: 'su',
+        workGroupId: 'su',
+        label: 'Dahili Su İşleri',
+        amount: 15000,
+        details: [],
+      }],
+      suppliers: [{
+        id: 'bkc',
+        name: 'Bkc Temizlik',
+        paymentDueDays: 15,
+        workGroups: [{ id: 'tem', name: 'Temizlik' }, { id: 'nak', name: 'Nakliye' }],
+      }],
+    });
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0]?.vendorId, 'bkc');
+    assert.equal(rows[0]?.workGroupLabel, 'Dahili Su İşleri');
+    assert.equal(rows[0]?.amount, 15000);
+  });
+
   it('boyacı ayrı iş grubu satırı olur', () => {
     const rows = buildHasarHakedisSecimSatirlari({
       lines: [

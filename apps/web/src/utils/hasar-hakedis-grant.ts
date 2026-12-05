@@ -504,6 +504,7 @@ export function buildHasarHakedisSecimSatirlari(source: {
       });
       continue;
     }
+    const before = rows.length;
     for (const group of real) {
       const matched = lineForWorkGroup(source.lines, group.id, group.name);
       const amount = matched?.amount ?? (real.length === 1 ? (fallback?.amount ?? 0) : 0);
@@ -518,6 +519,21 @@ export function buildHasarHakedisSecimSatirlari(source: {
         amount,
         jobs: jobsFromLine(matched ?? (real.length === 1 ? fallback : null)),
       });
+    }
+    if (rows.length === before) {
+      const groupLines = source.lines.filter((line) => line.workGroupId && line.amount > 0);
+      for (const line of groupLines) {
+        rows.push({
+          key: `${supplier.id}:${line.key}`,
+          workGroupId: line.workGroupId,
+          workGroupLabel: line.label,
+          vendorId: supplier.id,
+          vendorName: supplier.name,
+          paymentDueDays: supplier.paymentDueDays ?? null,
+          amount: line.amount,
+          jobs: jobsFromLine(line),
+        });
+      }
     }
   }
   return rows;
