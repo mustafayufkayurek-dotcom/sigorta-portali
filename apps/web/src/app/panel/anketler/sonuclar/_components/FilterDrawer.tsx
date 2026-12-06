@@ -99,16 +99,7 @@ export function FilterDrawer({
             </div>
           </Field>
 
-          <Field label="Departman" hint="Veri alanı henüz bağlı değil.">
-            <input
-              className={inputCls}
-              value={draft.department}
-              onChange={(e) => onChange({ ...draft, department: e.target.value })}
-              placeholder="Tümü"
-            />
-          </Field>
-
-          <Field label="Sigorta Şirketi" hint="API üzerinden uygulanır.">
+          <Field label="Sigorta Şirketi">
             <select
               className={selectCls}
               value={draft.insuranceCompanyId || ''}
@@ -123,42 +114,6 @@ export function FilterDrawer({
                 </option>
               ))}
             </select>
-          </Field>
-
-          <Field label="Eksper Ofisi" hint="Veri alanı henüz bağlı değil.">
-            <input
-              className={inputCls}
-              value={draft.expertOffice}
-              onChange={(e) => onChange({ ...draft, expertOffice: e.target.value })}
-              placeholder="Tümü"
-            />
-          </Field>
-
-          <Field label="Personel" hint="Veri alanı henüz bağlı değil.">
-            <input
-              className={inputCls}
-              value={draft.staff}
-              onChange={(e) => onChange({ ...draft, staff: e.target.value })}
-              placeholder="Tümü"
-            />
-          </Field>
-
-          <Field label="Tedarikçi" hint="Veri alanı henüz bağlı değil.">
-            <input
-              className={inputCls}
-              value={draft.vendor}
-              onChange={(e) => onChange({ ...draft, vendor: e.target.value })}
-              placeholder="Tümü"
-            />
-          </Field>
-
-          <Field label="Hasar Türü" hint="Veri alanı henüz bağlı değil.">
-            <input
-              className={inputCls}
-              value={draft.damageType}
-              onChange={(e) => onChange({ ...draft, damageType: e.target.value })}
-              placeholder="Tümü"
-            />
           </Field>
 
           <Field label="Acil Yardım / Hasar">
@@ -204,42 +159,6 @@ export function FilterDrawer({
                   onChange({
                     ...draft,
                     scoreMax: e.target.value === '' ? null : Number(e.target.value),
-                  })
-                }
-              />
-            </div>
-          </Field>
-
-          <Field
-            label="NPS Aralığı"
-            hint="0–10 NPS skoru tanımlı değil; bu filtre sonuç döndürmez."
-          >
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="number"
-                min={-100}
-                max={100}
-                className={inputCls}
-                placeholder="Min"
-                value={draft.npsMin ?? ''}
-                onChange={(e) =>
-                  onChange({
-                    ...draft,
-                    npsMin: e.target.value === '' ? null : Number(e.target.value),
-                  })
-                }
-              />
-              <input
-                type="number"
-                min={-100}
-                max={100}
-                className={inputCls}
-                placeholder="Max"
-                value={draft.npsMax ?? ''}
-                onChange={(e) =>
-                  onChange({
-                    ...draft,
-                    npsMax: e.target.value === '' ? null : Number(e.target.value),
                   })
                 }
               />

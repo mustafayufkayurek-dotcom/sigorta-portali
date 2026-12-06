@@ -74,14 +74,12 @@ export function inboxReplyRecipientDraft(input: {
   ccAddresses?: string[] | null;
 }): { to: string[]; cc: string[] } {
   const from = String(input.fromAddress ?? '').trim();
-  const to = filterSoftwareMailboxRecipients(
-    input.mode === 'replyAll' ? [from, ...(input.toAddresses ?? [])] : [from],
-  );
+  const keep = (addresses: Array<string | null | undefined>) =>
+    filterSoftwareMailboxRecipients(addresses).filter((addr) => !isMeridyenInternalMailbox(addr));
+  const to = keep(input.mode === 'replyAll' ? [from, ...(input.toAddresses ?? [])] : [from]);
   if (input.mode !== 'replyAll') return { to, cc: [] };
   const toKeys = new Set(to.map((addr) => foldMailboxAddress(addr)));
-  const cc = filterSoftwareMailboxRecipients(input.ccAddresses ?? []).filter(
-    (addr) => !toKeys.has(foldMailboxAddress(addr)),
-  );
+  const cc = keep(input.ccAddresses ?? []).filter((addr) => !toKeys.has(foldMailboxAddress(addr)));
   return { to, cc };
 }
 

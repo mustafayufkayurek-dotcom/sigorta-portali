@@ -7,7 +7,7 @@ import { useApiQuery, useApiMutation } from '@/hooks/useApi';
 import { usePanelRoleCode } from '@/hooks/usePanelRole';
 import { useToast } from '@/contexts/ToastContext';
 import { isoToTrDateDisplay } from '@/utils/tr-date-input';
-import { apiClient, getBaseUrl } from '@/lib/api-client';
+import { ApiError, apiClient, getBaseUrl } from '@/lib/api-client';
 import { withUiActionTimeout } from '@/utils/ui-action-timeout';
 import { getAccessToken } from '@/utils/auth-session';
 import { AttendanceCalendar } from '@/components/hr/AttendanceCalendar';
@@ -529,6 +529,38 @@ export default function PersonelOzlukPage() {
       return;
     }
     try {
+      if (payload.leaveId) {
+        await apiClient.patch(`hr/leave-requests/${payload.leaveId}`, {
+          leaveType: payload.leaveType,
+          startDate: payload.startDate,
+          endDate: payload.endDate,
+          reason: payload.reason,
+        });
+        showToast('success', 'İzin Talebi Güncellendi');
+        await queryClient.invalidateQueries({ queryKey: ['hr-leaves'] });
+        await queryClient.invalidateQueries({ queryKey: ['hr-leaves-all'] });
+        await queryClient.invalidateQueries({ queryKey: ['hr-summary'] });
+        await queryClient.invalidateQueries({ queryKey: ['hr-pending-approval'] });
+        if (payload.documentFile) {
+          try {
+            const fd = new FormData();
+            fd.append('file', payload.documentFile);
+            fd.append('entityType', 'hr_leave_request');
+            fd.append('entityId', payload.leaveId);
+            const token = getAccessToken();
+            const res = await fetch(`${getBaseUrl().replace(/\/$/, '')}/entity-documents`, {
+              method: 'POST',
+              headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+              body: fd,
+            });
+            if (!res.ok) throw new Error('upload failed');
+            showToast('success', 'İzin Evrakı Yüklendi');
+          } catch {
+            showToast('warning', 'Talep Güncellendi; Evrak Yüklenemedi — Listeden Ataç İle Tekrar Yükleyin');
+          }
+        }
+        return;
+      }
       const created = await createLeave.mutateAsync({
         leaveType: payload.leaveType,
         startDate: payload.startDate,
@@ -557,8 +589,10 @@ export default function PersonelOzlukPage() {
           );
         }
       }
-    } catch {
-      /* toast from mutation onError */
+    } catch (err) {
+      if (!payload.leaveId) return;
+      const message = err instanceof ApiError ? err.message : 'İzin Talebi Güncellenemedi';
+      showToast('error', message);
     }
   };
 

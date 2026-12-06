@@ -396,6 +396,18 @@ export class HrController {
     return { data };
   }
 
+  @Patch('leave-requests/:id')
+  @RequirePlatformModule(PLATFORM_MODULE_CODES.PERSONNEL)
+  @RequirePermissions('hr.leave.request', 'hr.view')
+  async updateLeaveRequest(
+    @CurrentUser() user: { id: string },
+    @Param('id') id: string,
+    @Body() dto: CreateLeaveRequestDto,
+  ) {
+    const data = await this.hrService.updateOwnLeaveRequest(user, id, dto);
+    return { data };
+  }
+
   @Patch('leave-requests/:id/submit')
   @RequirePlatformModule(PLATFORM_MODULE_CODES.PERSONNEL)
   @RequirePermissions('hr.leave.request', 'hr.view')

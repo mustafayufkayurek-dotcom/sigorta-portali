@@ -1920,6 +1920,65 @@ export class HrService {
     return request;
   }
 
+  async updateOwnLeaveRequest(user: AuthUser, id: string, dto: CreateLeaveRequestDto) {
+    await this.assertValidLeaveType(dto.leaveType);
+    const profile = await this.profileForOwnAttendance(user);
+    const request = await this.prisma.hrLeaveRequest.findFirst({
+      where: { id, employeeProfileId: profile.id },
+    });
+    if (!request) throw new NotFoundException('İzin talebi bulunamadı');
+    if (request.status !== HR_LEAVE_STATUS.PENDING && request.status !== HR_LEAVE_STATUS.DRAFT) {
+      throw new BadRequestException('Yalnızca onay bekleyen talep düzenlenir');
+    }
+    const startDate = this.toDateOnly(dto.startDate);
+    const endDate = this.toDateOnly(dto.endDate);
+    if (endDate < startDate) {
+      throw new BadRequestException('Bitiş tarihi başlangıçtan önce olamaz');
+    }
+    const dayCount = this.countCalendarDays(startDate, endDate);
+    if (
+      request.status === HR_LEAVE_STATUS.PENDING
+      && request.leaveType === HR_LEAVE_TYPE.ANNUAL
+      && request.dayCount
+    ) {
+      await this.shiftAnnualPending(
+        profile.id,
+        profile.hireDate,
+        request.startDate.getUTCFullYear(),
+        -request.dayCount,
+      );
+    }
+    const updated = await this.prisma.hrLeaveRequest.update({
+      where: { id },
+      data: {
+        leaveType: dto.leaveType,
+        startDate,
+        endDate,
+        dayCount,
+        reason: dto.reason,
+      },
+    });
+    if (request.status === HR_LEAVE_STATUS.PENDING && dto.leaveType === HR_LEAVE_TYPE.ANNUAL) {
+      await this.shiftAnnualPending(profile.id, profile.hireDate, startDate.getUTCFullYear(), dayCount);
+    }
+    return updated;
+  }
+
+  private async shiftAnnualPending(
+    employeeProfileId: string,
+    hireDate: Date | null | undefined,
+    year: number,
+    delta: number,
+  ) {
+    if (!delta) return;
+    const balance = await this.ensureAnnualBalance(employeeProfileId, year, hireDate);
+    const current = Number(balance.pendingDays ?? 0);
+    await this.prisma.hrLeaveBalance.update({
+      where: { id: balance.id },
+      data: { pendingDays: Math.max(0, current + delta) },
+    });
+  }
+
   async submitLeaveRequest(user: AuthUser, id: string) {
     const profile = await this.profileForOwnAttendance(user);
     const request = await this.prisma.hrLeaveRequest.findFirst({

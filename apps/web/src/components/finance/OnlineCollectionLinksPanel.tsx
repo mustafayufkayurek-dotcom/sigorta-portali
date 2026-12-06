@@ -69,6 +69,7 @@ export function OnlineCollectionLinksPanel({
   const { showToast } = useToast();
   const { confirm, dialog } = usePanelConfirm();
   const [links, setLinks] = useState<CollectionLink[]>([]);
+  const [collectionEnabled, setCollectionEnabled] = useState(true);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -84,7 +85,10 @@ export function OnlineCollectionLinksPanel({
     setLoading(true);
     axios
       .get(`${API}/claim-files/${claimFileId}/collection-links`, { headers: authHeader() })
-      .then((r) => setLinks(r.data.data ?? []))
+      .then((r) => {
+        setLinks(r.data.data ?? []);
+        setCollectionEnabled(r.data.meta?.collectionEnabled !== false);
+      })
       .catch(() => setLinks([]))
       .finally(() => setLoading(false));
   }, [claimFileId]);
@@ -166,21 +170,29 @@ export function OnlineCollectionLinksPanel({
     <FinansPanelCard
       title="Online Kart Tahsilat (PayTR)"
       subtitle={
-        <>
-          Sigortalıya güvenli ödeme linki gönderin — tahsilat otomatik kayda düşer.
-          {activePending > 0 && (
-            <span className="ml-1 font-medium text-amber-700">{activePending} bekleyen link</span>
-          )}
-        </>
+        collectionEnabled ? (
+          <>
+            Sigortalıya güvenli ödeme linki gönderin — tahsilat otomatik kayda düşer.
+            {activePending > 0 && (
+              <span className="ml-1 font-medium text-amber-700">{activePending} bekleyen link</span>
+            )}
+          </>
+        ) : (
+          'Tahsilat kapalı'
+        )
       }
-      action={{
-        label: showForm ? 'Formu Kapat' : 'Ödeme Linki',
-        onClick: () => setShowForm((v) => !v),
-        variant: 'success',
-        active: showForm,
-      }}
+      action={
+        collectionEnabled
+          ? {
+              label: showForm ? 'Formu Kapat' : 'Ödeme Linki',
+              onClick: () => setShowForm((v) => !v),
+              variant: 'success',
+              active: showForm,
+            }
+          : undefined
+      }
     >
-      {showForm && (
+      {collectionEnabled && showForm && (
         <FinansFormPanel
           title="Yeni Ödeme Linki"
           onCancel={() => setShowForm(false)}
@@ -243,7 +255,11 @@ export function OnlineCollectionLinksPanel({
       ) : links.length === 0 ? (
         <FinansEmptyState
           title="Henüz Online Ödeme Linki Yok"
-          description="Sigortalıya PayTR ile kart ödemesi almak için Ödeme Linki oluşturun."
+          description={
+            collectionEnabled
+              ? 'Sigortalıya PayTR ile kart ödemesi almak için Ödeme Linki oluşturun.'
+              : 'Tahsilat kapalı. Link oluşturulamaz.'
+          }
         />
       ) : (
         <FinansDataTable>

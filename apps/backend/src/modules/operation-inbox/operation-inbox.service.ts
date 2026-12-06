@@ -232,6 +232,7 @@ export class OperationInboxService {
       message.mailbox,
       message.graphMessageId,
     );
+    let recipientListReady = true;
     if (freshRecipients) {
       const sameTo = freshRecipients.toAddresses.join('|') === (message.toAddresses ?? []).join('|');
       const sameCc = freshRecipients.ccAddresses.join('|') === (message.ccAddresses ?? []).join('|');
@@ -246,12 +247,19 @@ export class OperationInboxService {
         message.toAddresses = freshRecipients.toAddresses;
         message.ccAddresses = freshRecipients.ccAddresses;
       }
+    } else if (message.graphMessageId?.trim()) {
+      recipientListReady = false;
     }
     const platformMailCopy = await this.resolveSenderMailCopy({
       senderUserId: viewerUserId,
       excludeEmails: [message.fromAddress],
     });
-    return { ...this.enrichMessageListItem(message), fileOwnerCopy: platformMailCopy, platformMailCopy };
+    return {
+      ...this.enrichMessageListItem(message),
+      fileOwnerCopy: platformMailCopy,
+      platformMailCopy,
+      recipientListReady,
+    };
   }
 
   private async resolveSenderMailCopy(input: {

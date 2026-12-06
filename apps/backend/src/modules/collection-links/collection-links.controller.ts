@@ -31,7 +31,7 @@ export class CollectionLinksController {
   @ApiOperation({ summary: 'Dosya ödeme linkleri' })
   async listByClaimFile(@Param('claimFileId') claimFileId: string) {
     const data = await this.service.findByClaimFile(claimFileId);
-    return { success: true, data };
+    return { success: true, data, meta: { collectionEnabled: this.service.isCollectionEnabled() } };
   }
 
   @Post('collection-links')

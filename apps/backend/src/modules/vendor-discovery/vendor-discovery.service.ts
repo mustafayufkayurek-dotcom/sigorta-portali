@@ -28,29 +28,6 @@ const DAILY_SEARCH_LIMIT = 30;
 /** Çoklu ilçe aramasında en fazla kaç ilçe için ayrı Google sorgusu atılır */
 const MAX_DISTRICTS_PER_SEARCH = 5;
 
-const MOCK_SUFFIXES = ['Usta', 'Ticaret', 'Servis', 'Yapı', 'Grup'];
-const MOCK_SOURCES: ExternalVendorCandidate['source'][] = [
-  'google_mock',
-  'google_mock',
-  'google_mock',
-  'instagram_mock',
-  'facebook_mock',
-];
-
-/** İl merkezi koordinatları — mock sonuçlar için yaklaşık konum */
-const MOCK_CITY_CENTERS: Record<string, [number, number]> = {
-  muğla: [37.2153, 28.3636],
-  istanbul: [41.0082, 28.9784],
-  izmir: [38.4237, 27.1428],
-  ankara: [39.9334, 32.8597],
-  antalya: [36.8969, 30.7133],
-  bursa: [40.1885, 29.061],
-  adana: [37.0, 35.3213],
-  konya: [37.8746, 32.4932],
-  gaziantep: [37.0662, 37.3833],
-  mersin: [36.8121, 34.6415],
-};
-
 const SOURCE_LABELS: Record<ExternalVendorSource, string> = {
   google_places: 'Google',
   google_mock: 'Google (Mock)',
@@ -207,13 +184,13 @@ export class VendorDiscoveryService {
         source = 'google_places';
       } catch (err) {
         this.logger.warn(
-          `Google Places araması başarısız, mock'a düşülüyor: ${err instanceof Error ? err.message : String(err)}`,
+          `Google Places araması başarısız: ${err instanceof Error ? err.message : String(err)}`,
         );
-        candidates = this.buildMockResults(city, districts?.[0], serviceType, minRating);
+        candidates = [];
         source = 'mock';
       }
     } else {
-      candidates = this.buildMockResults(city, districts?.[0], serviceType, minRating);
+      candidates = [];
       source = 'mock';
     }
 
@@ -418,60 +395,6 @@ export class VendorDiscoveryService {
       latitude: c.latitude,
       longitude: c.longitude,
       mapsUrl: c.mapsUrl,
-    };
-  }
-
-  private buildMockResults(
-    city: string,
-    district: string | undefined,
-    serviceType: string,
-    minRating: number,
-  ): ExternalVendorCandidate[] {
-    const locationLabel = district ? `${district}, ${city}` : city;
-
-    const baseNames = [
-      `${city} ${serviceType}`,
-      `${serviceType} ${district ?? city}`,
-      `Merkez ${serviceType}`,
-      `${serviceType} Atölyesi`,
-      `Profesyonel ${serviceType}`,
-    ];
-
-    return baseNames.map((base, index) => {
-      const suffix = MOCK_SUFFIXES[index % MOCK_SUFFIXES.length];
-      const name = toTitleCaseTR(`${base} ${suffix}`);
-      const rating = Math.max(minRating, 4.2 + (4 - index) * 0.15);
-      const reviewCount = 120 - index * 18 + city.length;
-      const source = MOCK_SOURCES[index];
-      const mockCoords = this.mockCoordsForCity(city, index);
-
-      return {
-        externalId: `mock-${city.toLowerCase().replace(/\s+/g, '-')}-${index}`,
-        name,
-        address: toTitleCaseTR(`${locationLabel} Merkez Mah. ${index + 12}. Sok. No: ${index + 3}`),
-        city: toTitleCaseTR(city),
-        district: district ? toTitleCaseTR(district) : undefined,
-        phone: index < 3 ? `0${532 + index}${100 + index}${20 + index}${30 + index}` : undefined,
-        rating: Math.round(rating * 10) / 10,
-        reviewCount,
-        source,
-        mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${name} ${locationLabel}`)}`,
-        serviceTypes: [serviceType],
-        ...mockCoords,
-      };
-    });
-  }
-
-  /** İl merkezi civarı yaklaşık koordinat (mock); bilinmeyen illerde null. */
-  private mockCoordsForCity(
-    city: string,
-    index: number,
-  ): { latitude: number; longitude: number } | Record<string, never> {
-    const center = MOCK_CITY_CENTERS[city.toLocaleLowerCase('tr-TR')];
-    if (!center) return {};
-    return {
-      latitude: Math.round((center[0] + index * 0.008) * 10000) / 10000,
-      longitude: Math.round((center[1] + index * 0.012) * 10000) / 10000,
     };
   }
 

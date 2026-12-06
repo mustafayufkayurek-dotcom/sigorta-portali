@@ -1,28 +1,18 @@
 'use client';
 
 import { SlidePanel } from '@/components/SlidePanel';
-import type {
-  DepartmentFinanceRow,
-  KpiCardModel,
-  ManagerSummaryColumn,
-} from '../_lib/survey-results-types';
+import type { KpiCardModel, ManagerSummaryColumn } from '../_lib/survey-results-types';
 
 export function MeetingSummaryDrawer({
   open,
   onClose,
   kpis,
   managerSummary,
-  financeRows,
-  financeDataAvailable,
-  periodLabel,
 }: {
   open: boolean;
   onClose: () => void;
   kpis: KpiCardModel[];
   managerSummary: ManagerSummaryColumn[];
-  financeRows: DepartmentFinanceRow[];
-  financeDataAvailable: boolean;
-  periodLabel: string;
 }) {
   return (
     <SlidePanel
@@ -59,41 +49,6 @@ export function MeetingSummaryDrawer({
               </li>
             ))}
           </ul>
-        </section>
-
-        <section>
-          <h3 className="mb-2 text-xs font-semibold text-slate-500">
-            Departman Bazlı Finansal Performans · {periodLabel}
-          </h3>
-          <div className="overflow-x-auto rounded-lg border border-slate-100">
-            <table className="min-w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-500">
-                <tr>
-                  <th className="px-2 py-1.5">Departman</th>
-                  <th className="px-2 py-1.5">Ciro</th>
-                  <th className="px-2 py-1.5">Gider</th>
-                  <th className="px-2 py-1.5">Kâr</th>
-                  <th className="px-2 py-1.5">Marj</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {financeRows.slice(0, 6).map((row) => (
-                  <tr key={row.department}>
-                    <td className="px-2 py-1.5 font-medium text-slate-800">{row.department}</td>
-                    <td className="px-2 py-1.5 text-slate-600">{row.revenueLabel}</td>
-                    <td className="px-2 py-1.5 text-slate-600">{row.expenseLabel}</td>
-                    <td className="px-2 py-1.5 text-slate-600">{row.profitLabel}</td>
-                    <td className="px-2 py-1.5 text-slate-600">{row.marginLabel}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {!financeDataAvailable ? (
-            <p className="mt-2 text-[11px] text-slate-400">
-              Finansal veri kaynağı henüz bağlı değil.
-            </p>
-          ) : null}
         </section>
       </div>
     </SlidePanel>

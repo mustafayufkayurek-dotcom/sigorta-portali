@@ -32,10 +32,7 @@ export class LogoSyncProcessor {
     const { entityType, entityId, logId } = job.data;
     this.logger.log(`Cari kart senkron: ${entityType}/${entityId}`);
 
-    if (!(await this.configService.isEnabled())) {
-      this.logger.warn('Logo entegrasyonu devre dışı, iş atlandı.');
-      return;
-    }
+    if (await this.markSyncClosed(logId)) return;
 
     let arpData: unknown;
     let endpoint: string;
@@ -62,7 +59,7 @@ export class LogoSyncProcessor {
     const { entityId, logId } = job.data;
     this.logger.log(`Satış faturası senkron: ${entityId}`);
 
-    if (!(await this.configService.isEnabled())) return;
+    if (await this.markSyncClosed(logId)) return;
 
     const invoice = await this.prisma.invoice.findUnique({ where: { id: entityId } });
     if (!invoice) throw new Error(`Invoice bulunamadı: ${entityId}`);
@@ -80,7 +77,7 @@ export class LogoSyncProcessor {
     const { entityId, logId } = job.data;
     this.logger.log(`Alış faturası senkron: ${entityId}`);
 
-    if (!(await this.configService.isEnabled())) return;
+    if (await this.markSyncClosed(logId)) return;
 
     const invoice = await this.prisma.invoice.findUnique({ where: { id: entityId } });
     if (!invoice) throw new Error(`Invoice bulunamadı: ${entityId}`);
@@ -98,7 +95,7 @@ export class LogoSyncProcessor {
     const { entityId, logId } = job.data;
     this.logger.log(`Tahsilat senkron: ${entityId}`);
 
-    if (!(await this.configService.isEnabled())) return;
+    if (await this.markSyncClosed(logId)) return;
 
     const payment = await this.prisma.payment.findUnique({
       where: { id: entityId },
@@ -123,7 +120,7 @@ export class LogoSyncProcessor {
     const { entityId, logId } = job.data;
     this.logger.log(`Tediye senkron: ${entityId}`);
 
-    if (!(await this.configService.isEnabled())) return;
+    if (await this.markSyncClosed(logId)) return;
 
     const payment = await this.prisma.payment.findUnique({
       where: { id: entityId },
@@ -142,6 +139,18 @@ export class LogoSyncProcessor {
   }
 
   // ── Yardımcılar ───────────────────────────────────────────────────────────
+
+  private async markSyncClosed(logId?: string): Promise<boolean> {
+    if (await this.configService.isEnabled()) return false;
+    this.logger.warn('Senkron kapalı');
+    if (logId) {
+      await this.syncService.updateLog(logId, {
+        status: IntegrationStatus.FAILED,
+        errorMessage: 'Senkron kapalı',
+      });
+    }
+    return true;
+  }
 
   private async resolveArpCode(counterpartyType: string, counterpartyId: string | null): Promise<string> {
     if (!counterpartyId) return 'UNKNOWN';

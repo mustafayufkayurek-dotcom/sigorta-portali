@@ -45,6 +45,13 @@ describe('yanıt Kime ve müşteri kartı hatırlatma LOCK', () => {
     });
     assert.deepEqual(all.to, ['eksper@ofis.com', 'sigorta@firma.com']);
     assert.deepEqual(all.cc, ['broker@firma.com']);
+    const hidden = inboxReplyRecipientDraft({
+      mode: 'replyAll',
+      fromAddress: 'eksper@ofis.com',
+      toAddresses: ['sigorta@firma.com'],
+      ccAddresses: ['ofis@meridyen-tr.com', 'broker@firma.com'],
+    });
+    assert.deepEqual(hidden.cc, ['broker@firma.com']);
   });
 
   it('yanıt kutusu Kime ekler; Graph taslak açmaz', () => {
@@ -56,6 +63,8 @@ describe('yanıt Kime ve müşteri kartı hatırlatma LOCK', () => {
     assert.match(modal, />Cc</);
     assert.match(modal, /Tümünü Yanıtla/);
     assert.match(modal, /inboxReplyRecipientDraft/);
+    assert.match(modal, /Gelen kopya okunamadı, yeniden deneyin/);
+    assert.match(modal, /recipientListReady/);
     assert.match(modal, /cc:/);
     assert.match(modal, /extraTo/);
     assert.match(modal, /recipient-card-hints/);

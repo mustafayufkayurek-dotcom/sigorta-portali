@@ -381,13 +381,13 @@ export function VendorDiscoveryPanel({ open, onClose, provinces, onAddAsVendor }
           )}
         </form>
 
-        {searched && !loading && results.length === 0 && (
+        {searched && !loading && searchSource !== 'mock' && results.length === 0 && (
           <div className="text-center py-8 text-sm text-slate-500">
             Filtrelere uyan aday bulunamadı. Farklı il veya hizmet türü deneyin.
           </div>
         )}
 
-        {results.length > 0 && (
+        {searchSource !== 'mock' && results.length > 0 && (
           <div className="space-y-3">
             <p className="text-xs font-medium text-slate-500">
               İlk {results.length} Aday

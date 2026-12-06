@@ -7,7 +7,9 @@ const page = readFileSync(new URL('./page.tsx', import.meta.url), 'utf8');
 test('poliçe yönetimi dosyadaki poliçe numarasını listeler', () => {
   assert.match(page, /Poliçe Yönetimi/);
   assert.match(page, /Poliçe No/);
-  assert.match(page, /\/claim-files\?limit=200/);
+  assert.match(page, /POLICY_PAGE_SIZE = 150/);
+  assert.match(page, /totalPages/);
+  assert.doesNotMatch(page, /limit=200/);
   assert.match(page, /belirtilmedi/);
   assert.match(page, /hasar-dosyalari\/\$\{row\.id\}/);
   assert.match(page, /yeni=1/);

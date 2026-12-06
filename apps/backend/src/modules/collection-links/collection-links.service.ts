@@ -31,6 +31,10 @@ export class CollectionLinksService {
     private readonly config: ConfigService,
   ) {}
 
+  isCollectionEnabled(): boolean {
+    return this.paytr.isEnabled();
+  }
+
   private assertEnabled() {
     if (!this.paytr.isEnabled()) {
       throw new ForbiddenException('Online kart tahsilat şu an devre dışı.');

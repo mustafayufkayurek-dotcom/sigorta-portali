@@ -1,11 +1,13 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { FileText, Plus, Search } from 'lucide-react';
-import { useApiQuery } from '@/hooks/useApi';
+import { apiClient } from '@/lib/api-client';
 import { asList } from '@/utils/emergency-list-unwrap';
 import { resolveHasarInsuredName } from '@/utils/claim-insured-display';
+
+const POLICY_PAGE_SIZE = 150;
 
 type PolicyRow = {
   id: string;
@@ -32,14 +34,49 @@ function realPolicyNo(value: unknown): string {
 
 export default function PoliceYonetimiPage() {
   const [search, setSearch] = useState('');
-  const { data, isLoading, isError, refetch } = useApiQuery<unknown>(
-    ['police-yonetimi'],
-    '/claim-files?limit=200',
-  );
+  const [files, setFiles] = useState<PolicyRow[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isError, setIsError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    setIsLoading(true);
+    setIsError(false);
+    void (async () => {
+      try {
+        const all: PolicyRow[] = [];
+        let page = 1;
+        let totalPages = 1;
+        do {
+          const envelope = await apiClient.getWithMeta<PolicyRow[], { totalPages?: number }>(
+            '/claim-files',
+            { page, limit: POLICY_PAGE_SIZE },
+          );
+          const batch = asList<PolicyRow>(envelope.data);
+          all.push(...batch);
+          totalPages = Math.max(1, Number(envelope.meta?.totalPages) || 1);
+          if (batch.length < POLICY_PAGE_SIZE) break;
+          page += 1;
+        } while (page <= totalPages);
+        if (!cancelled) setFiles(all);
+      } catch {
+        if (!cancelled) {
+          setFiles([]);
+          setIsError(true);
+        }
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [reloadKey]);
 
   const rows = useMemo(() => {
     const needle = search.trim().toLocaleLowerCase('tr-TR');
-    return asList<PolicyRow>(data)
+    return files
       .map((row) => ({ row, policyNo: realPolicyNo(row.policyNo) }))
       .filter((item) => item.policyNo)
       .filter((item) => {
@@ -53,7 +90,7 @@ export default function PoliceYonetimiPage() {
         ].join(' ').toLocaleLowerCase('tr-TR');
         return haystack.includes(needle);
       });
-  }, [data, search]);
+  }, [files, search]);
 
   return (
     <div className="space-y-3">
@@ -89,7 +126,7 @@ export default function PoliceYonetimiPage() {
         ) : isError ? (
           <div className="px-4 py-8">
             <p className="text-sm text-status-danger">Poliçeler yüklenirken hata oluştu.</p>
-            <button type="button" className="mt-2 text-xs font-semibold text-brand-700" onClick={() => void refetch()}>
+            <button type="button" className="mt-2 text-xs font-semibold text-brand-700" onClick={() => setReloadKey((n) => n + 1)}>
               Tekrar Dene
             </button>
           </div>

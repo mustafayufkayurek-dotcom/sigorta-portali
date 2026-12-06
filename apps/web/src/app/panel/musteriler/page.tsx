@@ -1702,10 +1702,15 @@ export default function MusterilerPage() {
       }
       setRelationshipCatalog(full);
       onSelect?.(val);
-    } catch { /* ignore */ } finally {
-      setSavingRelType(false);
       setAddingNewRelType(false);
       setNewRelTypeValue('');
+    } catch (e: unknown) {
+      const message = axios.isAxiosError(e)
+        ? (e.response?.data?.message ?? 'İlişki türü kaydedilemedi')
+        : 'İlişki türü kaydedilemedi';
+      showToast('error', typeof message === 'string' ? message : 'İlişki türü kaydedilemedi');
+    } finally {
+      setSavingRelType(false);
     }
   };
 

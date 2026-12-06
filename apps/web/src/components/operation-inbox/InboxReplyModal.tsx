@@ -36,6 +36,7 @@ interface ReplyMessageDetail {
   lastCounterpartReplyAt?: string | null;
   fileOwnerCopy?: { email: string; name: string; roleCode?: string | null } | null;
   platformMailCopy?: { email: string; name: string; roleCode?: string | null } | null;
+  recipientListReady?: boolean;
 }
 
 interface InboxReplyModalProps {
@@ -82,6 +83,10 @@ export function InboxReplyModal({
 }: InboxReplyModalProps) {
   const [body, setBody] = useState('');
   const [replyMode, setReplyMode] = useState<'reply' | 'replyAll'>('reply');
+  const replyModeRef = useRef<'reply' | 'replyAll'>('reply');
+  const [recipientsLoaded, setRecipientsLoaded] = useState(false);
+  const [recipientsNote, setRecipientsNote] = useState('');
+  const [recipientTry, setRecipientTry] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [detail, setDetail] = useState<ReplyMessageDetail | null>(null);
@@ -109,8 +114,8 @@ export function InboxReplyModal({
     }
     setBody('');
     setReplyMode('reply');
+    replyModeRef.current = 'reply';
     setError('');
-    setDetail(null);
     setSentNow(false);
     setFailedNow(false);
     setExtraTo([]);
@@ -124,12 +129,23 @@ export function InboxReplyModal({
       });
       return [];
     });
+  }, [open, messageId]);
+
+  useEffect(() => {
+    if (!open || !messageId) return;
+    let cancelled = false;
+    setRecipientsLoaded(false);
+    setRecipientsNote('');
+    setDetail(null);
     void apiClient
       .get<ReplyMessageDetail>(`/operation-inbox/messages/${messageId}`)
       .then((res) => {
+        if (cancelled) return;
         setDetail(res);
+        const ready = res.recipientListReady !== false;
+        setRecipientsNote(ready ? '' : 'Gelen kopya okunamadı, yeniden deneyin');
         const draft = inboxReplyRecipientDraft({
-          mode: 'reply',
+          mode: replyModeRef.current,
           fromAddress: res.fromAddress,
           toAddresses: res.toAddresses,
           ccAddresses: res.ccAddresses,
@@ -137,9 +153,18 @@ export function InboxReplyModal({
         const from = (res.fromAddress || '').trim().toLowerCase();
         setExtraTo(draft.to.filter((addr) => addr.toLowerCase() !== from));
         setCcList(draft.cc);
+        setRecipientsLoaded(true);
       })
-      .catch(() => setDetail(null));
-  }, [open, messageId]);
+      .catch(() => {
+        if (cancelled) return;
+        setDetail(null);
+        setRecipientsNote('Gelen kopya okunamadı, yeniden deneyin');
+        setRecipientsLoaded(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, messageId, recipientTry]);
 
   useEffect(() => {
     if (!open || !messageId || !sentNow) return;
@@ -200,6 +225,8 @@ export function InboxReplyModal({
   }, [open, messageId, extraTo, kimeDraft, ccList, ccDraft, detail?.fromAddress]);
 
   const applyReplyMode = (next: 'reply' | 'replyAll', source = detail) => {
+    if (!source || source.recipientListReady === false && next === 'replyAll') return;
+    replyModeRef.current = next;
     setReplyMode(next);
     const draft = inboxReplyRecipientDraft({
       mode: next,
@@ -218,10 +245,11 @@ export function InboxReplyModal({
 
   // Geri çevrilen veya gönderilemeyen yazı yeniden gönderilir; kutu kilitlenmez.
   const locked = loading || addingFiles || sentNow || signal === 'read' || signal === 'replied';
-  const canSend = !locked && body.trim().length >= 3;
+  const composeLocked = locked || !recipientsLoaded;
+  const canSend = !locked && recipientsLoaded && Boolean(detail) && body.trim().length >= 3;
 
   const addFiles = async (list: File[]) => {
-    if (locked || list.length === 0) return;
+    if (composeLocked || list.length === 0) return;
     setError('');
     setAddingFiles(true);
     try {
@@ -341,7 +369,7 @@ export function InboxReplyModal({
         <div className="mb-3 flex gap-2">
           <button
             type="button"
-            disabled={locked}
+            disabled={locked || !recipientsLoaded}
             onClick={() => applyReplyMode('reply')}
             className={`flex-1 rounded-xl px-3 py-2 text-sm font-semibold ${
               replyMode === 'reply'
@@ -353,7 +381,7 @@ export function InboxReplyModal({
           </button>
           <button
             type="button"
-            disabled={locked}
+            disabled={locked || !recipientsLoaded || detail?.recipientListReady === false}
             onClick={() => applyReplyMode('replyAll')}
             className={`flex-1 rounded-xl px-3 py-2 text-sm font-semibold ${
               replyMode === 'replyAll'
@@ -394,7 +422,7 @@ export function InboxReplyModal({
             <input
               type="text"
               value={kimeDraft}
-              disabled={locked}
+              disabled={composeLocked}
               placeholder="Adres ekle"
               className="min-w-[10rem] flex-1 border-0 bg-transparent px-1 py-1 text-sm text-slate-800 outline-none"
               onChange={(e) => setKimeDraft(e.target.value)}
@@ -442,7 +470,7 @@ export function InboxReplyModal({
             <input
               type="text"
               value={ccDraft}
-              disabled={locked}
+              disabled={composeLocked}
               placeholder="Adres ekle"
               aria-label="Cc"
               className="min-w-[10rem] flex-1 border-0 bg-transparent px-1 py-1 text-sm text-slate-800 outline-none"
@@ -466,6 +494,18 @@ export function InboxReplyModal({
           <p className="mt-1 px-1 text-[11px] text-slate-500">
             Tümünü Yanıtla gelen kopyayı buraya yazar. Yanıtla yalnız gönderene gider.
           </p>
+          {recipientsNote ? (
+            <p className="mt-1 px-1 text-[11px] text-amber-800">
+              {recipientsNote}{' '}
+              <button
+                type="button"
+                className="font-semibold text-brand-700"
+                onClick={() => setRecipientTry((n) => n + 1)}
+              >
+                Yeniden Dene
+              </button>
+            </p>
+          ) : null}
         </div>
         {cardReminder && (
           <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5">
@@ -502,7 +542,7 @@ export function InboxReplyModal({
           rows={6}
           placeholder="Yanıtınızı yazın…"
           className="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400"
-          disabled={locked}
+          disabled={composeLocked}
         />
 
         <div className="mt-3">
@@ -516,7 +556,7 @@ export function InboxReplyModal({
             accept={INBOX_REPLY_ATTACH_ACCEPT}
             multiple
             className="sr-only"
-            disabled={locked}
+            disabled={composeLocked}
             onChange={(e) => {
               void addFiles(Array.from(e.target.files ?? []));
               e.target.value = '';
@@ -524,7 +564,7 @@ export function InboxReplyModal({
           />
           <button
             type="button"
-            disabled={locked}
+            disabled={composeLocked}
             onClick={() => fileInputRef.current?.click()}
             onDragOver={(e) => {
               e.preventDefault();
@@ -533,7 +573,7 @@ export function InboxReplyModal({
             onDrop={(e) => {
               e.preventDefault();
               e.stopPropagation();
-              if (locked) return;
+              if (composeLocked) return;
               void addFiles(Array.from(e.dataTransfer.files ?? []));
             }}
             className="w-full rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-3 text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-50 flex items-center justify-center gap-2"

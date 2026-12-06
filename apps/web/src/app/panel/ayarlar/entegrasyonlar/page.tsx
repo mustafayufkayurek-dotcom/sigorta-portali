@@ -994,9 +994,13 @@ export default function EntegrasyonlarPage() {
           <div className="rounded-xl border border-slate-100 bg-white p-6 shadow-sm lg:col-span-1">
             <h3 className="mb-3 text-sm font-semibold text-slate-700">Logo Wings</h3>
             <p className="text-xs leading-relaxed text-slate-500">
-              Logo Wings ERP bağlantı bilgilerini Logo yetkilisinden veya IT ekibinizden alın. Entegrasyon pasifken
-              dış sistem çağrıları yapılmaz.
+              Logo Wings ERP bağlantı bilgilerini Logo yetkilisinden veya IT ekibinizden alın.
             </p>
+            {!logoWingsConfig.active ? (
+              <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+                Senkron kapalı
+              </p>
+            ) : null}
           </div>
         </div>
       )}

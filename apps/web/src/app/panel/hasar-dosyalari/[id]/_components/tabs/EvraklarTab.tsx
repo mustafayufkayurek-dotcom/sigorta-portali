@@ -23,15 +23,6 @@ const EVRAK_SUB_TABS: { id: EvrakSubTab; label: string }[] = [
   { id: 'sozlesmeler', label: 'Sözleşmeler & Onaylar' },
 ];
 
-function YakindaPlaceholder({ title }: { title: string }) {
-  return (
-    <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/60 px-4 py-6 text-center">
-      <p className="text-sm font-medium text-slate-600">{title}</p>
-      <p className="text-xs text-slate-400 mt-1">Yakında</p>
-    </div>
-  );
-}
-
 function SozlesmelerOnaylarPanel({
   claimId,
   claim,
@@ -39,8 +30,6 @@ function SozlesmelerOnaylarPanel({
   claimId: string;
   claim: any;
 }) {
-  const isTahsilatli = claim?.requiresOnlineCardCollection === true;
-
   return (
     <div className="space-y-6">
       <SectionCard title="Mutabakat / Muvafakat Formu">
@@ -55,17 +44,6 @@ function SozlesmelerOnaylarPanel({
       <SectionCard title="Tedarikçi Sözleşmeleri">
         <SozlesmelerSection claimId={claimId} hideHeader />
       </SectionCard>
-
-      {isTahsilatli && (
-        <>
-          <SectionCard title="Sigortalı Sözleşmesi">
-            <YakindaPlaceholder title="Sigortalı Sözleşmesi" />
-          </SectionCard>
-          <SectionCard title="Onarım Kabul">
-            <YakindaPlaceholder title="Onarım Kabul Formu" />
-          </SectionCard>
-        </>
-      )}
     </div>
   );
 }

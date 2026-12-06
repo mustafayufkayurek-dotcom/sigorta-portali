@@ -5,7 +5,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Download,
   Filter,
-  Plus,
   CalendarRange,
   Presentation,
 } from 'lucide-react';
@@ -21,7 +20,6 @@ import { SurveyPerformanceTable } from './_components/SurveyPerformanceTable';
 import { RecentResponses } from './_components/RecentResponses';
 import { ActionRequiredCard } from './_components/ActionRequiredCard';
 import { MonthlySurveyReportAskCard } from './_components/MonthlySurveyReportAskCard';
-import { DepartmentFinanceTable } from './_components/DepartmentFinanceTable';
 import { QuickDatePresets } from './_components/QuickDatePresets';
 import { FilterDrawer } from './_components/FilterDrawer';
 import { SurveyDetailDrawer } from './_components/SurveyDetailDrawer';
@@ -42,13 +40,6 @@ import type {
   SurveyResultsFilters,
   TrendGranularity,
 } from './_lib/survey-results-types';
-
-const PERIOD_LABEL: Record<QuickDatePreset, string> = {
-  bugun: 'Günlük',
-  bu_hafta: 'Haftalık',
-  bu_ay: 'Aylık',
-  ozel: 'Özel Tarih',
-};
 
 export default function AnketSonuclariPage() {
   const { showToast } = useToast();
@@ -99,12 +90,30 @@ export default function AnketSonuclariPage() {
 
   const dateRangeLabel = `${formatTrDate(filters.dateFrom)} - ${formatTrDate(filters.dateTo)}`;
 
-  const handleNewSurvey = () => {
-    showToast('info', 'Hedef sayfa henüz bağlanmadı. Yeni Anket route’u bildirildiğinde buraya bağlanacak.');
-  };
-
   const handleExport = () => {
-    showToast('info', 'Excel aktarımı şu an desteklenmiyor. Survey export API’si tanımlı değil.');
+    const rows = view.performanceRows;
+    if (!rows.length) {
+      showToast('info', 'Aktarılacak anket yok.');
+      return;
+    }
+    const header = ['Anket', 'Durum', 'Gönderim', 'Katılım', 'Puan'];
+    const lines = rows.map((row) => [
+      row.name,
+      row.status,
+      row.sentAtLabel,
+      row.participationRateLabel,
+      row.avgScoreLabel,
+    ]);
+    const csv = [header, ...lines]
+      .map((cols) => cols.map((cell) => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(';'))
+      .join('\n');
+    const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'anket-sonuclari.csv';
+    link.click();
+    URL.revokeObjectURL(url);
   };
 
   const openFilters = () => {
@@ -113,20 +122,6 @@ export default function AnketSonuclariPage() {
   };
 
   const applyFilters = () => {
-    const unbound =
-      draftFilters.department ||
-      draftFilters.expertOffice ||
-      draftFilters.staff ||
-      draftFilters.vendor ||
-      draftFilters.damageType ||
-      draftFilters.npsMin != null ||
-      draftFilters.npsMax != null;
-    if (unbound) {
-      showToast(
-        'info',
-        'Departman, eksper ofisi, personel, tedarikçi, hasar türü ve NPS aralığı henüz veriye bağlı değil; diğer filtreler uygulandı.',
-      );
-    }
     setFilters(draftFilters);
     setFilterOpen(false);
   };
@@ -206,14 +201,6 @@ export default function AnketSonuclariPage() {
             <Download className="h-3.5 w-3.5 text-emerald-600" />
             Excel&apos;e Aktar
           </button>
-          <button
-            type="button"
-            onClick={handleNewSurvey}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-2.5 py-1.5 text-xs font-medium text-white shadow-sm hover:bg-brand-700 md:text-sm"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Yeni Anket
-          </button>
         </div>
       </div>
 
@@ -273,14 +260,6 @@ export default function AnketSonuclariPage() {
 
           <ActionRequiredCard items={view.actionItems} />
 
-          <DepartmentFinanceTable
-            rows={view.financeRows}
-            dataAvailable={view.financeDataAvailable}
-            period={quickPreset}
-            onDetailReport={() =>
-              showToast('info', 'Detaylı finansal rapor kaynağı henüz bağlı değil.')
-            }
-          />
         </>
       )}
 
@@ -306,9 +285,6 @@ export default function AnketSonuclariPage() {
         onClose={() => setMeetingOpen(false)}
         kpis={view.kpis}
         managerSummary={view.managerSummary}
-        financeRows={view.financeRows}
-        financeDataAvailable={view.financeDataAvailable}
-        periodLabel={PERIOD_LABEL[quickPreset]}
       />
 
       <SurveyDetailDrawer
