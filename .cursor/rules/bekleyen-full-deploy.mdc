@@ -1,11 +1,11 @@
 ---
-description: Canlı web v744 / backend v744
+description: Canlı web v745 / backend v745
 alwaysApply: true
 ---
 
 # Canlı (06.12.2026)
 
-Canlı: web **v744** · backend **v744**. Geri alma: web **v743** / backend **v743**.
+Canlı: web **v745** · backend **v745**. Geri alma: web **v744** / backend **v744**.
 
 Her alımda üç önlem birlikte:
 
@@ -17,6 +17,8 @@ Alım yalnız Mustafa «canlıya al» deyince.
 
 ## Alınan
 
+**v745 (full):** Yanıt listesi gelmeden gitmez; gitmeyecek adres kutuda durmaz. Ankette bağlı olmayan düğme yok. İzin düzenlenir; yeni evrak zorunlu değildir. Yakında evrak kutuları yok. Özel dosya adresi kapanır. Poliçe 150 kayıtta kesilmez. PayTR ve Logo kapalıysa ekranda kapalı yazar. İlişki türü hatasında kutu açık kalır. Dış kaynak araması uydurma firma basmaz. Kilit smoke listesinde. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v744** / backend **v744**.
+
 **v744 (full):** Sahiplenilmemiş ihbar maili yalnız dosya numarası, sigortalı, konu veya il varken gider; imza ve kutu adı tek başına açmaz. Yanıt kutusunda Cc durur. Yanıtla yalnız gönderene gider. Tümünü Yanıtla gelen Kime ve Cc’yi eksiksiz doldurur. Kilit smoke listesinde. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v743** / backend **v743**.
 
 **v743 (full):** Tedarikçi Kaldır ve Değiştir dosyadan düşer; yenileyince geri gelmez. Rapor iş grubu tedarikçi kartındaki grupla uyuşmasa da hakedişte durur. Eski alım veritabanı kopyasından son 10 kalır; günlük yedek ve fotoğraf arşivi durur. Kilit smoke listesinde. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v742** / backend **v742**.
@@ -25,6 +27,6 @@ Alım yalnız Mustafa «canlıya al» deyince.
 
 ## Sırada (henüz alınmadı — yalnız «canlıya al» deyince)
 
-**v745 (full):** Yanıt listesi gelmeden gitmez; gitmeyecek adres kutuda durmaz. Ankette bağlı olmayan düğme yok. İzin düzenlenir; yeni evrak zorunlu değildir. Yakında evrak kutuları yok. Özel dosya adresi kapanır. Poliçe 150 kayıtta kesilmez. PayTR ve Logo kapalıysa ekranda kapalı yazar. İlişki türü hatasında kutu açık kalır. Dış kaynak araması uydurma firma basmaz. Kilit smoke listesinde. Geri alma web **v744** / backend **v744**.
+*(boş)*
 
-Canlı web **v744** · backend **v744**.
+Canlı web **v745** · backend **v745**.
