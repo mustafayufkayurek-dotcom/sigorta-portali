@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-05",
-  "label": "v743-tedarikci-kaldir-hakedis",
-  "description": "v743 full: tedarikçi kaldırma kayda geçer; rapor iş grubu hakedişte durur. Geri alma web v742 / backend v742.",
+  "updatedAt": "2026-12-06",
+  "label": "v744-ihbar-yanit-cc",
+  "description": "v744 full: boş sahiplenilmemiş ihbar maili gitmez; yanıtta Cc ve Tümünü Yanıtla durur. Geri alma web v743 / backend v743.",
   "composeProject": "sigorta-hasar-sistemi",
   "remoteHost": "94.138.216.18",
   "remoteAppDir": "/opt/app",
   "images": {
-    "backend": "app-backend:dalga2-agreement-hr-01-v743-amd64",
-    "web": "sigorta-web:dalga2-agreement-hr-01-v743-amd64"
+    "backend": "app-backend:dalga2-agreement-hr-01-v744-amd64",
+    "web": "sigorta-web:dalga2-agreement-hr-01-v744-amd64"
   },
   "rollbackImages": {
-    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v742-amd64",
-    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v742-amd64"
+    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v743-amd64",
+    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v743-amd64"
   },
   "mustPassSmokeRoutes": [
     "/giris",
