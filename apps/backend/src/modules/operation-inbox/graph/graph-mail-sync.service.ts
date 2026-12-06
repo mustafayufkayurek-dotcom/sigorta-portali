@@ -25,6 +25,7 @@ export interface GraphMessage {
   body?: { contentType?: string; content?: string };
   from?: { emailAddress?: GraphEmailAddress };
   toRecipients?: Array<{ emailAddress?: GraphEmailAddress }>;
+  ccRecipients?: Array<{ emailAddress?: GraphEmailAddress }>;
   receivedDateTime?: string;
   hasAttachments?: boolean;
   '@removed'?: { reason?: string };

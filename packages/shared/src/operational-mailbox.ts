@@ -66,6 +66,25 @@ export function isRetiredPersonnelMailbox(email?: string | null): boolean {
   return folded.startsWith('archived+') && folded.includes('@deleted.');
 }
 
+/** Yanıtla yalnız gönderene gider. Tümünü Yanıtla gelen Kime ve Cc’yi doldurur. Ortak kutu düşer. */
+export function inboxReplyRecipientDraft(input: {
+  mode: 'reply' | 'replyAll';
+  fromAddress?: string | null;
+  toAddresses?: string[] | null;
+  ccAddresses?: string[] | null;
+}): { to: string[]; cc: string[] } {
+  const from = String(input.fromAddress ?? '').trim();
+  const to = filterSoftwareMailboxRecipients(
+    input.mode === 'replyAll' ? [from, ...(input.toAddresses ?? [])] : [from],
+  );
+  if (input.mode !== 'replyAll') return { to, cc: [] };
+  const toKeys = new Set(to.map((addr) => foldMailboxAddress(addr)));
+  const cc = filterSoftwareMailboxRecipients(input.ccAddresses ?? []).filter(
+    (addr) => !toKeys.has(foldMailboxAddress(addr)),
+  );
+  return { to, cc };
+}
+
 export function filterSoftwareMailboxRecipients(
   addresses: Array<string | null | undefined>,
   mailboxAddress?: string | null,

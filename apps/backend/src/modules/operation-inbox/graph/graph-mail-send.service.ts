@@ -34,6 +34,52 @@ export class GraphMailSendService {
     return { ...defaults, ...((row?.value as Partial<M365GraphConfig> | null) ?? {}) };
   }
 
+  /** Gelen yazının Kime ve Cc listesi. Eski kayıtta Cc yoksa yanıt kutusu buradan dolar. */
+  async readMessageRecipients(
+    mailbox: InboundMailbox,
+    graphMessageId: string,
+  ): Promise<{ toAddresses: string[]; ccAddresses: string[] } | null> {
+    const id = graphMessageId.trim();
+    if (!id) return null;
+    try {
+      const config = await this.loadGraphConfig();
+      if (!config.active || !config.tenantId?.trim() || !config.clientId?.trim() || !config.clientSecret?.trim()) {
+        return null;
+      }
+      const token = await this.graphAuth.getAccessToken({
+        tenantId: config.tenantId.trim(),
+        clientId: config.clientId.trim(),
+        clientSecret: config.clientSecret.trim(),
+      });
+      const mailboxAddress = this.graphMailSync.resolveMailboxAddress(mailbox, config);
+      const url =
+        `${this.graphBase}/users/${encodeURIComponent(mailboxAddress)}/messages/${encodeURIComponent(id)}` +
+        '?$select=toRecipients,ccRecipients';
+      const res = await firstValueFrom(
+        this.http.get<{
+          toRecipients?: Array<{ emailAddress?: { address?: string } }>;
+          ccRecipients?: Array<{ emailAddress?: { address?: string } }>;
+        }>(url, {
+          headers: { Authorization: `Bearer ${token}` },
+          validateStatus: () => true,
+        }),
+      );
+      if (res.status >= 400) return null;
+      const pick = (rows?: Array<{ emailAddress?: { address?: string } }>) =>
+        (rows ?? [])
+          .map((row) => row.emailAddress?.address?.trim() || '')
+          .filter((addr) => addr.includes('@'));
+      return {
+        toAddresses: pick(res.data?.toRecipients),
+        ccAddresses: pick(res.data?.ccRecipients),
+      };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      this.logger.warn(`Alıcı listesi okunamadı (${id}): ${msg}`);
+      return null;
+    }
+  }
+
   async sendReply(
     mailbox: InboundMailbox,
     graphMessageId: string,

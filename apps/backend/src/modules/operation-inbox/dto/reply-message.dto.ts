@@ -64,6 +64,16 @@ export class ReplyMessageDto {
 
   @IsOptional()
   @IsArray()
+  @IsEmail({}, { each: true, message: 'Kime için geçerli e-posta girin' })
+  to?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @IsEmail({}, { each: true, message: 'Cc için geçerli e-posta girin' })
+  cc?: string[];
+
+  @IsOptional()
+  @IsArray()
   @ArrayMaxSize(INBOX_REPLY_ATTACH_MAX_FILES, {
     message: `En fazla ${INBOX_REPLY_ATTACH_MAX_FILES} ek ekleyebilirsiniz`,
   })

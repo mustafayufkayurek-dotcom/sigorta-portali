@@ -108,9 +108,20 @@ describe('sahiplenilmemiş gelen kutu maili LOCK', () => {
     assert.equal(unownedInboxHasSummaryFacts({}), false);
     assert.equal(unownedInboxHasSummaryFacts({ rawSubject: 'Masak Evrakları' }), false);
     assert.equal(unownedInboxHasSummaryFacts({ fileNo: 'RCS-1' }), true);
-    // Yalnız sigortalı adı yetmez — boş özet maili gitmesin
-    assert.equal(unownedInboxHasSummaryFacts({ insuredName: 'Ali Veli' }), false);
-    assert.equal(unownedInboxHasSummaryFacts({ customerName: 'Remed' }), true);
+    assert.equal(unownedInboxHasSummaryFacts({ insuredName: 'Ali Veli' }), true);
+    assert.equal(unownedInboxHasSummaryFacts({ fileSubject: 'Konut Anahtar' }), true);
+    assert.equal(unownedInboxHasSummaryFacts({ city: 'Ankara' }), true);
+    assert.equal(unownedInboxHasSummaryFacts({ customerName: 'Remed' }), false);
+    assert.equal(
+      unownedInboxHasSummaryFacts({
+        customerName: '*mustafa Yufkayürek | Doğanlar Holding Risk Ve Hasar Dan.*',
+      }),
+      false,
+    );
+    assert.equal(
+      unownedInboxCustomerFromDisplayName('*mustafa Yufkayürek | Doğanlar Holding*'),
+      null,
+    );
     const src = readFileSync(join(here, 'operation-inbox-notification.service.ts'), 'utf8');
     const start = src.indexOf('async notifyUnownedEscalation');
     const end = src.indexOf('async notifyNewIhbarFromInbox');

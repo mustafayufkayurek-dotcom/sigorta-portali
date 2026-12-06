@@ -92,14 +92,21 @@ export function unownedInboxSummaryRows(facts: UnownedInboxMailFacts): Array<{ l
   ];
 }
 
+function hasInboxFact(value?: string | null): boolean {
+  const text = value?.trim() ?? '';
+  return Boolean(text) && text !== '—' && text !== '-';
+}
+
 /**
  * Boş «Sahiplenilmemiş Yeni İhbar» maili gitmez.
- * Yalnız sigortalı adı yetmez — dosya no veya müşteri firması olmadan özet «—» yığını gider.
- * Outlook MASAK vb. (kimlik yok) yine kesilir.
+ * Kapı: dosya numarası, sigortalı, konu veya il. Müşteri adı, gönderen imzası ve kutu adı kapıyı açmaz.
  */
 export function unownedInboxHasSummaryFacts(facts: UnownedInboxMailFacts): boolean {
-  if (facts.fileNo?.trim()) return true;
-  if (facts.customerName?.trim()) return true;
+  if (hasInboxFact(facts.fileNo)) return true;
+  if (hasInboxFact(facts.insuredName)) return true;
+  const subject = smartInboxFileSubject(facts.rawSubject, facts.fileSubject);
+  if (hasInboxFact(subject)) return true;
+  if (hasInboxFact(facts.city) || hasInboxFact(facts.district)) return true;
   return false;
 }
 
@@ -124,6 +131,7 @@ export function unownedInboxCustomerFromDisplayName(fromName?: string | null): s
     .trim();
   if (!text || text.length < 2) return null;
   if (/@/.test(text)) return null;
+  if (/[*|]/.test(text)) return null;
   return text;
 }
 

@@ -128,7 +128,7 @@ export class OperationInboxNotificationService {
       city: params.city,
       district: params.district,
     };
-    // Dosya kimliği yoksa boş «Sahiplenilmemiş Yeni İhbar» formu gitmez (Outlook MASAK vb.).
+    // Dosya no, sigortalı, konu veya il yoksa boş «Sahiplenilmemiş Yeni İhbar» gitmez.
     if (!unownedInboxHasSummaryFacts(summaryFacts)) {
       return;
     }

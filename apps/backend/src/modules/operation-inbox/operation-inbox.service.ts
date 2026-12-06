@@ -228,6 +228,25 @@ export class OperationInboxService {
       },
     });
     if (!message) throw new NotFoundException('Gelen mesaj bulunamadı');
+    const freshRecipients = await this.graphMailSend.readMessageRecipients(
+      message.mailbox,
+      message.graphMessageId,
+    );
+    if (freshRecipients) {
+      const sameTo = freshRecipients.toAddresses.join('|') === (message.toAddresses ?? []).join('|');
+      const sameCc = freshRecipients.ccAddresses.join('|') === (message.ccAddresses ?? []).join('|');
+      if (!sameTo || !sameCc) {
+        await this.prisma.inboundMessage.update({
+          where: { id: message.id },
+          data: {
+            toAddresses: freshRecipients.toAddresses,
+            ccAddresses: freshRecipients.ccAddresses,
+          },
+        });
+        message.toAddresses = freshRecipients.toAddresses;
+        message.ccAddresses = freshRecipients.ccAddresses;
+      }
+    }
     const platformMailCopy = await this.resolveSenderMailCopy({
       senderUserId: viewerUserId,
       excludeEmails: [message.fromAddress],
@@ -602,19 +621,28 @@ export class OperationInboxService {
     }
 
     const extraTo = parseMailAddressList((dto.extraTo ?? []).join(' '));
-    const originTo = extraTo.length
-      ? [message.fromAddress, ...(dto.replyAll ? message.toAddresses ?? [] : [])].filter(
-          (e) => e && !isMeridyenInternalMailbox(e),
-        )
+    const explicitTo = Array.isArray(dto.to)
+      ? parseMailAddressList(dto.to.join(' ')).filter((addr) => !isMeridyenInternalMailbox(addr))
+      : null;
+    const explicitCc = Array.isArray(dto.cc)
+      ? parseMailAddressList(dto.cc.join(' ')).filter((addr) => !isMeridyenInternalMailbox(addr))
       : [];
+    const originTo = explicitTo
+      ?? (extraTo.length
+        ? [message.fromAddress, ...(dto.replyAll ? message.toAddresses ?? [] : [])].filter(
+            (e) => e && !isMeridyenInternalMailbox(e),
+          )
+        : []);
+    const copyCc = senderCopy ? [{ email: senderCopy.email, name: senderCopy.name }] : [];
+    const userCc = explicitCc.map((email) => ({ email }));
     await this.graphMailSend.sendReply(
       message.mailbox,
       message.graphMessageId,
       replyHtml,
-      dto.replyAll ?? false,
-      senderCopy ? [{ email: senderCopy.email, name: senderCopy.name }] : undefined,
+      explicitTo ? false : (dto.replyAll ?? false),
+      [...copyCc, ...userCc],
       await this.decodeReplyAttachments(dto.attachments),
-      extraTo,
+      explicitTo ? [] : extraTo,
       originTo,
     );
 

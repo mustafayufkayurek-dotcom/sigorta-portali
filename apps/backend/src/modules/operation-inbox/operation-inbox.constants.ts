@@ -43,7 +43,7 @@ export const SYNC_PAGE_SIZE = 50;
 export const SYNC_MAX_PAGES_PER_JOB = 10;
 
 export const GRAPH_MESSAGE_SELECT =
-  'id,internetMessageId,conversationId,subject,bodyPreview,body,from,toRecipients,receivedDateTime,hasAttachments';
+  'id,internetMessageId,conversationId,subject,bodyPreview,body,from,toRecipients,ccRecipients,receivedDateTime,hasAttachments';
 
 export const INGEST_JOB_SYNC_MAILBOX = 'sync-mailbox';
 export const CLASSIFY_JOB_MESSAGE = 'classify-message';

@@ -4115,6 +4115,7 @@ model InboundMessage {
   fromAddress         String                  @map("from_address")
   fromName            String?                 @map("from_name")
   toAddresses         String[]                @map("to_addresses")
+  ccAddresses         String[]                @default([]) @map("cc_addresses")
   subject             String
   bodyPreview         String?                 @map("body_preview") @db.Text
   bodyHtml            String?                 @map("body_html") @db.Text

@@ -244,6 +244,7 @@ export class InboundIngestProcessor {
           fromAddress: mapped.fromAddress,
           fromName: mapped.fromName,
           toAddresses: mapped.toAddresses,
+          ccAddresses: mapped.ccAddresses,
           receivedAt: mapped.receivedAt,
         },
       });
@@ -376,6 +377,10 @@ export class InboundIngestProcessor {
       fromName: msg.from?.emailAddress?.name?.trim() || null,
       toAddresses:
         msg.toRecipients
+          ?.map((r) => r.emailAddress?.address?.trim())
+          .filter((a): a is string => Boolean(a)) ?? [],
+      ccAddresses:
+        msg.ccRecipients
           ?.map((r) => r.emailAddress?.address?.trim())
           .filter((a): a is string => Boolean(a)) ?? [],
       subject: msg.subject?.trim() || '(Konu Yok)',

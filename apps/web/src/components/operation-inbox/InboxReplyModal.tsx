@@ -10,6 +10,7 @@ import {
   INBOX_REPLY_ATTACH_MAX_FILES,
   isInboxReplyAttachmentAllowed,
   isInboxReplyImageAttachment,
+  inboxReplyRecipientDraft,
   outboundMailSignal,
   parseMailAddressList,
   platformMailCopyLineLabel,
@@ -22,6 +23,8 @@ import { FieldHelpTip } from '@/components/ui/FieldHelpTip';
 interface ReplyMessageDetail {
   fromAddress: string;
   fromName: string | null;
+  toAddresses?: string[];
+  ccAddresses?: string[];
   subject: string;
   receivedAt: string;
   bodyHtml: string | null;
@@ -78,7 +81,7 @@ export function InboxReplyModal({
   onToast,
 }: InboxReplyModalProps) {
   const [body, setBody] = useState('');
-  const [replyAll, setReplyAll] = useState(false);
+  const [replyMode, setReplyMode] = useState<'reply' | 'replyAll'>('reply');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [detail, setDetail] = useState<ReplyMessageDetail | null>(null);
@@ -88,6 +91,8 @@ export function InboxReplyModal({
   const [addingFiles, setAddingFiles] = useState(false);
   const [extraTo, setExtraTo] = useState<string[]>([]);
   const [kimeDraft, setKimeDraft] = useState('');
+  const [ccList, setCcList] = useState<string[]>([]);
+  const [ccDraft, setCcDraft] = useState('');
   const [cardReminder, setCardReminder] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -103,13 +108,15 @@ export function InboxReplyModal({
       return;
     }
     setBody('');
-    setReplyAll(false);
+    setReplyMode('reply');
     setError('');
     setDetail(null);
     setSentNow(false);
     setFailedNow(false);
     setExtraTo([]);
     setKimeDraft('');
+    setCcList([]);
+    setCcDraft('');
     setCardReminder('');
     setPendingFiles((prev) => {
       prev.forEach((item) => {
@@ -119,7 +126,18 @@ export function InboxReplyModal({
     });
     void apiClient
       .get<ReplyMessageDetail>(`/operation-inbox/messages/${messageId}`)
-      .then((res) => setDetail(res))
+      .then((res) => {
+        setDetail(res);
+        const draft = inboxReplyRecipientDraft({
+          mode: 'reply',
+          fromAddress: res.fromAddress,
+          toAddresses: res.toAddresses,
+          ccAddresses: res.ccAddresses,
+        });
+        const from = (res.fromAddress || '').trim().toLowerCase();
+        setExtraTo(draft.to.filter((addr) => addr.toLowerCase() !== from));
+        setCcList(draft.cc);
+      })
       .catch(() => setDetail(null));
   }, [open, messageId]);
 
@@ -163,7 +181,7 @@ export function InboxReplyModal({
   useEffect(() => {
     if (!open || !messageId) return;
     const emails = parseMailAddressList(
-      [detail?.fromAddress, ...extraTo, kimeDraft].filter(Boolean).join(' '),
+      [detail?.fromAddress, ...extraTo, kimeDraft, ...ccList, ccDraft].filter(Boolean).join(' '),
     );
     if (!emails.length) {
       setCardReminder('');
@@ -179,7 +197,22 @@ export function InboxReplyModal({
         .catch(() => setCardReminder(''));
     }, 400);
     return () => window.clearTimeout(t);
-  }, [open, messageId, extraTo, kimeDraft, detail?.fromAddress]);
+  }, [open, messageId, extraTo, kimeDraft, ccList, ccDraft, detail?.fromAddress]);
+
+  const applyReplyMode = (next: 'reply' | 'replyAll', source = detail) => {
+    setReplyMode(next);
+    const draft = inboxReplyRecipientDraft({
+      mode: next,
+      fromAddress: source?.fromAddress,
+      toAddresses: source?.toAddresses,
+      ccAddresses: source?.ccAddresses,
+    });
+    const from = (source?.fromAddress || '').trim().toLowerCase();
+    setExtraTo(draft.to.filter((addr) => addr.toLowerCase() !== from));
+    setCcList(draft.cc);
+    setKimeDraft('');
+    setCcDraft('');
+  };
 
   if (!open || !messageId) return null;
 
@@ -278,8 +311,9 @@ export function InboxReplyModal({
         };
       }>(`/operation-inbox/messages/${messageId}/reply`, {
         body: trimmed,
-        replyAll,
-        ...(extraTo.length ? { extraTo } : {}),
+        replyAll: replyMode === 'replyAll',
+        to: parseMailAddressList([detail?.fromAddress, ...extraTo, kimeDraft].filter(Boolean).join(' ')),
+        cc: parseMailAddressList([...ccList, ccDraft].filter(Boolean).join(' ')),
         ...(attachments?.length ? { attachments } : {}),
       });
       setSentNow(true);
@@ -303,6 +337,33 @@ export function InboxReplyModal({
         <p className="text-sm text-slate-500 mb-3 truncate" title={subject}>
           Konu: {subject}
         </p>
+
+        <div className="mb-3 flex gap-2">
+          <button
+            type="button"
+            disabled={locked}
+            onClick={() => applyReplyMode('reply')}
+            className={`flex-1 rounded-xl px-3 py-2 text-sm font-semibold ${
+              replyMode === 'reply'
+                ? 'bg-brand-600 text-white'
+                : 'border border-slate-200 bg-white text-slate-700'
+            }`}
+          >
+            Yanıtla
+          </button>
+          <button
+            type="button"
+            disabled={locked}
+            onClick={() => applyReplyMode('replyAll')}
+            className={`flex-1 rounded-xl px-3 py-2 text-sm font-semibold ${
+              replyMode === 'replyAll'
+                ? 'bg-brand-600 text-white'
+                : 'border border-slate-200 bg-white text-slate-700'
+            }`}
+          >
+            Tümünü Yanıtla
+          </button>
+        </div>
 
         <label className="block text-xs font-medium text-slate-600 mb-1.5">Kime</label>
         <div className="mb-3 rounded-xl border border-slate-200 bg-white px-2 py-2">
@@ -355,6 +416,55 @@ export function InboxReplyModal({
           </div>
           <p className="mt-1 px-1 text-[11px] text-slate-500">
             Birden fazla adres yazabilirsiniz. Enter veya virgül ile eklenir.
+          </p>
+        </div>
+        <label className="block text-xs font-medium text-slate-600 mb-1.5">Cc</label>
+        <div className="mb-3 rounded-xl border border-slate-200 bg-white px-2 py-2">
+          <div className="flex flex-wrap gap-1.5">
+            {ccList.map((email) => (
+              <span
+                key={email}
+                className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 text-xs text-slate-700"
+              >
+                {email}
+                {!locked && (
+                  <button
+                    type="button"
+                    className="text-slate-500 hover:text-slate-800"
+                    aria-label="Kopyayı kaldır"
+                    onClick={() => setCcList((prev) => prev.filter((item) => item !== email))}
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                )}
+              </span>
+            ))}
+            <input
+              type="text"
+              value={ccDraft}
+              disabled={locked}
+              placeholder="Adres ekle"
+              aria-label="Cc"
+              className="min-w-[10rem] flex-1 border-0 bg-transparent px-1 py-1 text-sm text-slate-800 outline-none"
+              onChange={(e) => setCcDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter' && e.key !== ',') return;
+                e.preventDefault();
+                const added = parseMailAddressList(ccDraft);
+                if (!added.length) return;
+                setCcList((prev) => [...new Set([...prev, ...added])]);
+                setCcDraft('');
+              }}
+              onBlur={() => {
+                const added = parseMailAddressList(ccDraft);
+                if (!added.length) return;
+                setCcList((prev) => [...new Set([...prev, ...added])]);
+                setCcDraft('');
+              }}
+            />
+          </div>
+          <p className="mt-1 px-1 text-[11px] text-slate-500">
+            Tümünü Yanıtla gelen kopyayı buraya yazar. Yanıtla yalnız gönderene gider.
           </p>
         </div>
         {cardReminder && (
@@ -467,17 +577,6 @@ export function InboxReplyModal({
             </ul>
           )}
         </div>
-
-        <label className="mt-3 flex items-center gap-2 cursor-pointer select-none">
-          <input
-            type="checkbox"
-            checked={replyAll}
-            onChange={(e) => setReplyAll(e.target.checked)}
-            disabled={locked}
-            className="rounded border-slate-300 text-brand-600 focus:ring-blue-500/30"
-          />
-          <span className="text-sm text-slate-600">Tümünü Yanıtla</span>
-        </label>
 
         <div className="mt-4">
           <p className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
