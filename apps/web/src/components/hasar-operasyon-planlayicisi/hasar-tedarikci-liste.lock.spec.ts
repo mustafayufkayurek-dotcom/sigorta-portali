@@ -36,6 +36,9 @@ describe('hasar tedarikçi seçim listesi LOCK', () => {
     const fn = src.slice(src.indexOf('async getNearbyVendors'), src.indexOf('private async loadApproval72hReminderClaim'));
     assert.match(fn, /take:\s*500/);
     assert.match(fn, /orderBy:\s*\{\s*createdAt:\s*'desc'\s*\}/);
+    const filePage = read('apps/web/src/app/panel/hasar-dosyalari/[id]/page.tsx');
+    assert.match(filePage, /hasar-dosya-tedarikci-ara/);
+    assert.match(filePage, /search: q/);
     assert.doesNotMatch(fn, /take:\s*100/);
     assert.doesNotMatch(fn, /orderBy:\s*\{\s*name:\s*'asc'\s*\}/);
   });

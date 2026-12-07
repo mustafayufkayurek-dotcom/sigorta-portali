@@ -535,6 +535,19 @@ export function buildHasarHakedisSecimSatirlari(source: {
         });
       }
     }
+    if (!rows.some((row) => row.vendorId === supplier.id)) {
+      const group = real[0];
+      rows.push({
+        key: `${supplier.id}:${group?.id ?? 'maliyet-yok'}`,
+        workGroupId: group?.id,
+        workGroupLabel: group ? workGroupJobsLabel(group.name) : DOSYA_ODEME_IS_GRUBU_YOK,
+        vendorId: supplier.id,
+        vendorName: supplier.name,
+        paymentDueDays: supplier.paymentDueDays ?? null,
+        amount: 0,
+        jobs: [],
+      });
+    }
   }
   return rows;
 }

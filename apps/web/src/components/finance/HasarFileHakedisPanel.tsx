@@ -532,7 +532,8 @@ function HakedisTedarikciKartlari({
             {group.rows.map((row) => {
         const avans = avansOf(row);
         const kalan = hasarHakedisKalan(row.amount, avans, verilenOf(row));
-        const isPasif = pasif(row) || kalan <= 0;
+        const maliyetYok = !(row.amount > 0);
+        const isPasif = !maliyetYok && (pasif(row) || kalan <= 0);
         const duzenleniyor = duzenlenenKey === row.key;
         return (
           <li
@@ -625,7 +626,9 @@ function HakedisTedarikciKartlari({
               <StatementLine label="Ödenen Avans" value={avans} />
               <StatementLine label="Kalan Hakediş" value={kalan} strong />
             </div>
-            {isPasif ? (
+            {maliyetYok ? (
+              <p className="mt-2 text-[12px] font-medium text-slate-500">Henüz maliyet kaydı yok.</p>
+            ) : isPasif ? (
               <p className="mt-2 text-[12px] font-medium text-slate-500">{pasifEtiket}</p>
             ) : (
               <div className="mt-3 flex justify-end">
@@ -1024,15 +1027,16 @@ export function HasarFileHakedisPanel({
           }
         }));
         setSuppliers(gercek);
-        setCatalogWorkGroupIds([]);
+        setCatalogWorkGroupIds(
+          (payload?.catalogWorkGroups ?? []).map((group) => group.id).filter(Boolean),
+        );
         setVendor((cur) => {
           const keep = cur?.id ? gercek.find((row) => row.id === cur.id) : null;
-          const row = keep ?? gercek[0];
-          return row?.id ? {
-            id: row.id,
-            name: row.name,
-            paymentDueDays: row.paymentDueDays ?? null,
-            workGroups: row.workGroups,
+          return keep?.id ? {
+            id: keep.id,
+            name: keep.name,
+            paymentDueDays: keep.paymentDueDays ?? null,
+            workGroups: keep.workGroups,
           } : null;
         });
       }
@@ -1112,7 +1116,7 @@ export function HasarFileHakedisPanel({
       setAciklama(satir.workGroupLabel);
     }
     try {
-      await hydrateGrantSource();
+      await load();
     } catch {
       showToast('error', 'Dosya verisi tam gelmedi. Kayıtlı hareketler duruyor.');
     } finally {
@@ -1688,20 +1692,20 @@ export function HasarFileHakedisPanel({
                       ? 'Tedarikçi seçin'
                       : (secilenAvansSatir?.vendorName
                         || secilenSatir?.vendorName
-                        || vendor?.name
+                        || (suppliers.length > 1 ? `${suppliers.length} tedarikçi` : suppliers[0]?.name)
                         || 'Tedarikçi atanmamış')}
                     {fileNo ? ` · ${fileNo}` : ''}
                   </p>
                   {(secilenAvansSatir?.paymentDueDays === 15 || secilenAvansSatir?.paymentDueDays === 30
                     || secilenSatir?.paymentDueDays === 15 || secilenSatir?.paymentDueDays === 30
-                    || dueDays) ? (
+                    || (suppliers.length <= 1 && dueDays)) ? (
                     <span className="mt-2 inline-flex rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-800">
                       {secilenAvansSatir?.paymentDueDays
                         || secilenSatir?.paymentDueDays
                         || dueDays}{' '}
                       gün vade
                     </span>
-                  ) : composer === 'avans' && !secilenAvansSatir ? null : (
+                  ) : composer === 'none' || (composer === 'avans' && !secilenAvansSatir) ? null : (
                     <p className="mt-2 text-[11px] font-normal text-amber-800">Tedarikçi kartında 15 veya 30 gün vade gerekir.</p>
                   )}
                 </div>
@@ -1751,6 +1755,21 @@ export function HasarFileHakedisPanel({
             <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
                 {composer === 'none' ? (
                   <div data-testid="hasar-hakedis-sekme" className="space-y-3" role="group" aria-label="İşlem seçimi">
+                    {suppliers.length > 0 ? (
+                      <ul
+                        data-testid="hasar-hakedis-dosya-tedarikcileri"
+                        className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white"
+                      >
+                        {suppliers.map((row) => (
+                          <li key={row.id} className="px-3 py-2.5">
+                            <p className="text-[11px] font-medium text-slate-500">Tedarikçi</p>
+                            <p className="text-[13px] font-medium text-slate-800">{row.name}</p>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-[12px] font-normal text-slate-500">Dosyada görevli tedarikçi yok.</p>
+                    )}
                     <div
                       data-testid="hasar-hakedis-tedarikci-sayisi"
                       className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-3"

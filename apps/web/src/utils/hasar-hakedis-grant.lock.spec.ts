@@ -154,15 +154,48 @@ describe('hasar hakediş maliyeti LOCK', () => {
     assert.equal(rows[0]?.workGroupLabel, 'İş Grubu Yok');
   });
 
-  it('katalog iş grubu uydurulmaz', () => {
-    assert.deepEqual(buildHasarHakedisSecimSatirlari({
+  it('katalog iş grubu uydurulmaz; tedarikçi bütçesiz de listede durur', () => {
+    const rows = buildHasarHakedisSecimSatirlari({
       lines: [],
       suppliers: [{
         id: 'v1',
         name: 'X',
         workGroups: [{ id: 'boya', name: 'Boyacı' }],
       }],
-    }), []);
+    });
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0]?.vendorName, 'X');
+    assert.equal(rows[0]?.amount, 0);
+    assert.equal(rows[0]?.workGroupLabel, 'Boyacı İşleri');
+  });
+
+  it('dosyadaki her tedarikçi hakediş listesinde durur', () => {
+    const rows = buildHasarHakedisSecimSatirlari({
+      lines: [{
+        key: 'tem',
+        workGroupId: 'tem',
+        label: 'Temizlik İşleri',
+        amount: 15000,
+        details: [],
+      }],
+      suppliers: [
+        {
+          id: 'bkc',
+          name: 'Bkc Temizlik',
+          paymentDueDays: 15,
+          workGroups: [{ id: 'tem', name: 'Temizlik' }],
+        },
+        {
+          id: 'narin',
+          name: 'Narin Zemin',
+          paymentDueDays: 30,
+          workGroups: [{ id: 'zem', name: 'Zemin' }],
+        },
+      ],
+    });
+    const names = rows.map((row) => row.vendorName);
+    assert.ok(names.includes('Bkc Temizlik'));
+    assert.ok(names.includes('Narin Zemin'));
   });
 
   it('katalog yığını iş grubu sayılmaz; gerçek grup bütçe etiketi olur', () => {
@@ -331,6 +364,10 @@ describe('hasar hakediş maliyeti LOCK', () => {
     assert.equal(isOrnekHakedisSatiri({ key: 'v1', vendorId: 'gercek-uuid' }), false);
     const panel = readFileSync(join(here, '../components/finance/HasarFileHakedisPanel.tsx'), 'utf8');
     assert.match(panel, /hakedisSayfaSatirlari = useMemo\(\s*\(\) => secimSatirlari/s);
+    assert.match(panel, /hasar-hakedis-dosya-tedarikcileri/);
+    assert.match(panel, /Henüz maliyet kaydı yok/);
+    assert.doesNotMatch(panel, /keep \?\? gercek\[0\]/);
+    assert.match(panel, /await load\(\)/);
     assert.doesNotMatch(panel, /ORNEK_HAKEDIS_TEDARIKCILERI/);
     assert.doesNotMatch(panel, /ornek-orhan/);
     assert.doesNotMatch(panel, /Boyacı Usta/);

@@ -673,6 +673,8 @@ function DosyadaKimlerVarCard({
   const [vendorsLoading, setVendorsLoading] = useState(false);
   const [inspectorVendorsLoading, setInspectorVendorsLoading] = useState(false);
   const [selectedVendorIds, setSelectedVendorIds] = useState<string[]>([]);
+  const [vendorQuery, setVendorQuery] = useState('');
+  const [vendorSearchHits, setVendorSearchHits] = useState<any[]>([]);
   const [selectedInspectorVendorId, setSelectedInspectorVendorId] = useState(claim.assignedInspectorVendorId ?? '');
   const [assigningSupplier, setAssigningSupplier] = useState(false);
   const [removingSupplierId, setRemovingSupplierId] = useState<string | null>(null);
@@ -835,6 +837,29 @@ function DosyadaKimlerVarCard({
         setVendorSuggLoading(false);
       });
   }, [canAssign, activePanel, claim?.id, resolvedCity]);
+
+  useEffect(() => {
+    if (!canAssign || activePanel !== 'supplier') return;
+    const q = vendorQuery.trim();
+    if (q.length < 2) {
+      setVendorSearchHits([]);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      axios
+        .get(`${API}/vendors`, {
+          headers: authHeader(),
+          timeout: UI_ACTION_TIMEOUT_MS,
+          params: { status: 'active', search: q, limit: 50 },
+        })
+        .then((r) => {
+          const list = r.data?.data?.vendors ?? r.data?.data ?? [];
+          setVendorSearchHits(Array.isArray(list) ? list : []);
+        })
+        .catch(() => setVendorSearchHits([]));
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [canAssign, activePanel, vendorQuery]);
 
   useEffect(() => {
     if (!canAssign || activePanel !== 'field' || !claim?.id) return;
@@ -1352,12 +1377,6 @@ function DosyadaKimlerVarCard({
               )}
               {vendorsLoading || vendorSuggLoading ? (
                 <p className="text-xs text-slate-400">Tedarikçiler yükleniyor...</p>
-              ) : vendors.length === 0 ? (
-                <p className="text-xs text-slate-500">
-                  {regionLabel
-                    ? `${regionLabel} bölgesinde uygun tedarikçi yok.`
-                    : 'Uygun Tedarikçi Bulunamadı.'}
-                </p>
               ) : (
                 <div className="flex flex-col gap-2">
                   {vendorSuggestions.length > 0 && (
@@ -1409,8 +1428,27 @@ function DosyadaKimlerVarCard({
                   )}
                   <div>
                     <p className="text-[11px] font-medium text-slate-500 mb-1.5">Listeden Seç (Çoklu)</p>
+                    <input
+                      type="search"
+                      value={vendorQuery}
+                      onChange={(e) => setVendorQuery(e.target.value)}
+                      placeholder="Örn. tedarikçi adı"
+                      aria-label="Tedarikçi Ara"
+                      data-testid="hasar-dosya-tedarikci-ara"
+                      className="mb-2 w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-800 placeholder:text-slate-400"
+                    />
+                    {vendorQuery.trim().length >= 2 && vendorSearchHits.length === 0 ? (
+                      <p className="mb-2 text-[11px] text-slate-500">Bu isimde tedarikçi yok.</p>
+                    ) : null}
+                    {vendors.length === 0 && vendorQuery.trim().length < 2 ? (
+                      <p className="mb-2 text-xs text-slate-500">
+                        {regionLabel
+                          ? `${regionLabel} bölgesinde uygun tedarikçi yok. Ad yazınca tüm kayıtlar aranır.`
+                          : 'Uygun tedarikçi bulunamadı. Ad yazınca tüm kayıtlar aranır.'}
+                      </p>
+                    ) : null}
                     <div className="max-h-48 overflow-y-auto rounded-lg border border-slate-200 divide-y divide-slate-100 bg-white">
-                      {vendors.map((v) => {
+                      {(vendorQuery.trim().length >= 2 ? vendorSearchHits : vendors).map((v) => {
                         const already = assignedSupplierIdSet.has(v.id);
                         const isInspector = Boolean(inspectorVendorId && v.id === inspectorVendorId);
                         const blocked = already || isInspector;
@@ -1454,7 +1492,7 @@ function DosyadaKimlerVarCard({
                         : 'Seçileni Ata'}
                   </button>
                   <p className="text-[10px] text-slate-400">
-                    {vendors.length} tedarikçi listeleniyor. Dosyaya birden fazla tedarikçi atanabilir (mobilyacı, boyacı, sıvacı…).
+                    {(vendorQuery.trim().length >= 2 ? vendorSearchHits : vendors).length} tedarikçi listeleniyor. Dosyaya birden fazla tedarikçi atanabilir (mobilyacı, boyacı, sıvacı…).
                   </p>
                   <input
                     className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400"
