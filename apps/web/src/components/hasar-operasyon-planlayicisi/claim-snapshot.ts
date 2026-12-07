@@ -180,6 +180,7 @@ export type PlannerClaimSnapshot = {
   closeMissing: string[];
   cancelRecord: { at: string; by: string; reason: string } | null;
   serviceKind: string | null;
+  consultancyServiceType: { code?: string | null; name?: string | null } | null;
   siteContactName: string;
   siteContactPhone: string;
   siteContactEmail: string;
@@ -279,6 +280,7 @@ export function previewSnapshot(): PlannerClaimSnapshot {
     closeMissing: ['Onaylı rapor', 'Onarım bitişi'],
     cancelRecord: null,
     serviceKind: 'repair',
+    consultancyServiceType: null,
     siteContactName: '',
     siteContactPhone: '',
     siteContactEmail: '',
@@ -766,6 +768,7 @@ export function mapLiveSnapshot(
     closeMissing,
     cancelRecord,
     serviceKind,
+    consultancyServiceType: claimFile?.consultancyServiceType ?? null,
     siteContactName: String(claimFile?.siteContactName ?? '').trim(),
     siteContactPhone: String(claimFile?.siteContactPhone ?? '').trim(),
     siteContactEmail: String(claimFile?.siteContactEmail ?? '').trim(),

@@ -677,12 +677,14 @@ export function OnarimRaporuTab({
   claimId,
   extraRepairOpen = false,
   serviceKind,
+  consultancyServiceType,
 }: {
   claimId: string;
   extraRepairOpen?: boolean;
   serviceKind?: string | null;
+  consultancyServiceType?: { code?: string | null; name?: string | null } | null;
 }) {
-  const tespiRapor = isHasarTespitClaim({ serviceKind });
+  const tespiRapor = isHasarTespitClaim({ serviceKind, consultancyServiceType });
   const router = useRouter();
   const [reports, setReports] = useState<RepairReportListItem[]>([]);
   const [loading, setLoading] = useState(true);

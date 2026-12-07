@@ -32,9 +32,11 @@ function JumpLink({
 export function RaporlarTespitBlok({
   claimId,
   serviceKind,
+  consultancyServiceType,
 }: {
   claimId: string;
   serviceKind?: string | null;
+  consultancyServiceType?: { code?: string | null; name?: string | null } | null;
 }) {
   const [photosOpen, setPhotosOpen] = useState(false);
 
@@ -55,7 +57,7 @@ export function RaporlarTespitBlok({
         onTespitResimleri={openPhotos}
         onOnarim={() => jump('raporlar-onarim')}
         onRevizyon={() => jump('raporlar-revizyon')}
-        raporLabel={isHasarTespitClaim({ serviceKind }) ? 'Tespit raporları' : 'Onarım raporları'}
+        raporLabel={isHasarTespitClaim({ serviceKind, consultancyServiceType }) ? 'Tespit raporları' : 'Onarım raporları'}
       />
       <section
         id="raporlar-olcum-tespit"

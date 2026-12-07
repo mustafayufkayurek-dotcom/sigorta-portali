@@ -985,6 +985,7 @@ export class ClaimFilesService {
           id: true,
           fileNo: true,
           claimNo: true,
+          policyNo: true,
           insuredName: true,
           insuredPhone: true,
           priority: true,

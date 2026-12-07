@@ -147,6 +147,8 @@ describe('canlı bitmiş iş kilit kapısı LOCK', () => {
       'file-recognized-partners.lock.spec',
       'inbox-recipient-card.lock.spec',
       'bos-is-dokuz.lock.spec',
+      'police-yonetimi.lock.spec',
+      'claim-edit-channel-expert.lock.spec',
       'dis-kaynak-sahte-aday.lock.spec',
       'customer-open-address.lock.spec',
       'system-admin-identity.lock.spec',

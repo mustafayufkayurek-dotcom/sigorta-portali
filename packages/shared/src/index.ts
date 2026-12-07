@@ -44,6 +44,7 @@ export * from './claim-service-kind';
 export * from './claim-customer-source';
 export * from './hasar-randevu-alici';
 export * from './claim-file-channels';
+export * from './claim-edit-channel-expert';
 export * from './claim-notification-at';
 export * from './hasar-tespit-muhatap';
 export * from './hasar-tespit-bedel';

@@ -164,7 +164,10 @@ function PlanlayiciInner({
               {claim.completedCount}/{claim.totalCount} tamam
             </span>
           </h2>
-          {isHasarTespitClaim({ serviceKind: claim.serviceKind }) && canEdit ? (
+          {isHasarTespitClaim({
+            serviceKind: claim.serviceKind,
+            consultancyServiceType: claim.consultancyServiceType,
+          }) && canEdit ? (
             <button
               type="button"
               data-testid="onarima-cevir"

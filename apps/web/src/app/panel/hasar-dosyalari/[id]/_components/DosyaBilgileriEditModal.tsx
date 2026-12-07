@@ -21,6 +21,7 @@ import {
   CLAIM_FILE_CHANNELS,
   HASAR_FILE_INSURANCE_CATALOG_QUERY,
   departmentCodeForNewClaim,
+  initialChannelExpertCustomer,
   parseClaimServiceKind,
 } from '@sigorta/shared';
 
@@ -67,6 +68,9 @@ type CustomerLite = {
   companyName?: string | null;
   firstName?: string | null;
   lastName?: string | null;
+  entityType?: string | null;
+  subType?: string | null;
+  status?: string | null;
 };
 
 function findProvinceCode(cityName: string | null | undefined): string {
@@ -143,7 +147,7 @@ export function DosyaBilgileriEditModal({
   const [district, setDistrict] = useState(addr.district ?? '');
   const [addressLine, setAddressLine] = useState(addr.addressLine ?? '');
   const [channelExpertCustomer, setChannelExpertCustomer] = useState<CustomerLite | null>(
-    claim.channelExpertCustomer ?? null,
+    () => initialChannelExpertCustomer(claim),
   );
   const [assignedOfficeUserId, setAssignedOfficeUserId] = useState(claim.assignedOfficeUserId ?? '');
   const [insuranceCompanyId, setInsuranceCompanyId] = useState(claim.insuranceCompanyId ?? '');

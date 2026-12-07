@@ -2023,11 +2023,16 @@ export default function ClaimFileDetailPage() {
           )}
           {activeGroup === 'raporlar' && (
             <div className="space-y-3">
-              <RaporlarTespitBlok claimId={id!} serviceKind={claim.serviceKind} />
+              <RaporlarTespitBlok
+                claimId={id!}
+                serviceKind={claim.serviceKind}
+                consultancyServiceType={claim.consultancyServiceType}
+              />
               <OnarimRaporuTab
                 claimId={id!}
                 extraRepairOpen={Boolean(claim.extraRepairOpen)}
                 serviceKind={claim.serviceKind}
+                consultancyServiceType={claim.consultancyServiceType}
               />
             </div>
           )}

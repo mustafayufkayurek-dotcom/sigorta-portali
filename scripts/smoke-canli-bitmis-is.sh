@@ -70,6 +70,8 @@ node --experimental-strip-types --test \
   packages/shared/src/file-recognized-partners.lock.spec.ts \
   packages/shared/src/inbox-recipient-card.lock.spec.ts \
   apps/web/src/utils/bos-is-dokuz.lock.spec.ts \
+  apps/web/src/app/panel/danismanlik/police-yonetimi/police-yonetimi.lock.spec.ts \
+  packages/shared/src/claim-edit-channel-expert.lock.spec.ts \
   apps/backend/src/modules/vendor-discovery/dis-kaynak-sahte-aday.lock.spec.ts \
   apps/backend/src/modules/users/portal-customer-users.lock.spec.ts \
   apps/web/src/app/panel/kullanicilar/_lib/user-invite-config.lock.spec.ts \

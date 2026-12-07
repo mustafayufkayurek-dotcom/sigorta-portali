@@ -85,7 +85,7 @@ describe('dosya kanalı LOCK', () => {
     assert.match(editModal, /data-field="channelExpertCustomerId"/);
     assert.match(editModal, /channelExpertCustomerId: channelExpertCustomer\?\.id \?\? null/);
     assert.match(editModal, /data-testid="duzenle-eksper-ofisi"/);
-    assert.match(editModal, /claim\.channelExpertCustomer/);
+    assert.match(editModal, /initialChannelExpertCustomer\(claim\)/);
     assert.doesNotMatch(editModal, /customerId: customer\?\.id/);
     assert.doesNotMatch(editModal, /value=\{customer \? customerDisplayName\(customer\) : ''\}/);
   });

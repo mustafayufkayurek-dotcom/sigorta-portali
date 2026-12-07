@@ -31,6 +31,6 @@ Alım yalnız Mustafa «canlıya al» deyince.
 
 ## Sırada (henüz alınmadı — yalnız «canlıya al» deyince)
 
-(yok)
+**v748 (hazır — alınmadı):** Poliçe Yönetimi listesi poliçe no ve dosya noyu gösterir. Eksper Ofisi özel müşteriyi yazmaz; Onarım’da eksper firması müşteri kartı yedek kalır; müşteri kimliği eksper seçimine bağlanmaz (Tespit/Onarım). Hasar Tespit / Onarım ayrımı rapor etiketi, Onarıma Çevir ve planlayıcıda `consultancyServiceType` ile tam okunur; Onarım adımları gizlenmez. Kilit smoke listesinde. Geri alma web **v747** / backend **v747**.
 
 Canlı web **v747** · backend **v747**.

@@ -11,6 +11,7 @@ const POLICY_PAGE_SIZE = 150;
 
 type PolicyRow = {
   id: string;
+  fileNo?: string | null;
   fileNumber?: string | null;
   policyNo?: string | null;
   insuredName?: string | null;
@@ -24,6 +25,10 @@ type PolicyRow = {
     type?: string | null;
   } | null;
 };
+
+function claimFileNo(row: PolicyRow): string {
+  return String(row.fileNo ?? row.fileNumber ?? '').trim();
+}
 
 function realPolicyNo(value: unknown): string {
   const text = String(value ?? '').trim();
@@ -84,7 +89,7 @@ export default function PoliceYonetimiPage() {
         const insured = resolveHasarInsuredName(item.row);
         const haystack = [
           item.policyNo,
-          item.row.fileNumber,
+          claimFileNo(item.row),
           item.row.insuranceCompany?.name,
           insured,
         ].join(' ').toLocaleLowerCase('tr-TR');
@@ -152,7 +157,7 @@ export default function PoliceYonetimiPage() {
                     <td className="px-4 py-2.5 font-medium text-slate-800">{policyNo}</td>
                     <td className="px-4 py-2.5 text-slate-700">{row.insuranceCompany?.name?.trim() || '—'}</td>
                     <td className="px-4 py-2.5 text-slate-700">{resolveHasarInsuredName(row)}</td>
-                    <td className="px-4 py-2.5 text-slate-700">{row.fileNumber?.trim() || '—'}</td>
+                    <td className="px-4 py-2.5 text-slate-700">{claimFileNo(row) || '—'}</td>
                     <td className="px-4 py-2.5">
                       <Link href={`/panel/hasar-dosyalari/${row.id}`} className="text-xs font-semibold text-brand-700">
                         Dosyayı Aç

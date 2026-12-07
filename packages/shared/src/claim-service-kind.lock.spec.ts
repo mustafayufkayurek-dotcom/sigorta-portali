@@ -144,6 +144,26 @@ describe('claim service kind lock', () => {
       join(here, '../../../apps/web/src/app/panel/hasar-dosyalari/[id]/onarim-raporu/[reportId]/page.tsx'),
       'utf8',
     );
+    const dosya = readFileSync(
+      join(here, '../../../apps/web/src/app/panel/hasar-dosyalari/[id]/page.tsx'),
+      'utf8',
+    );
+    const raporTab = readFileSync(
+      join(here, '../../../apps/web/src/app/panel/hasar-dosyalari/[id]/_components/tabs/OnarimRaporuTab.tsx'),
+      'utf8',
+    );
+    const tespitBlok = readFileSync(
+      join(here, '../../../apps/web/src/app/panel/hasar-dosyalari/[id]/_components/tabs/RaporlarTespitBlok.tsx'),
+      'utf8',
+    );
+    const plannerPanel = readFileSync(
+      join(here, '../../../apps/web/src/components/hasar-operasyon-planlayicisi/OperasyonPlanlayiciPanel.tsx'),
+      'utf8',
+    );
+    const snapshot = readFileSync(
+      join(here, '../../../apps/web/src/components/hasar-operasyon-planlayicisi/claim-snapshot.ts'),
+      'utf8',
+    );
     assert.match(svc, /repairReportRequiresPricedItems/);
     assert.match(svc, /siteContactEmail/);
     assert.match(svc, /hasarReportDocumentTitle/);
@@ -151,6 +171,14 @@ describe('claim service kind lock', () => {
     assert.match(claims, /isHasarTespitConsultancyType/);
     assert.match(claims, /convertInspectionToRepair/);
     assert.match(claims, /consultancyServiceTypeId: null/);
+    assert.match(dosya, /consultancyServiceType=\{claim\.consultancyServiceType\}/);
+    assert.match(raporTab, /isHasarTespitClaim\(\{ serviceKind, consultancyServiceType \}\)/);
+    assert.match(tespitBlok, /isHasarTespitClaim\(\{ serviceKind, consultancyServiceType \}\)/);
+    assert.match(plannerPanel, /consultancyServiceType: claim\.consultancyServiceType/);
+    assert.match(snapshot, /consultancyServiceType: claimFile\?\.consultancyServiceType \?\? null/);
+    assert.equal(plannerStepHiddenForServiceKind('supplier', 'repair'), false);
+    assert.equal(plannerStepHiddenForServiceKind('digital_approval', 'repair'), false);
+    assert.equal(repairReportRequiresPricedItems('repair'), true);
   });
 
   it('Hasar Onarım eski dosyayı düşürmez; sayfa 150’de kesilmez', () => {
