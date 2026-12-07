@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
-import { avansPayiForSatir, buildHasarHakedisGrantLines, buildHasarHakedisSecimSatirlari, buDosyaOdemeKaynagi, DOSYA_ODEME_IS_GRUBU_YOK, DOSYA_ODEME_TEDARIKCI_YOK, avansAciklamaMetni, dosyaOdemeIsGrubu, dosyaOdemeTedarikciAdi, gercekTedarikciIsGruplari, groupHakedisSatirlariByVendor, hasarHakedisKalan, isBuDosyaOdeme, isHasarHakedisSatiriPasif, isOrnekHakedisSatiri, scaleGrantDetailsToAmount, verilenHakedisForSatir, withHakedisKalemDurumu, workGroupJobsLabel } from './hasar-hakedis-grant.ts';
+import { avansPayiForSatir, buildHasarHakedisGrantLines, buildHasarHakedisSecimSatirlari, buDosyaOdemeKaynagi, DOSYA_ODEME_IS_GRUBU_YOK, DOSYA_ODEME_TEDARIKCI_YOK, avansAciklamaMetni, dosyaOdemeIsGrubu, dosyaOdemeTedarikciAdi, gercekTedarikciIsGruplari, groupHakedisSatirlariByVendor, hasarHakedisKalan, isBuDosyaOdeme, isHasarHakedisSatiriPasif, isOrnekHakedisSatiri, normalizeHasarPaymentDueDays, scaleGrantDetailsToAmount, verilenHakedisForSatir, withHakedisKalemDurumu, workGroupJobsLabel } from './hasar-hakedis-grant.ts';
 import { netHakedisAfterAvans } from '../../../../packages/shared/src/hasar-flow-groups.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -68,6 +68,59 @@ describe('hasar hakediş maliyeti LOCK', () => {
 
   it('maliyet yoksa satır uydurulmaz', () => {
     assert.deepEqual(buildHasarHakedisGrantLines({ reportItems: [] }), []);
+  });
+
+  it('alış 0 satış dolu olsa da rapor iş grubu satırı durur', () => {
+    const lines = buildHasarHakedisGrantLines({
+      reportItems: [{
+        id: 'i1',
+        jobDescription: 'Lamine Parke Yenileme',
+        quantity: 1,
+        supplierTotal: 0,
+        supplierUnitPrice: 0,
+        salesTotal: 1000000,
+        workGroup: { id: 'parke', name: 'Parke' },
+        workGroupId: 'parke',
+      }],
+    });
+    assert.equal(lines.length, 1);
+    assert.equal(lines[0]?.workGroupId, 'parke');
+    assert.equal(lines[0]?.label, 'Parke İşleri');
+    assert.equal(lines[0]?.amount, 0);
+    assert.equal(lines[0]?.details[0]?.jobDescription, 'Lamine Parke Yenileme');
+  });
+
+  it('vade 15/30 string veya sayı olarak okunur', () => {
+    assert.equal(normalizeHasarPaymentDueDays(15), 15);
+    assert.equal(normalizeHasarPaymentDueDays('30'), 30);
+    assert.equal(normalizeHasarPaymentDueDays(''), null);
+    assert.equal(normalizeHasarPaymentDueDays(7), null);
+  });
+
+  it('alışsız rapor grubu tedarikçi listesinde durur; vade karttan gelir', () => {
+    const lines = buildHasarHakedisGrantLines({
+      reportItems: [{
+        id: 'i1',
+        jobDescription: 'Lamine Parke',
+        workGroupId: 'parke',
+        workGroup: { id: 'parke', name: 'Parke' },
+        supplierTotal: 0,
+      }],
+    });
+    const rows = buildHasarHakedisSecimSatirlari({
+      lines,
+      suppliers: [{
+        id: 'narin',
+        name: 'Narin Zemin',
+        paymentDueDays: '15' as unknown as number,
+        workGroups: [],
+      }],
+    });
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0]?.vendorName, 'Narin Zemin');
+    assert.equal(rows[0]?.workGroupLabel, 'Parke İşleri');
+    assert.equal(rows[0]?.paymentDueDays, 15);
+    assert.equal(rows[0]?.amount, 0);
   });
 
   it('iş grubu satırına dosya tedarikçisi ve fiyatı bağlanır', () => {

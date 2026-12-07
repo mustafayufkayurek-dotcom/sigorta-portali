@@ -53,6 +53,7 @@ import {
   hasarHakedisKalan,
   isHasarHakedisSatiriPasif,
   isOrnekHakedisSatiri,
+  normalizeHasarPaymentDueDays,
   scaleGrantDetailsToAmount,
   verilenHakedisForSatir,
   type HasarHakedisGrantDetail,
@@ -519,7 +520,11 @@ function HakedisTedarikciKartlari({
     return <p className="text-[12px] font-normal text-slate-500">Dosyada görevli tedarikçi yok.</p>;
   }
   if (rows.length === 0) {
-    return <p className="text-[12px] font-normal text-slate-500">Bu dosyada iş grubu bütçesi yok.</p>;
+    return (
+      <p className="text-[12px] font-normal text-slate-500">
+        Raporda alış maliyeti veya iş grubu bütçesi okunamadı. Rapor kalemlerine alış yazın veya bu ekranda bütçe girin.
+      </p>
+    );
   }
   const groups = groupHakedisSatirlariByVendor(rows);
   return (
@@ -882,9 +887,7 @@ export function HasarFileHakedisPanel({
   const [selectedJobNames, setSelectedJobNames] = useState<string[]>([]);
   const [repairFulfilled, setRepairFulfilled] = useState(false);
 
-  const dueDays = vendor?.paymentDueDays === 15 || vendor?.paymentDueDays === 30
-    ? vendor.paymentDueDays
-    : null;
+  const dueDays = normalizeHasarPaymentDueDays(vendor?.paymentDueDays);
   const avansHesap = resolveHasarAvansHesap({ payments, statements: hakedis });
 
   const hydrateGrantSource = useCallback(async () => {
@@ -1013,17 +1016,28 @@ export function HasarFileHakedisPanel({
         };
         const rows = (payload?.suppliers ?? []).filter((row) => row.id);
         const gercek = await Promise.all(rows.map(async (row) => {
+          const ctxDue = normalizeHasarPaymentDueDays(row.paymentDueDays);
+          const ctxGroups = Array.isArray(row.workGroups) ? row.workGroups : [];
           try {
             const res = await axios.get(`${API}/vendors/${row.id}`, { headers: authHeader() });
             const full = unwrap(res.data) as {
+              paymentDueDays?: number | string | null;
               vendorWorkGroups?: Array<{ workGroup?: { id?: string; name?: string } }>;
             };
             const workGroups = (full.vendorWorkGroups ?? [])
               .map((item) => item.workGroup)
               .filter((g): g is { id: string; name: string } => Boolean(g?.id && g.name));
-            return { ...row, workGroups };
+            return {
+              ...row,
+              paymentDueDays: normalizeHasarPaymentDueDays(full.paymentDueDays) ?? ctxDue,
+              workGroups: workGroups.length > 0 ? workGroups : ctxGroups,
+            };
           } catch {
-            return { ...row, workGroups: [] as Array<{ id: string; name: string }> };
+            return {
+              ...row,
+              paymentDueDays: ctxDue,
+              workGroups: ctxGroups,
+            };
           }
         }));
         setSuppliers(gercek);
@@ -1035,7 +1049,7 @@ export function HasarFileHakedisPanel({
           return keep?.id ? {
             id: keep.id,
             name: keep.name,
-            paymentDueDays: keep.paymentDueDays ?? null,
+            paymentDueDays: normalizeHasarPaymentDueDays(keep.paymentDueDays),
             workGroups: keep.workGroups,
           } : null;
         });
@@ -1581,9 +1595,7 @@ export function HasarFileHakedisPanel({
       return;
     }
     selectHakedisSatiri(satir);
-    const vade = satir.paymentDueDays === 15 || satir.paymentDueDays === 30
-      ? satir.paymentDueDays
-      : dueDays;
+    const vade = normalizeHasarPaymentDueDays(satir.paymentDueDays) ?? dueDays;
     if (!vade) {
       showToast('error', `${satir.vendorName} kartında 15 veya 30 gün vade seçili değil.`);
       return;
@@ -1696,18 +1708,29 @@ export function HasarFileHakedisPanel({
                         || 'Tedarikçi atanmamış')}
                     {fileNo ? ` · ${fileNo}` : ''}
                   </p>
-                  {(secilenAvansSatir?.paymentDueDays === 15 || secilenAvansSatir?.paymentDueDays === 30
-                    || secilenSatir?.paymentDueDays === 15 || secilenSatir?.paymentDueDays === 30
-                    || (suppliers.length <= 1 && dueDays)) ? (
-                    <span className="mt-2 inline-flex rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-800">
-                      {secilenAvansSatir?.paymentDueDays
-                        || secilenSatir?.paymentDueDays
-                        || dueDays}{' '}
-                      gün vade
-                    </span>
-                  ) : composer === 'none' || (composer === 'avans' && !secilenAvansSatir) ? null : (
-                    <p className="mt-2 text-[11px] font-normal text-amber-800">Tedarikçi kartında 15 veya 30 gün vade gerekir.</p>
-                  )}
+                  {(() => {
+                    const seciliVade = normalizeHasarPaymentDueDays(
+                      secilenAvansSatir?.paymentDueDays
+                        ?? secilenSatir?.paymentDueDays
+                        ?? (suppliers.length === 1 ? suppliers[0]?.paymentDueDays : null)
+                        ?? dueDays,
+                    );
+                    if (seciliVade) {
+                      return (
+                        <span className="mt-2 inline-flex rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-800">
+                          {seciliVade} gün vade
+                        </span>
+                      );
+                    }
+                    const tedarikciSecili = Boolean(secilenAvansSatir || secilenSatir)
+                      || suppliers.length === 1;
+                    if (!tedarikciSecili || composer === 'none') return null;
+                    return (
+                      <p className="mt-2 text-[11px] font-normal text-amber-800">
+                        Tedarikçi kartında 15 veya 30 gün vade gerekir.
+                      </p>
+                    );
+                  })()}
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
                   {!compact ? (

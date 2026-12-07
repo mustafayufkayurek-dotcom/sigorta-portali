@@ -49,6 +49,13 @@ type BudgetItem = {
 export const DOSYA_ODEME_TEDARIKCI_YOK = 'Tedarikçi Yok';
 export const DOSYA_ODEME_IS_GRUBU_YOK = 'İş Grubu Yok';
 
+/** Tedarikçi kartı vadesi — 15 / 30 dışı veya boş = yok. String «15» de kabul. */
+export function normalizeHasarPaymentDueDays(value: unknown): 15 | 30 | null {
+  const n = typeof value === 'number' ? value : Number(String(value ?? '').trim());
+  if (n === 15 || n === 30) return n;
+  return null;
+}
+
 function isUydurmaIsGrubu(name: string): boolean {
   const lower = name.toLocaleLowerCase('tr-TR');
   return lower === 'tedarikçi bütçesi'
@@ -136,7 +143,7 @@ export function avansAciklamaMetni(value?: string | null): string {
   return t;
 }
 
-/** Tedarikçi maliyeti iş grubu bazında; kalem detayı rapordan. */
+/** Tedarikçi maliyeti iş grubu bazında; kalem detayı rapordan. Alış 0 olsa da iş grubu satırı durur. */
 export function buildHasarHakedisGrantLines(source: {
   reportItems?: ReportItem[] | null;
   reportSupplierTotal?: number | null;
@@ -150,27 +157,31 @@ export function buildHasarHakedisGrantLines(source: {
       const stored = Number(item.supplierTotal);
       if (Number.isFinite(stored) && stored > 0) add = stored;
     }
-    if (!(add > 0)) continue;
-    const wgId = item.workGroupId ?? item.workGroup?.id ?? '__diger__';
+    const wgId = item.workGroupId ?? item.workGroup?.id;
+    if (!(add > 0) && !wgId) continue;
+    const key = wgId ?? '__diger__';
     const label = workGroupJobsLabel(item.workGroup?.name);
-    const prev = grouped.get(wgId) ?? {
-      key: wgId,
+    const prev = grouped.get(key) ?? {
+      key,
       workGroupId: item.workGroupId ?? item.workGroup?.id,
       label,
       amount: 0,
       details: [],
     };
-    prev.amount += add;
+    if (add > 0) prev.amount += add;
     prev.details.push({
       id: item.id,
       jobDescription: item.jobDescription || item.description || 'İş kalemi',
       quantity: item.quantity ?? undefined,
       unit: item.unit ?? undefined,
-      amount: add,
+      amount: add > 0 ? add : 0,
     });
-    grouped.set(wgId, prev);
+    grouped.set(key, prev);
   }
   const fromItems = Array.from(grouped.values());
+  if (fromItems.some((row) => row.amount > 0)) {
+    return fromItems.filter((row) => row.amount > 0);
+  }
   if (fromItems.length > 0) return fromItems;
 
   const byCategory = new Map<string, HasarHakedisGrantLine>();
@@ -472,9 +483,10 @@ export function buildHasarHakedisSecimSatirlari(source: {
   const fallback = source.lines.find((line) => !line.workGroupId && line.amount > 0) ?? null;
   const rows: HasarHakedisSecimSatiri[] = [];
   for (const supplier of suppliers) {
+    const due = normalizeHasarPaymentDueDays(supplier.paymentDueDays);
     const real = gercekTedarikciIsGruplari(supplier, catalogIds);
     if (real.length === 0) {
-      const groupLines = source.lines.filter((line) => line.workGroupId && line.amount > 0);
+      const groupLines = source.lines.filter((line) => line.workGroupId);
       if (groupLines.length > 0) {
         for (const line of groupLines) {
           rows.push({
@@ -483,7 +495,7 @@ export function buildHasarHakedisSecimSatirlari(source: {
             workGroupLabel: line.label,
             vendorId: supplier.id,
             vendorName: supplier.name,
-            paymentDueDays: supplier.paymentDueDays ?? null,
+            paymentDueDays: due,
             amount: line.amount,
             jobs: jobsFromLine(line),
           });
@@ -492,36 +504,40 @@ export function buildHasarHakedisSecimSatirlari(source: {
       }
       const amount = fallback?.amount
         ?? source.lines.filter((line) => line.amount > 0).reduce((s, line) => s + line.amount, 0);
-      if (!(amount > 0)) continue;
       rows.push({
         key: `${supplier.id}:is-grubu-yok`,
         workGroupLabel: 'İş Grubu Yok',
         vendorId: supplier.id,
         vendorName: supplier.name,
-        paymentDueDays: supplier.paymentDueDays ?? null,
-        amount,
+        paymentDueDays: due,
+        amount: amount > 0 ? amount : 0,
         jobs: jobsFromLine(fallback),
       });
       continue;
     }
     const before = rows.length;
     for (const group of real) {
-      const matched = lineForWorkGroup(source.lines, group.id, group.name);
-      const amount = matched?.amount ?? (real.length === 1 ? (fallback?.amount ?? 0) : 0);
-      if (!(amount > 0)) continue;
+      const matched = lineForWorkGroup(source.lines, group.id, group.name)
+        ?? source.lines.find((line) => line.workGroupId === group.id)
+        ?? null;
+      const amount = matched != null
+        ? Number(matched.amount) || 0
+        : (real.length === 1 ? (fallback?.amount ?? 0) : 0);
+      // Eşleşmeyen kart grubu boş satır üretmez; rapor grubu yedeği aşağıda durur.
+      if (matched == null && !(amount > 0)) continue;
       rows.push({
         key: `${supplier.id}:${group.id}`,
         workGroupId: group.id,
         workGroupLabel: workGroupJobsLabel(group.name),
         vendorId: supplier.id,
         vendorName: supplier.name,
-        paymentDueDays: supplier.paymentDueDays ?? null,
+        paymentDueDays: due,
         amount,
         jobs: jobsFromLine(matched ?? (real.length === 1 ? fallback : null)),
       });
     }
     if (rows.length === before) {
-      const groupLines = source.lines.filter((line) => line.workGroupId && line.amount > 0);
+      const groupLines = source.lines.filter((line) => line.workGroupId);
       for (const line of groupLines) {
         rows.push({
           key: `${supplier.id}:${line.key}`,
@@ -529,7 +545,7 @@ export function buildHasarHakedisSecimSatirlari(source: {
           workGroupLabel: line.label,
           vendorId: supplier.id,
           vendorName: supplier.name,
-          paymentDueDays: supplier.paymentDueDays ?? null,
+          paymentDueDays: due,
           amount: line.amount,
           jobs: jobsFromLine(line),
         });
@@ -543,7 +559,7 @@ export function buildHasarHakedisSecimSatirlari(source: {
         workGroupLabel: group ? workGroupJobsLabel(group.name) : DOSYA_ODEME_IS_GRUBU_YOK,
         vendorId: supplier.id,
         vendorName: supplier.name,
-        paymentDueDays: supplier.paymentDueDays ?? null,
+        paymentDueDays: due,
         amount: 0,
         jobs: [],
       });
