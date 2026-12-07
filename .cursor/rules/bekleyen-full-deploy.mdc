@@ -1,11 +1,11 @@
 ---
-description: Canlı web v746 / backend v746
+description: Canlı web v747 / backend v747
 alwaysApply: true
 ---
 
 # Canlı (07.12.2026)
 
-Canlı: web **v746** · backend **v746**. Geri alma: web **v745** / backend **v745**.
+Canlı: web **v747** · backend **v747**. Geri alma: web **v746** / backend **v746**.
 
 Her alımda üç önlem birlikte:
 
@@ -16,6 +16,8 @@ Her alımda üç önlem birlikte:
 Alım yalnız Mustafa «canlıya al» deyince.
 
 ## Alınan
+
+**v747 (full):** Hasar hakediş — alış 0 / satış dolu raporda iş grubu satırı durur; çoklu tedarikçide sahte «vade gerekir» kalkar; vade karttan okunur. Dosya Bilgilerini Düzenle → Eksper Ofisi müşteri kartını yazmaz; eksper listesinden `channelExpertCustomerId` kaydeder (Hasar Tespit / Onarım aynı kutu). Dosya 20102603324 (Narin Zemin) yolu. Kilit smoke listesinde. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v746** / backend **v746**.
 
 **v746 (full):** Dosyadaki her tedarikçi hakediş listesinde durur; bütçesi yoksa satır düşmez. Bölge listesinde yoksa ad yazınca bulunur ve dosyaya atanır. Kilit smoke listesinde. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v745** / backend **v745**.
 
@@ -29,6 +31,6 @@ Alım yalnız Mustafa «canlıya al» deyince.
 
 ## Sırada (henüz alınmadı — yalnız «canlıya al» deyince)
 
-**v747 (hazır — alınmadı):** Hasar hakediş — alış 0 / satış dolu raporda iş grubu satırı durur; çoklu tedarikçide sahte «vade gerekir» kalkar; vade karttan okunur. Dosya Bilgilerini Düzenle → Eksper Ofisi müşteri kartını yazmaz; eksper listesinden `channelExpertCustomerId` kaydeder (Hasar Tespit / Onarım aynı kutu). Dosya 20102603324 (Narin Zemin) yolu. Kilit smoke listesinde. Geri alma web **v746** / backend **v746**.
+(yok)
 
-Canlı web **v746** · backend **v746**.
+Canlı web **v747** · backend **v747**.

@@ -1,17 +1,17 @@
 {
   "updatedAt": "2026-12-07",
-  "label": "v746-hakedis-tedarikci",
-  "description": "v746 full: dosyadaki her tedarikçi hakediş listesinde durur. Geri alma web v745 / backend v745.",
+  "label": "v747-hakedis-eksper",
+  "description": "v747 full: hakediş alışsız satır ve vade; Eksper Ofisi kanal kaydı. Geri alma web v746 / backend v746.",
   "composeProject": "sigorta-hasar-sistemi",
   "remoteHost": "94.138.216.18",
   "remoteAppDir": "/opt/app",
   "images": {
-    "backend": "app-backend:dalga2-agreement-hr-01-v746-amd64",
-    "web": "sigorta-web:dalga2-agreement-hr-01-v746-amd64"
+    "backend": "app-backend:dalga2-agreement-hr-01-v747-amd64",
+    "web": "sigorta-web:dalga2-agreement-hr-01-v747-amd64"
   },
   "rollbackImages": {
-    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v745-amd64",
-    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v745-amd64"
+    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v746-amd64",
+    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v746-amd64"
   },
   "mustPassSmokeRoutes": [
     "/giris",
