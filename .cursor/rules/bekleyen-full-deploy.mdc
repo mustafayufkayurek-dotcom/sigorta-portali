@@ -1,11 +1,11 @@
 ---
-description: Canlı web v747 / backend v747
+description: Canlı web v748 / backend v748
 alwaysApply: true
 ---
 
 # Canlı (07.12.2026)
 
-Canlı: web **v747** · backend **v747**. Geri alma: web **v746** / backend **v746**.
+Canlı: web **v748** · backend **v748**. Geri alma: web **v747** / backend **v747**.
 
 Her alımda üç önlem birlikte:
 
@@ -16,6 +16,8 @@ Her alımda üç önlem birlikte:
 Alım yalnız Mustafa «canlıya al» deyince.
 
 ## Alınan
+
+**v748 (full):** Poliçe Yönetimi listesi poliçe no ve dosya noyu gösterir. Eksper Ofisi özel müşteriyi yazmaz; Onarım’da eksper firması müşteri kartı yedek kalır; müşteri kimliği eksper seçimine bağlanmaz (Tespit/Onarım). Hasar Tespit / Onarım ayrımı rapor etiketi, Onarıma Çevir ve planlayıcıda `consultancyServiceType` ile tam okunur; Onarım adımları gizlenmez. Kilit smoke listesinde. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v747** / backend **v747**.
 
 **v747 (full):** Hasar hakediş — alış 0 / satış dolu raporda iş grubu satırı durur; çoklu tedarikçide sahte «vade gerekir» kalkar; vade karttan okunur. Dosya Bilgilerini Düzenle → Eksper Ofisi müşteri kartını yazmaz; eksper listesinden `channelExpertCustomerId` kaydeder (Hasar Tespit / Onarım aynı kutu). Dosya 20102603324 (Narin Zemin) yolu. Kilit smoke listesinde. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v746** / backend **v746**.
 
@@ -31,6 +33,6 @@ Alım yalnız Mustafa «canlıya al» deyince.
 
 ## Sırada (henüz alınmadı — yalnız «canlıya al» deyince)
 
-**v748 (hazır — alınmadı):** Poliçe Yönetimi listesi poliçe no ve dosya noyu gösterir. Eksper Ofisi özel müşteriyi yazmaz; Onarım’da eksper firması müşteri kartı yedek kalır; müşteri kimliği eksper seçimine bağlanmaz (Tespit/Onarım). Hasar Tespit / Onarım ayrımı rapor etiketi, Onarıma Çevir ve planlayıcıda `consultancyServiceType` ile tam okunur; Onarım adımları gizlenmez. Kilit smoke listesinde. Geri alma web **v747** / backend **v747**.
+(boş)
 
-Canlı web **v747** · backend **v747**.
+Canlı web **v748** · backend **v748**.
