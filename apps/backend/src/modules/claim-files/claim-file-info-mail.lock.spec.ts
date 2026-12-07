@@ -45,7 +45,9 @@ describe('dosya bilgisi maili ve öncelik LOCK', () => {
     assert.match(modal, /data-testid="duzenle-sigorta-sirketi"/);
     assert.match(modal, /data-testid="duzenle-broker"/);
     assert.match(modal, /data-testid="duzenle-acente"/);
+    assert.match(modal, /data-testid="duzenle-eksper-ofisi"/);
     assert.match(modal, /channelBrokerCustomerId: channelBrokerCustomerId \|\| null/);
+    assert.match(modal, /channelExpertCustomerId: channelExpertCustomer\?\.id \?\? null/);
     const service = src('apps/backend/src/modules/claim-files/claim-files.service.ts');
     assert.match(service, /Sigorta şirketi zorunludur/);
   });

@@ -63,6 +63,10 @@ describe('dosya kanalı LOCK', () => {
       join(here, '../../../apps/web/src/app/panel/hasar-dosyalari/[id]/_components/DosyaBilgileriDetay.tsx'),
       'utf8',
     );
+    const editModal = readFileSync(
+      join(here, '../../../apps/web/src/app/panel/hasar-dosyalari/[id]/_components/DosyaBilgileriEditModal.tsx'),
+      'utf8',
+    );
     const svc = readFileSync(
       join(here, '../../../apps/backend/src/modules/claim-files/claim-files.service.ts'),
       'utf8',
@@ -78,6 +82,12 @@ describe('dosya kanalı LOCK', () => {
     assert.match(detay, /claimFileChannelSummaryRows/);
     assert.match(svc, /claimFileChannelCreateFields/);
     assert.match(svc, /channelAgencyCustomerId/);
+    assert.match(editModal, /data-field="channelExpertCustomerId"/);
+    assert.match(editModal, /channelExpertCustomerId: channelExpertCustomer\?\.id \?\? null/);
+    assert.match(editModal, /data-testid="duzenle-eksper-ofisi"/);
+    assert.match(editModal, /claim\.channelExpertCustomer/);
+    assert.doesNotMatch(editModal, /customerId: customer\?\.id/);
+    assert.doesNotMatch(editModal, /value=\{customer \? customerDisplayName\(customer\) : ''\}/);
   });
 
   it('seçilen kanalların kutusu rapora ve yazışmaya gider; seçilmeyen sigorta karışmaz', () => {

@@ -142,7 +142,9 @@ export function DosyaBilgileriEditModal({
   const [city, setCity] = useState(addr.city && addr.city !== 'Belirtilmemiş' ? addr.city : '');
   const [district, setDistrict] = useState(addr.district ?? '');
   const [addressLine, setAddressLine] = useState(addr.addressLine ?? '');
-  const [customer, setCustomer] = useState<CustomerLite | null>(claim.customer ?? null);
+  const [channelExpertCustomer, setChannelExpertCustomer] = useState<CustomerLite | null>(
+    claim.channelExpertCustomer ?? null,
+  );
   const [assignedOfficeUserId, setAssignedOfficeUserId] = useState(claim.assignedOfficeUserId ?? '');
   const [insuranceCompanyId, setInsuranceCompanyId] = useState(claim.insuranceCompanyId ?? '');
   const [channelBrokerCustomerId, setChannelBrokerCustomerId] = useState(claim.channelBrokerCustomerId ?? '');
@@ -151,7 +153,7 @@ export function DosyaBilgileriEditModal({
   const [brokerFirms, setBrokerFirms] = useState<PickRow[]>([]);
   const [agencyFirms, setAgencyFirms] = useState<PickRow[]>([]);
   const [officeUsers, setOfficeUsers] = useState<OfficeUser[]>([]);
-  const [customerPickerOpen, setCustomerPickerOpen] = useState(false);
+  const [expertPickerOpen, setExpertPickerOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
@@ -289,11 +291,11 @@ export function DosyaBilgileriEditModal({
         description: ihbar || null,
         priority,
         notifyFileOwner: true,
-        customerId: customer?.id ?? null,
         assignedOfficeUserId: assignedOfficeUserId || null,
         insuranceCompanyId,
         channelBrokerCustomerId: channelBrokerCustomerId || null,
         channelAgencyCustomerId: channelAgencyCustomerId || null,
+        channelExpertCustomerId: channelExpertCustomer?.id ?? null,
         city: cityName || 'Belirtilmemiş',
         district: districtName || null,
         propertyAddress: line || [cityName, districtName].filter(Boolean).join(' / ') || 'Belirtilmemiş',
@@ -315,8 +317,6 @@ export function DosyaBilgileriEditModal({
         lossType: updated?.lossType ?? konu,
         description: updated?.description ?? (ihbar || null),
         priority: updated?.priority ?? priority,
-        customerId: updated?.customerId ?? customer?.id ?? null,
-        customer: updated?.customer ?? customer,
         assignedOfficeUserId: updated?.assignedOfficeUserId ?? (assignedOfficeUserId || null),
         assignedOfficeUser: nextOffice,
         insuranceCompanyId: updated?.insuranceCompanyId ?? insuranceCompanyId,
@@ -327,6 +327,8 @@ export function DosyaBilgileriEditModal({
         channelBrokerCustomer: updated?.channelBrokerCustomer ?? null,
         channelAgencyCustomerId: updated?.channelAgencyCustomerId ?? (channelAgencyCustomerId || null),
         channelAgencyCustomer: updated?.channelAgencyCustomer ?? null,
+        channelExpertCustomerId: updated?.channelExpertCustomerId ?? (channelExpertCustomer?.id ?? null),
+        channelExpertCustomer: updated?.channelExpertCustomer ?? channelExpertCustomer,
         propertyAddress: updated?.propertyAddress ?? {
           ...(claim.propertyAddress ?? {}),
           city: cityName || 'Belirtilmemiş',
@@ -623,18 +625,19 @@ export function DosyaBilgileriEditModal({
                   ))}
                 </select>
               </div>
-              <div>
+              <div data-field="channelExpertCustomerId">
                 <label className="block text-xs font-medium text-slate-600 mb-1.5">Eksper Ofisi</label>
                 <div className="flex gap-2">
                   <input
                     className={`${fieldCls} flex-1`}
-                    value={customer ? customerDisplayName(customer) : ''}
+                    data-testid="duzenle-eksper-ofisi"
+                    value={channelExpertCustomer ? customerDisplayName(channelExpertCustomer) : ''}
                     readOnly
                     placeholder="Seçilmedi"
                   />
                   <button
                     type="button"
-                    onClick={() => setCustomerPickerOpen(true)}
+                    onClick={() => setExpertPickerOpen(true)}
                     className="shrink-0 rounded-xl border border-slate-200 px-3 py-2 text-xs font-medium text-brand-600 hover:bg-blue-50"
                   >
                     Seç
@@ -681,11 +684,11 @@ export function DosyaBilgileriEditModal({
       </div>
 
       <CustomerSelectModal
-        open={customerPickerOpen}
-        onClose={() => setCustomerPickerOpen(false)}
+        open={expertPickerOpen}
+        onClose={() => setExpertPickerOpen(false)}
         onSelect={(c) => {
-          setCustomer(c);
-          setCustomerPickerOpen(false);
+          setChannelExpertCustomer(c);
+          setExpertPickerOpen(false);
         }}
         subTypeFilter={HASAR_EXPERT_CUSTOMER_SUB_TYPE}
         hideTypeColumn

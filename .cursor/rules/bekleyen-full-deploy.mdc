@@ -29,6 +29,6 @@ Alım yalnız Mustafa «canlıya al» deyince.
 
 ## Sırada (henüz alınmadı — yalnız «canlıya al» deyince)
 
-**v747 (hazır — alınmadı):** Hasar hakediş — alış 0 / satış dolu raporda iş grubu satırı durur; çoklu tedarikçide sahte «vade gerekir» kalkar; vade karttan okunur. Dosya 20102603324 (Narin Zemin) yolu. Kilit smoke listesinde. Geri alma web **v746** / backend **v746**.
+**v747 (hazır — alınmadı):** Hasar hakediş — alış 0 / satış dolu raporda iş grubu satırı durur; çoklu tedarikçide sahte «vade gerekir» kalkar; vade karttan okunur. Dosya Bilgilerini Düzenle → Eksper Ofisi müşteri kartını yazmaz; eksper listesinden `channelExpertCustomerId` kaydeder (Hasar Tespit / Onarım aynı kutu). Dosya 20102603324 (Narin Zemin) yolu. Kilit smoke listesinde. Geri alma web **v746** / backend **v746**.
 
 Canlı web **v746** · backend **v746**.

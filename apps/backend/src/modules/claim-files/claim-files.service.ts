@@ -2784,6 +2784,7 @@ export class ClaimFilesService {
         insuranceCompany: { select: { id: true, name: true } },
         channelAgencyCustomer: { select: { id: true, shortName: true, companyName: true, fullName: true, firstName: true, lastName: true } },
         channelBrokerCustomer: { select: { id: true, shortName: true, companyName: true, fullName: true, firstName: true, lastName: true } },
+        channelExpertCustomer: { select: { id: true, shortName: true, companyName: true, fullName: true, firstName: true, lastName: true } },
         claimSubject: { select: { id: true, name: true } },
         departmentFileSubject: { select: { id: true, name: true } },
       },
