@@ -1,11 +1,11 @@
 ---
-description: Canlı web v748 / backend v748
+description: Canlı web v749 / backend v749
 alwaysApply: true
 ---
 
-# Canlı (07.12.2026)
+# Canlı (08.12.2026)
 
-Canlı: web **v748** · backend **v748**. Geri alma: web **v747** / backend **v747**.
+Canlı: web **v749** · backend **v749**. Geri alma: web **v748** / backend **v748**.
 
 Her alımda üç önlem birlikte:
 
@@ -16,6 +16,8 @@ Her alımda üç önlem birlikte:
 Alım yalnız Mustafa «canlıya al» deyince.
 
 ## Alınan
+
+**v749 (full):** Hakediş — tedarikçi yalnız kendi faaliyet alanı iş grubunu görür (v743 rapor yığını sızıntısı kalktı); verilen tutar aynı iş grubunda diğer tedarikçide kalanı düşürür; satır açıklaması seçilen iş kalemidir. Dijital onayda Fiziki/Manuel yol seçilebilir; WhatsApp gitmez, fiziki yükleme adımı tamamlar. Kilit smoke listesinde. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v748** / backend **v748**.
 
 **v748 (full):** Poliçe Yönetimi listesi poliçe no ve dosya noyu gösterir. Eksper Ofisi özel müşteriyi yazmaz; Onarım’da eksper firması müşteri kartı yedek kalır; müşteri kimliği eksper seçimine bağlanmaz (Tespit/Onarım). Hasar Tespit / Onarım ayrımı rapor etiketi, Onarıma Çevir ve planlayıcıda `consultancyServiceType` ile tam okunur; Onarım adımları gizlenmez. Kilit smoke listesinde. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v747** / backend **v747**.
 
@@ -29,10 +31,8 @@ Alım yalnız Mustafa «canlıya al» deyince.
 
 **v743 (full):** Tedarikçi Kaldır ve Değiştir dosyadan düşer; yenileyince geri gelmez. Rapor iş grubu tedarikçi kartındaki grupla uyuşmasa da hakedişte durur. Eski alım veritabanı kopyasından son 10 kalır; günlük yedek ve fotoğraf arşivi durur. Kilit smoke listesinde. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v742** / backend **v742**.
 
-**v742 (full):** Yeni tedarikçi seçim listesinde durur — alfabetik 12’lik kesme kalktı, yeni kayıt en üstte, ada göre arama. Kilit smoke listesinde. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v741** / backend **v741**.
-
 ## Sırada (henüz alınmadı — yalnız «canlıya al» deyince)
 
-**v749 (hazır — alınmadı):** Hakediş — tedarikçi yalnız kendi faaliyet alanı iş grubunu görür (v743 rapor yığını sızıntısı kalktı); verilen tutar aynı iş grubunda diğer tedarikçide kalanı düşürür; satır açıklaması seçilen iş kalemidir (Şap ≠ Laminant). Dijital onayda Fiziki/Manuel yol seçilebilir; WhatsApp gitmez, fiziki yükleme adımı tamamlar. Kilit smoke listesinde. Geri alma web **v748** / backend **v748**.
+(boş)
 
-Canlı web **v748** · backend **v748**.
+Canlı web **v749** · backend **v749**.
