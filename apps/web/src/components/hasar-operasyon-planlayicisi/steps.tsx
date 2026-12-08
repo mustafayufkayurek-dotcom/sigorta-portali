@@ -1223,7 +1223,7 @@ export function StepWhatsApp({
 
 type OnayTeslimYolu = 'digital' | 'physical';
 
-function loadOnayTeslimYolu(claimId: string): OnayTeslimYolu | null {
+function loadOnayTeslimYolu(claimId?: string | null): OnayTeslimYolu | null {
   if (typeof window === 'undefined' || !claimId) return null;
   const raw = sessionStorage.getItem(`hasar-onay-teslim:${claimId}`);
   return raw === 'digital' || raw === 'physical' ? raw : null;
