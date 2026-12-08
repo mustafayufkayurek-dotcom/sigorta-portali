@@ -333,7 +333,12 @@ export class ClaimOperationCenterService {
           documentKind: { in: ['muvafakatname', 'muvafakatname_on_is'] },
         },
         orderBy: { createdAt: 'desc' },
-        select: { documentKind: true, digitallyApprovedAt: true, status: true },
+        select: {
+          documentKind: true,
+          digitallyApprovedAt: true,
+          physicalUploadKey: true,
+          status: true,
+        },
       }),
       this.prisma.claimFile.findUnique({
         where: { id: claimFileId },
@@ -355,8 +360,9 @@ export class ClaimOperationCenterService {
     const missingPhotoVendorIds = vendorsMissingRepairPhotos(vendorIds, photoDocs);
     const genelDoc = fileDocs.find((d) => d.documentKind === 'muvafakatname');
     const preDoc = fileDocs.find((d) => d.documentKind === 'muvafakatname_on_is');
-    const muvafakatApproved = Boolean(genelDoc?.digitallyApprovedAt);
-    const preMuvafakatApproved = Boolean(preDoc?.digitallyApprovedAt);
+    // Dijital WhatsApp onayı veya fiziki/manuel yükleme — ikisinden biri yeter.
+    const muvafakatApproved = Boolean(genelDoc?.digitallyApprovedAt || genelDoc?.physicalUploadKey);
+    const preMuvafakatApproved = Boolean(preDoc?.digitallyApprovedAt || preDoc?.physicalUploadKey);
     const code = claimRow?.currentStatus?.code ?? '';
     const repairCompleted = [
       'repair_completed',

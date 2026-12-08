@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
-import { avansPayiForSatir, buildHasarHakedisGrantLines, buildHasarHakedisSecimSatirlari, buDosyaOdemeKaynagi, DOSYA_ODEME_IS_GRUBU_YOK, DOSYA_ODEME_TEDARIKCI_YOK, avansAciklamaMetni, dosyaOdemeIsGrubu, dosyaOdemeTedarikciAdi, gercekTedarikciIsGruplari, groupHakedisSatirlariByVendor, hasarHakedisKalan, isBuDosyaOdeme, isHasarHakedisSatiriPasif, isOrnekHakedisSatiri, normalizeHasarPaymentDueDays, scaleGrantDetailsToAmount, verilenHakedisForSatir, withHakedisKalemDurumu, workGroupJobsLabel } from './hasar-hakedis-grant.ts';
+import { avansPayiForSatir, buildHasarHakedisGrantLines, buildHasarHakedisSecimSatirlari, buDosyaOdemeKaynagi, DOSYA_ODEME_IS_GRUBU_YOK, DOSYA_ODEME_TEDARIKCI_YOK, avansAciklamaMetni, dosyaOdemeIsGrubu, dosyaOdemeTedarikciAdi, gercekTedarikciIsGruplari, groupHakedisSatirlariByVendor, hasarHakedisKalan, hakedisSatirAciklamasi, isBuDosyaOdeme, isHasarHakedisSatiriPasif, isOrnekHakedisSatiri, normalizeHasarPaymentDueDays, scaleGrantDetailsToAmount, verilenHakedisForSatir, withHakedisKalemDurumu, workGroupJobsLabel } from './hasar-hakedis-grant.ts';
 import { netHakedisAfterAvans } from '../../../../packages/shared/src/hasar-flow-groups.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -271,14 +271,14 @@ describe('hasar hakediş maliyeti LOCK', () => {
     assert.equal(rows[0]?.amount, 12500);
   });
 
-  it('tedarikçi grubu raporla uyuşmazsa rapor iş grubu durur', () => {
+  it('tedarikçi grubu raporla uyuşmazsa yabancı iş grubu basılmaz', () => {
     const rows = buildHasarHakedisSecimSatirlari({
       lines: [{
         key: 'su',
         workGroupId: 'su',
         label: 'Dahili Su İşleri',
         amount: 15000,
-        details: [],
+        details: [{ id: 'j1', jobDescription: 'Su kaçağı', amount: 15000 }],
       }],
       suppliers: [{
         id: 'bkc',
@@ -287,10 +287,87 @@ describe('hasar hakediş maliyeti LOCK', () => {
         workGroups: [{ id: 'tem', name: 'Temizlik' }, { id: 'nak', name: 'Nakliye' }],
       }],
     });
-    assert.equal(rows.length, 1);
-    assert.equal(rows[0]?.vendorId, 'bkc');
-    assert.equal(rows[0]?.workGroupLabel, 'Dahili Su İşleri');
-    assert.equal(rows[0]?.amount, 15000);
+    assert.equal(rows.length, 2);
+    assert.ok(rows.every((row) => row.vendorId === 'bkc'));
+    assert.ok(rows.every((row) => row.workGroupLabel !== 'Dahili Su İşleri'));
+    assert.deepEqual(
+      rows.map((row) => row.workGroupLabel).sort(),
+      ['Nakliye İşleri', 'Temizlik İşleri'],
+    );
+    assert.ok(rows.every((row) => row.amount === 0));
+    assert.ok(rows.every((row) => row.jobs.length === 0));
+  });
+
+  it('üç tedarikçide Parke yalnız faaliyet sahibi satırında durur', () => {
+    const lines = [{
+      key: 'parke',
+      workGroupId: 'parke',
+      label: 'Parke İşleri',
+      amount: 150000,
+      details: [
+        { id: 's1', jobDescription: 'Lamine Parke Yenileme', amount: 50000 },
+        { id: 's2', jobDescription: 'Şap Yenileme', amount: 50000 },
+        { id: 's3', jobDescription: 'Laminant Parke Döşeme', amount: 50000 },
+      ],
+    }];
+    const rows = buildHasarHakedisSecimSatirlari({
+      lines,
+      suppliers: [
+        {
+          id: 'bkc',
+          name: 'Bkc Temizlik',
+          paymentDueDays: 15,
+          workGroups: [{ id: 'tem', name: 'Temizlik' }],
+        },
+        {
+          id: 'narin',
+          name: 'Narin Zemin',
+          paymentDueDays: 15,
+          workGroups: [{ id: 'parke', name: 'Parke' }],
+        },
+        {
+          id: 'erdogan',
+          name: 'Erdoğan Güldalı',
+          paymentDueDays: 15,
+          workGroups: [{ id: 'boya', name: 'Boya' }],
+        },
+      ],
+    });
+    const narin = rows.filter((row) => row.vendorId === 'narin');
+    const others = rows.filter((row) => row.vendorId !== 'narin');
+    assert.equal(narin.length, 1);
+    assert.equal(narin[0]?.workGroupLabel, 'Parke İşleri');
+    assert.equal(narin[0]?.amount, 150000);
+    assert.ok(others.every((row) => row.workGroupLabel !== 'Parke İşleri'));
+    assert.ok(others.every((row) => row.amount === 0));
+  });
+
+  it('bir tedarikçiye verilen hakediş aynı iş grubunda diğerinde kalanı düşürür', () => {
+    const statements = [{
+      vendorId: 'narin',
+      status: 'APPROVED',
+      totalAmount: 150000,
+      items: [{ workGroupId: 'parke', lineDescription: 'Şap Yenileme', totalAmount: 150000 }],
+    }];
+    assert.equal(verilenHakedisForSatir({
+      vendorId: 'erdogan',
+      workGroupId: 'parke',
+      workGroupLabel: 'Parke İşleri',
+      statements,
+    }), 150000);
+    assert.equal(verilenHakedisForSatir({
+      vendorId: 'narin',
+      workGroupId: 'parke',
+      workGroupLabel: 'Parke İşleri',
+      statements,
+    }), 150000);
+    assert.equal(hakedisSatirAciklamasi({
+      workGroupLabel: 'Parke İşleri',
+      jobs: [
+        { name: 'Laminant Parke Döşeme', selected: false, amount: 50000 },
+        { name: 'Şap Yenileme', selected: true, amount: 50000 },
+      ],
+    }), 'Şap Yenileme');
   });
 
   it('boyacı ayrı iş grubu satırı olur', () => {
@@ -446,10 +523,14 @@ describe('hasar hakediş maliyeti LOCK', () => {
     const panel = readFileSync(join(here, '../components/finance/HasarFileHakedisPanel.tsx'), 'utf8');
     assert.match(panel, /buildHasarHakedisGrantLines/);
     assert.match(panel, /buildHasarHakedisSecimSatirlari/);
+    assert.match(panel, /hakedisSatirAciklamasi/);
     assert.doesNotMatch(panel, /ORNEK_HAKEDIS_TEDARIKCILERI/);
     assert.match(panel, /hasar-hakedis-is-grubu/);
     assert.match(panel, /hasar-hakedis-sayfa-listesi/);
     assert.match(panel, /Hakediş verildi/);
+    const grantSrc = readFileSync(join(here, 'hasar-hakedis-grant.ts'), 'utf8');
+    assert.doesNotMatch(grantSrc, /rapor grubu yedeği aşağıda durur/);
+    assert.match(grantSrc, /v743 sızıntısı yok/);
     assert.match(panel, /Ödenen Avans/);
     assert.match(panel, /Kalan Hakediş/);
     assert.match(panel, /hasar-hakedis-bakiye/);

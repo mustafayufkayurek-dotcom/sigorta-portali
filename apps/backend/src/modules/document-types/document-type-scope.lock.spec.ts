@@ -37,6 +37,9 @@ describe('claim insured catalog document type', () => {
   it('matbu süreç kind fiziki katalog değildir', () => {
     assert.equal(allowsClaimManualPhysicalKind('matbu_evrak'), false);
     assert.equal(allowsClaimManualPhysicalKind('anket_formu'), true);
+    assert.equal(allowsClaimManualPhysicalKind('muvafakatname'), true);
+    assert.equal(allowsClaimManualPhysicalKind('muvafakatname_on_is'), true);
     assert.equal(isDocumentTypeId('not-a-uuid'), false);
   });
 });
+

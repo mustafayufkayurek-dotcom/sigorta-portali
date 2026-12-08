@@ -1053,6 +1053,7 @@ export class FileDocumentsService {
       ...conditions,
       canCreateInvoiceRequest: canCreateHasarInvoiceRequest({
         muvafakatnameDigitallyApproved: conditions.muvafakatnameDigitallyApproved,
+        muvafakatnamePhysicallyUploaded: conditions.muvafakatnamePhysicallyUploaded,
         repairReportApproved: conditions.repairReportApproved,
       }),
       muvafakatnameId: muvafakatname?.id ?? null,

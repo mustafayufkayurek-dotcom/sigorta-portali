@@ -55,12 +55,15 @@ export function vendorsMissingRepairPhotos(
   );
 }
 
-/** Fatura talebi onarım bitişini ve sözleşmeyi beklemez. Onaylı rapor veya muvafakat yeter. */
+/** Fatura talebi onarım bitişini ve sözleşmeyi beklemez. Onaylı rapor veya muvafakat (dijital / fiziki) yeter. */
 export function canCreateHasarInvoiceRequest(input: {
   muvafakatnameDigitallyApproved: boolean;
+  muvafakatnamePhysicallyUploaded?: boolean;
   repairReportApproved?: boolean;
 }): boolean {
-  return Boolean(input.muvafakatnameDigitallyApproved) || Boolean(input.repairReportApproved);
+  return Boolean(input.muvafakatnameDigitallyApproved)
+    || Boolean(input.muvafakatnamePhysicallyUploaded)
+    || Boolean(input.repairReportApproved);
 }
 
 /** 4. adım kutusu: onaylı rapor ve tutar. Taslak / 0 TL’de çıkmaz. */

@@ -46,4 +46,20 @@ describe('Hasar dijital onay WhatsApp kilidi', () => {
     assert.match(service, /return \{ waUrl, link, message, phone \}/);
     assert.match(service, /buildDijitalOnayWhatsAppMessage/);
   });
+
+  it('fiziki / manuel yol seçilince WhatsApp gitmez; yükleme yeter', () => {
+    assert.match(panel, /deliveryMode/);
+    assert.match(panel, /dijital-onay-fiziki-yukle/);
+    assert.match(panel, /uploadPhysicalDocument/);
+    assert.match(steps, /hasar-onay-teslim-yolu/);
+    assert.match(steps, /hasar-onay-yolu-fiziki/);
+    assert.match(steps, /deliveryMode=\{onayYolu\}/);
+    const ops = readFileSync(
+      join(here, '../../../../backend/src/modules/claim-files/claim-operation-center.service.ts'),
+      'utf8',
+    );
+    assert.match(ops, /physicalUploadKey/);
+    assert.match(ops, /digitallyApprovedAt \|\| genelDoc\?\.physicalUploadKey/);
+  });
 });
+

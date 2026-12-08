@@ -24,7 +24,13 @@ export function isClaimInsuredCatalogDocumentType(doc: {
 /** Dijital süreç kind’ları fiziki katalog kaydı değildir (matbu / süreç). */
 export function allowsClaimManualPhysicalKind(documentKind: string): boolean {
   if (documentKind === 'matbu_evrak') return false;
-  if (documentKind === 'muvafakatname' || documentKind === 'anket_formu') return true;
+  if (
+    documentKind === 'muvafakatname'
+    || documentKind === 'muvafakatname_on_is'
+    || documentKind === 'anket_formu'
+  ) {
+    return true;
+  }
   return UUID_RE.test(documentKind);
 }
 

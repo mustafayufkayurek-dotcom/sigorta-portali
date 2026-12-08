@@ -71,6 +71,14 @@ describe('hasar-flow-groups lock', () => {
       false,
     );
     assert.equal(
+      canCreateHasarInvoiceRequest({
+        muvafakatnameDigitallyApproved: false,
+        muvafakatnamePhysicallyUploaded: true,
+        repairReportApproved: false,
+      }),
+      true,
+    );
+    assert.equal(
       canOfferHasarSalesInvoiceRequest({ reportApproved: true, totalAmount: 12500 }),
       true,
     );

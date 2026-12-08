@@ -51,6 +51,7 @@ import {
   dosyaOdemeTedarikciAdi,
   buDosyaOdemeKaynagi,
   hasarHakedisKalan,
+  hakedisSatirAciklamasi,
   isHasarHakedisSatiriPasif,
   isOrnekHakedisSatiri,
   normalizeHasarPaymentDueDays,
@@ -1205,7 +1206,7 @@ export function HasarFileHakedisPanel({
     setComposer('hakedis');
     setSelectedId(null);
     setDetail(null);
-    setAciklama(row.workGroupLabel);
+    setAciklama(hakedisSatirAciklamasi(row));
   };
 
   const selectAvansSatiri = (row: HasarHakedisSecimSatiri) => {
@@ -1283,11 +1284,13 @@ export function HasarFileHakedisPanel({
   const satirPasif = (row: HasarHakedisSecimSatiri) => isHasarHakedisSatiriPasif({
     vendorId: row.vendorId,
     workGroupId: row.workGroupId,
+    workGroupLabel: row.workGroupLabel,
     kalanHakedis: satirKalan(row),
     statements: hakedis.map((item) => ({
       vendorId: item.vendor?.id,
       vendor: item.vendor,
       status: item.status,
+      totalAmount: item.totalAmount,
       items: item.items,
     })),
     hakedisGonderildiVendorIds,
@@ -1613,7 +1616,7 @@ export function HasarFileHakedisPanel({
       return;
     }
     const items = [{
-      lineDescription: satir.workGroupLabel,
+      lineDescription: hakedisSatirAciklamasi(satir),
       workGroupId: satir.workGroupId,
       totalAmount: kalan,
     }].filter((item) => item.totalAmount > 0);

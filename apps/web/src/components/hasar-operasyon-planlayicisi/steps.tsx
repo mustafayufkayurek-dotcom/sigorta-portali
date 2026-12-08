@@ -1221,15 +1221,35 @@ export function StepWhatsApp({
   );
 }
 
+type OnayTeslimYolu = 'digital' | 'physical';
+
+function loadOnayTeslimYolu(claimId: string): OnayTeslimYolu | null {
+  if (typeof window === 'undefined' || !claimId) return null;
+  const raw = sessionStorage.getItem(`hasar-onay-teslim:${claimId}`);
+  return raw === 'digital' || raw === 'physical' ? raw : null;
+}
+
 /* ─── Dijital Onay — mutabakat / muvafakat; ön iş varsa ikinci belge ─── */
 export function StepDigitalApproval() {
-  const { claim, canEdit, savePreApprovalChoice, failedMandatoryKeys, setClaim } = usePlanner();
+  const { claim, canEdit, savePreApprovalChoice, failedMandatoryKeys, setClaim, refreshClaim } = usePlanner();
   const [fileItems, setFileItems] = useState<Array<{ id: string; name: string }>>([]);
   const [hasMmWork, setHasMmWork] = useState(false);
   const [itemError, setItemError] = useState('');
   const [itemsLoading, setItemsLoading] = useState(false);
   const otherSaved = claim.preApprovalJobs.find((j) => isPreApprovalOtherJob(j));
   const [otherDraft, setOtherDraft] = useState(otherSaved?.name ?? '');
+  const [onayYolu, setOnayYolu] = useState<OnayTeslimYolu | null>(() => loadOnayTeslimYolu(claim.claimId));
+
+  useEffect(() => {
+    setOnayYolu(loadOnayTeslimYolu(claim.claimId));
+  }, [claim.claimId]);
+
+  const chooseOnayYolu = (yol: OnayTeslimYolu) => {
+    setOnayYolu(yol);
+    if (claim.claimId && typeof window !== 'undefined') {
+      sessionStorage.setItem(`hasar-onay-teslim:${claim.claimId}`, yol);
+    }
+  };
 
   useEffect(() => {
     setOtherDraft(otherSaved?.name ?? '');
@@ -1434,7 +1454,7 @@ export function StepDigitalApproval() {
 
       {needTwo ? (
         <p className="text-xs font-medium text-slate-800">
-          Bu dosyada iki dijital onay durur: önce ön iş, sonra asıl onarım.
+          Bu dosyada iki onay belgesi durur: önce ön iş, sonra asıl onarım.
         </p>
       ) : null}
 
@@ -1444,7 +1464,51 @@ export function StepDigitalApproval() {
         </p>
       ) : null}
 
-      {needTwo ? (
+      <div
+        className="rounded-xl border border-slate-200 bg-white px-3 py-3"
+        data-testid="hasar-onay-teslim-yolu"
+      >
+        <p className="text-[13px] font-medium text-slate-800">Onay Nasıl Alınacak?</p>
+        <p className="mt-1 text-xs text-slate-600">
+          Fiziki evrak alındıysa dijital WhatsApp göndermeyin; sigortalıyı karıştırır.
+        </p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button
+            type="button"
+            disabled={!canEdit}
+            data-testid="hasar-onay-yolu-dijital"
+            onClick={() => chooseOnayYolu('digital')}
+            className={`rounded-lg px-3 py-1.5 text-[13px] font-medium ${
+              onayYolu === 'digital'
+                ? 'bg-brand-600 text-white'
+                : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            Dijital (WhatsApp)
+          </button>
+          <button
+            type="button"
+            disabled={!canEdit}
+            data-testid="hasar-onay-yolu-fiziki"
+            onClick={() => chooseOnayYolu('physical')}
+            className={`rounded-lg px-3 py-1.5 text-[13px] font-medium ${
+              onayYolu === 'physical'
+                ? 'bg-brand-600 text-white'
+                : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            Fiziki / Manuel Evrak
+          </button>
+        </div>
+      </div>
+
+      {!onayYolu ? (
+        <p className="text-xs font-medium text-amber-800">
+          Önce onay yolunu seçin. Sonra belge adımı açılır.
+        </p>
+      ) : null}
+
+      {onayYolu && needTwo ? (
         <div
           data-mandatory-error={failedMandatoryKeys.includes('pre_muvafakat') ? 'true' : undefined}
           className={failedMandatoryKeys.includes('pre_muvafakat') ? 'rounded-lg border-2 border-red-400 p-2' : undefined}
@@ -1453,10 +1517,12 @@ export function StepDigitalApproval() {
             1 / 2 · Ön İş ({claim.preApprovalJobs.map((j) => toTitleCaseTR(j.name) || 'Diğer').join(', ')})
           </p>
           {claim.flowFlags.preMuvafakatApproved ? (
-            <p className="mb-2 text-xs font-medium text-emerald-800">Ön iş dijital onayı alındı.</p>
+            <p className="mb-2 text-xs font-medium text-emerald-800">
+              {onayYolu === 'physical' ? 'Ön iş fiziki evrakı alındı.' : 'Ön iş dijital onayı alındı.'}
+            </p>
           ) : (
             <p className="mb-2 text-xs font-medium text-amber-800">
-              Ön iş dijital onayı gelmeden söküm / enkaz başlamaz.
+              Ön iş onayı gelmeden söküm / enkaz başlamaz.
             </p>
           )}
           <FileDocumentPanel
@@ -1464,30 +1530,36 @@ export function StepDigitalApproval() {
             entityId={claim.claimId}
             documentKind={PRE_APPROVAL_DIGITAL_KIND}
             defaultPhone={claim.insuredPhone}
+            deliveryMode={onayYolu}
+            onConditionsMet={() => {
+              void refreshClaim();
+            }}
           />
         </div>
       ) : null}
 
-      {needTwo && !claim.flowFlags.preMuvafakatApproved ? (
+      {onayYolu && needTwo && !claim.flowFlags.preMuvafakatApproved ? (
         <div
           className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3"
           data-testid="hasar-asil-onarim-onay-pasif"
         >
-          <p className="text-[11px] font-semibold text-slate-500">2 / 2 · Asıl Onarım Dijital Onayı</p>
+          <p className="text-[11px] font-semibold text-slate-500">2 / 2 · Asıl Onarım Onayı</p>
           <p className="mt-1 text-xs text-slate-500">Ön iş onayı gelince açılır.</p>
         </div>
       ) : null}
 
-      {hasPre === false || (needTwo && claim.flowFlags.preMuvafakatApproved) ? (
+      {onayYolu && (hasPre === false || (needTwo && claim.flowFlags.preMuvafakatApproved)) ? (
         <div
           data-mandatory-error={failedMandatoryKeys.includes('muvafakat') ? 'true' : undefined}
           className={failedMandatoryKeys.includes('muvafakat') ? 'rounded-lg border-2 border-red-400 p-2' : undefined}
         >
           <p className="mb-1 text-[11px] font-semibold text-slate-700">
-            {needTwo ? '2 / 2 · Asıl Onarım Dijital Onayı' : 'Dijital Onay'}
+            {needTwo ? '2 / 2 · Asıl Onarım Onayı' : 'Onay Belgesi'}
           </p>
           {claim.flowFlags.muvafakatApproved ? (
-            <p className="mb-2 text-xs font-medium text-emerald-800">Dijital onay alındı.</p>
+            <p className="mb-2 text-xs font-medium text-emerald-800">
+              {onayYolu === 'physical' ? 'Fiziki / manuel evrak alındı.' : 'Dijital onay alındı.'}
+            </p>
           ) : (
             <p className="mb-2 text-xs font-medium text-amber-800">Onay gelmeden onarım bitişi kaydedilmez.</p>
           )}
@@ -1501,6 +1573,10 @@ export function StepDigitalApproval() {
             entityId={claim.claimId}
             documentKind="muvafakatname"
             defaultPhone={claim.insuredPhone}
+            deliveryMode={onayYolu}
+            onConditionsMet={() => {
+              void refreshClaim();
+            }}
           />
         </div>
       ) : null}

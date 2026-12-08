@@ -276,12 +276,34 @@ export function withHakedisKalemDurumu(
       const selected = hasSelection
         ? ids.has(String(job.id ?? '').trim())
           || names.has(job.name.trim().toLocaleLowerCase('tr-TR'))
-        : true;
+        : false;
       return { ...job, selected, fulfilled: done && selected };
     });
-    const visible = marked.filter((job) => job.selected || job.fulfilled);
+    // Ön onay / seçim varsa yalnız seçilenler. Yoksa rapordaki kalemler «Raporda» kalır.
+    const visible = hasSelection
+      ? marked.filter((job) => job.selected || job.fulfilled)
+      : marked;
     return { ...row, jobs: visible.length > 0 ? visible : marked };
   });
+}
+
+/** Finansa aktarım satır açıklaması — seçilen iş kalemi; yoksa iş grubu. */
+export function hakedisSatirAciklamasi(satir: {
+  workGroupLabel?: string | null;
+  jobs?: Array<{ name?: string | null; selected?: boolean; amount?: number }>;
+}): string {
+  const selected = (satir.jobs ?? []).filter((job) => job.selected);
+  const pool = selected.length > 0 ? selected : (satir.jobs ?? []);
+  const named = pool
+    .map((job) => String(job.name ?? '').trim())
+    .filter(Boolean);
+  if (named.length === 1) return named[0]!;
+  if (named.length > 1) {
+    const byAmount = [...pool].sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0));
+    const top = String(byAmount[0]?.name ?? '').trim();
+    if (top) return top;
+  }
+  return String(satir.workGroupLabel ?? '').trim() || 'İş Grubu';
 }
 
 export function groupHakedisSatirlariByVendor(rows: HasarHakedisSecimSatiri[]): Array<{
@@ -354,9 +376,34 @@ function satirIsGrubuEslesir(
   return Boolean(got && got === want);
 }
 
+/** Dosya genelinde aynı iş grubuna verilen hakediş (tedarikçi karışmaz / çift ödeme engeli). */
+export function verilenHakedisForIsGrubu(source: {
+  workGroupId?: string;
+  workGroupLabel?: string;
+  statements?: HasarHakedisVerilenKaynak[];
+}): number {
+  let total = 0;
+  for (const row of source.statements ?? []) {
+    if (String(row.status ?? '').toLowerCase() === 'cancelled') continue;
+    const items = row.items ?? [];
+    const matched = items.filter((item) => satirIsGrubuEslesir(item, source));
+    if (matched.length === 0) continue;
+    const matchedSum = matched.reduce((sum, item) => sum + (Number(item.totalAmount) || 0), 0);
+    if (matchedSum > 0) {
+      total += matchedSum;
+      continue;
+    }
+    if (items.length === 1 || matched.length === items.length) {
+      total += Number(row.totalAmount) || 0;
+    }
+  }
+  return Math.round(total * 100) / 100;
+}
+
 /**
  * Verilen hakediş iş grubuna yazılır. Aynı tedarikçinin diğer kalemi
- * bu satırın kalanını sıfırlamaz.
+ * bu satırın kalanını sıfırlamaz. Dosyada aynı iş grubuna başka tedarikçiye
+ * verilen tutar da kalanı düşürür (çift hakediş ekranı yok).
  */
 export function verilenHakedisForSatir(source: {
   vendorId: string;
@@ -366,6 +413,14 @@ export function verilenHakedisForSatir(source: {
   payments?: Array<{ payerId?: string | null; amount?: number; skip?: boolean }>;
   vendorSatirSayisi?: number;
 }): number {
+  const fileGroupGranted = verilenHakedisForIsGrubu({
+    workGroupId: source.workGroupId,
+    workGroupLabel: source.workGroupLabel,
+    statements: source.statements,
+  });
+  if (fileGroupGranted > 0 && (source.workGroupId || source.workGroupLabel)) {
+    return fileGroupGranted;
+  }
   const vendorId = source.vendorId;
   if (!vendorId) return 0;
   let fromItems = 0;
@@ -437,16 +492,34 @@ export function scaleGrantDetailsToAmount(
 export function isHasarHakedisSatiriPasif(source: {
   vendorId: string;
   workGroupId?: string;
+  workGroupLabel?: string;
   kalanHakedis?: number;
   statements?: Array<{
     vendorId?: string;
     vendor?: { id?: string };
     status?: string;
-    items?: Array<{ workGroupId?: string | null }>;
+    totalAmount?: number | null;
+    items?: Array<{
+      workGroupId?: string | null;
+      lineDescription?: string | null;
+      workGroup?: { name?: string | null } | null;
+      totalAmount?: number | null;
+    }>;
   }>;
   hakedisGonderildiVendorIds?: string[];
 }): boolean {
   if (source.kalanHakedis != null) return source.kalanHakedis <= 0;
+  // Dosyada bu iş grubuna herhangi bir tedarikçiye hakediş verildiyse satır kapanır.
+  if (
+    (source.workGroupId || source.workGroupLabel)
+    && verilenHakedisForIsGrubu({
+      workGroupId: source.workGroupId,
+      workGroupLabel: source.workGroupLabel,
+      statements: source.statements,
+    }) > 0
+  ) {
+    return true;
+  }
   const vendorId = source.vendorId;
   if (!vendorId) return false;
   if ((source.hakedisGonderildiVendorIds ?? []).includes(vendorId)) return true;
@@ -471,7 +544,11 @@ function lineForWorkGroup(lines: HasarHakedisGrantLine[], workGroupId: string, w
   return lines.find((line) => line.label.toLocaleLowerCase('tr-TR') === want && line.amount > 0) ?? null;
 }
 
-/** Dosya tedarikçisi × iş grubu. «Tedarikçi bütçesi» iş grubu değildir. */
+/**
+ * Dosya tedarikçisi × faaliyet alanı iş grubu.
+ * Rapor grubu kart kapsamına uymazsa o tedarikçiye basılmaz (v743 sızıntısı yok).
+ * Tek tedarikçi + boş faaliyet: rapor satırları yedek kalır.
+ */
 export function buildHasarHakedisSecimSatirlari(source: {
   lines: HasarHakedisGrantLine[];
   suppliers: HasarHakedisSecimTedarikci[];
@@ -481,11 +558,25 @@ export function buildHasarHakedisSecimSatirlari(source: {
   if (suppliers.length === 0) return [];
   const catalogIds = source.catalogWorkGroupIds ?? [];
   const fallback = source.lines.find((line) => !line.workGroupId && line.amount > 0) ?? null;
+  const soleVendor = suppliers.length === 1;
   const rows: HasarHakedisSecimSatiri[] = [];
   for (const supplier of suppliers) {
     const due = normalizeHasarPaymentDueDays(supplier.paymentDueDays);
     const real = gercekTedarikciIsGruplari(supplier, catalogIds);
     if (real.length === 0) {
+      // Çoklu tedarikçide faaliyet yoksa rapor yığını herkese basılmaz.
+      if (!soleVendor) {
+        rows.push({
+          key: `${supplier.id}:is-grubu-yok`,
+          workGroupLabel: DOSYA_ODEME_IS_GRUBU_YOK,
+          vendorId: supplier.id,
+          vendorName: supplier.name,
+          paymentDueDays: due,
+          amount: 0,
+          jobs: [],
+        });
+        continue;
+      }
       const groupLines = source.lines.filter((line) => line.workGroupId);
       if (groupLines.length > 0) {
         for (const line of groupLines) {
@@ -506,7 +597,7 @@ export function buildHasarHakedisSecimSatirlari(source: {
         ?? source.lines.filter((line) => line.amount > 0).reduce((s, line) => s + line.amount, 0);
       rows.push({
         key: `${supplier.id}:is-grubu-yok`,
-        workGroupLabel: 'İş Grubu Yok',
+        workGroupLabel: DOSYA_ODEME_IS_GRUBU_YOK,
         vendorId: supplier.id,
         vendorName: supplier.name,
         paymentDueDays: due,
@@ -515,7 +606,6 @@ export function buildHasarHakedisSecimSatirlari(source: {
       });
       continue;
     }
-    const before = rows.length;
     for (const group of real) {
       const matched = lineForWorkGroup(source.lines, group.id, group.name)
         ?? source.lines.find((line) => line.workGroupId === group.id)
@@ -523,8 +613,6 @@ export function buildHasarHakedisSecimSatirlari(source: {
       const amount = matched != null
         ? Number(matched.amount) || 0
         : (real.length === 1 ? (fallback?.amount ?? 0) : 0);
-      // Eşleşmeyen kart grubu boş satır üretmez; rapor grubu yedeği aşağıda durur.
-      if (matched == null && !(amount > 0)) continue;
       rows.push({
         key: `${supplier.id}:${group.id}`,
         workGroupId: group.id,
@@ -533,35 +621,7 @@ export function buildHasarHakedisSecimSatirlari(source: {
         vendorName: supplier.name,
         paymentDueDays: due,
         amount,
-        jobs: jobsFromLine(matched ?? (real.length === 1 ? fallback : null)),
-      });
-    }
-    if (rows.length === before) {
-      const groupLines = source.lines.filter((line) => line.workGroupId);
-      for (const line of groupLines) {
-        rows.push({
-          key: `${supplier.id}:${line.key}`,
-          workGroupId: line.workGroupId,
-          workGroupLabel: line.label,
-          vendorId: supplier.id,
-          vendorName: supplier.name,
-          paymentDueDays: due,
-          amount: line.amount,
-          jobs: jobsFromLine(line),
-        });
-      }
-    }
-    if (!rows.some((row) => row.vendorId === supplier.id)) {
-      const group = real[0];
-      rows.push({
-        key: `${supplier.id}:${group?.id ?? 'maliyet-yok'}`,
-        workGroupId: group?.id,
-        workGroupLabel: group ? workGroupJobsLabel(group.name) : DOSYA_ODEME_IS_GRUBU_YOK,
-        vendorId: supplier.id,
-        vendorName: supplier.name,
-        paymentDueDays: due,
-        amount: 0,
-        jobs: [],
+        jobs: jobsFromLine(matched ?? (real.length === 1 && amount > 0 ? fallback : null)),
       });
     }
   }

@@ -9,6 +9,7 @@ import {
   createFileDocument,
   getFileDocuments,
   sendWhatsapp,
+  uploadPhysicalDocument,
 } from '@/utils/fileDocumentApi';
 import {
   ACIL_ADRES_HIZMET_TALEP_OLUSTUR,
@@ -48,6 +49,11 @@ interface Props {
   defaultPhone?: string | null;
   onConditionsMet?: () => void;
   readonly?: boolean;
+  /**
+   * digital: WhatsApp link (varsayılan).
+   * physical: fiziki / manuel evrak yükle; WhatsApp gönderilmez.
+   */
+  deliveryMode?: 'digital' | 'physical';
 }
 
 function insuredPhoneOf(doc: FileDocument, fallback?: string | null) {
@@ -156,15 +162,21 @@ export default function FileDocumentPanel({
   defaultPhone,
   onConditionsMet,
   readonly = false,
+  deliveryMode = 'digital',
 }: Props) {
   const [docs, setDocs] = useState<FileDocument[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
+  const [uploadingPhysical, setUploadingPhysical] = useState(false);
   const [error, setError] = useState('');
   const [waModal, setWaModal] = useState<FileDocument | null>(null);
+  const physicalInputRef = useRef<HTMLInputElement | null>(null);
   const seenApprovalStampRef = useRef<string | null | undefined>(undefined);
 
   const activeDoc = docs.find((d) => d.documentKind === documentKind) ?? null;
+  const physicalDone = Boolean(activeDoc?.physicalUploadKey);
+  const digitalDone = Boolean(activeDoc?.digitallyApprovedAt);
+  const approvalDone = digitalDone || physicalDone;
 
   const load = async () => {
     try {
@@ -183,7 +195,9 @@ export default function FileDocumentPanel({
 
   useEffect(() => {
     if (loading) return;
-    const stamp = activeDoc?.digitallyApprovedAt ?? null;
+    const stamp = activeDoc?.digitallyApprovedAt
+      ?? activeDoc?.physicalUploadKey
+      ?? null;
     if (seenApprovalStampRef.current === undefined) {
       seenApprovalStampRef.current = stamp;
       return;
@@ -191,7 +205,22 @@ export default function FileDocumentPanel({
     const prev = seenApprovalStampRef.current;
     seenApprovalStampRef.current = stamp;
     if (stamp && stamp !== prev) onConditionsMet?.();
-  }, [loading, activeDoc?.digitallyApprovedAt, onConditionsMet]);
+  }, [loading, activeDoc?.digitallyApprovedAt, activeDoc?.physicalUploadKey, onConditionsMet]);
+
+  const handlePhysicalUpload = async (file: File | null) => {
+    if (!file || !activeDoc) return;
+    setUploadingPhysical(true);
+    setError('');
+    try {
+      const updated = await uploadPhysicalDocument(activeDoc.id, file);
+      setDocs((prev) => prev.map((row) => (row.id === updated.id ? { ...row, ...updated } : row)));
+    } catch (e: any) {
+      setError(e.message ?? 'Fiziki evrak yüklenemedi');
+    } finally {
+      setUploadingPhysical(false);
+      if (physicalInputRef.current) physicalInputRef.current.value = '';
+    }
+  };
 
   const handleCreate = async () => {
     setCreating(true);
@@ -268,29 +297,65 @@ export default function FileDocumentPanel({
             {statusBadge(activeDoc.status)}
           </div>
 
-          <div className="px-4 py-3">
-            <TimelineRow
-              done={!!activeDoc.digitallyApprovedAt}
-              label="Dijital Onay"
-              detail={activeDoc.digitallyApprovedAt
-                ? `${activeDoc.approvedFullName ?? ''} · ${new Date(activeDoc.digitallyApprovedAt).toLocaleString('tr-TR')}`
-                : 'Sigortalı linkten onay verince tamamlanır'}
-            />
+          <div className="px-4 py-3 space-y-2">
+            {deliveryMode === 'physical' || physicalDone ? (
+              <TimelineRow
+                done={physicalDone}
+                label="Fiziki / Manuel Evrak"
+                detail={physicalDone
+                  ? `Yüklendi${activeDoc.physicalUploadedAt ? ` · ${new Date(activeDoc.physicalUploadedAt).toLocaleString('tr-TR')}` : ''}`
+                  : 'İmzalı fiziki evrağı yükleyin. WhatsApp gönderilmez.'}
+              />
+            ) : null}
+            {deliveryMode === 'digital' || digitalDone ? (
+              <TimelineRow
+                done={digitalDone}
+                label="Dijital Onay"
+                detail={activeDoc.digitallyApprovedAt
+                  ? `${activeDoc.approvedFullName ?? ''} · ${new Date(activeDoc.digitallyApprovedAt).toLocaleString('tr-TR')}`
+                  : 'Sigortalı linkten onay verince tamamlanır'}
+              />
+            ) : null}
           </div>
 
           {!readonly && (
             <div className="flex flex-wrap gap-2 px-4 py-3 border-t border-gray-100 bg-gray-50/50">
-              {!activeDoc.digitallyApprovedAt && (
+              {deliveryMode === 'digital' && !approvalDone ? (
                 <button
                   onClick={() => setWaModal(activeDoc)}
                   className="inline-flex items-center gap-1.5 bg-green-500 hover:bg-green-600 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-colors"
+                  data-testid="dijital-onay-whatsapp"
                 >
                   <WhatsAppIcon className="h-3.5 w-3.5" />
                   WhatsApp
                 </button>
-              )}
+              ) : null}
 
-              {previewToken && (
+              {deliveryMode === 'physical' && !physicalDone ? (
+                <>
+                  <input
+                    ref={physicalInputRef}
+                    type="file"
+                    accept="image/*,application/pdf"
+                    className="hidden"
+                    data-testid="dijital-onay-fiziki-input"
+                    onChange={(e) => {
+                      void handlePhysicalUpload(e.target.files?.[0] ?? null);
+                    }}
+                  />
+                  <button
+                    type="button"
+                    disabled={uploadingPhysical}
+                    onClick={() => physicalInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 disabled:opacity-50 text-white text-xs font-medium px-3 py-1.5 rounded-lg transition-colors"
+                    data-testid="dijital-onay-fiziki-yukle"
+                  >
+                    {uploadingPhysical ? 'Yükleniyor…' : 'Fiziki Evrak Yükle'}
+                  </button>
+                </>
+              ) : null}
+
+              {deliveryMode === 'digital' && previewToken ? (
                 <>
                   <a
                     href={`/evrak/${previewToken}`}
@@ -309,7 +374,7 @@ export default function FileDocumentPanel({
                     Çıktı Al
                   </a>
                 </>
-              )}
+              ) : null}
             </div>
           )}
         </div>
