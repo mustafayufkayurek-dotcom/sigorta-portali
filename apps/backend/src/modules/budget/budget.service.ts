@@ -93,6 +93,7 @@ export class BudgetService {
                 id: true,
                 name: true,
                 paymentDueDays: true,
+                serviceBranches: true,
                 vendorWorkGroups: {
                   include: { workGroup: { select: { id: true, name: true, code: true } } },
                 },
@@ -105,6 +106,7 @@ export class BudgetService {
             id: true,
             name: true,
             paymentDueDays: true,
+            serviceBranches: true,
             vendorWorkGroups: {
               include: { workGroup: { select: { id: true, name: true, code: true } } },
             },
@@ -118,27 +120,39 @@ export class BudgetService {
       id: string;
       name: string;
       paymentDueDays: number | null;
+      serviceBranches: string[];
+      assignmentNote: string | null;
       workGroups: { id: string; name: string; code: string }[];
     }>();
 
-    const pushVendor = (vendor: {
-      id: string;
-      name: string;
-      paymentDueDays?: number | null;
-      vendorWorkGroups?: { workGroup: { id: string; name: string; code: string } }[];
-    } | null | undefined) => {
+    const pushVendor = (
+      vendor: {
+        id: string;
+        name: string;
+        paymentDueDays?: number | null;
+        serviceBranches?: unknown;
+        vendorWorkGroups?: { workGroup: { id: string; name: string; code: string } }[];
+      } | null | undefined,
+      assignmentNote?: string | null,
+    ) => {
       if (!vendor?.id) return;
       const workGroups = (vendor.vendorWorkGroups ?? []).map((vw) => ({
         id: vw.workGroup.id,
         name: vw.workGroup.name,
         code: vw.workGroup.code,
       }));
+      const serviceBranches = Array.isArray(vendor.serviceBranches)
+        ? vendor.serviceBranches.map((b) => String(b ?? '').trim()).filter(Boolean)
+        : [];
+      const note = String(assignmentNote ?? '').trim() || null;
       const prev = byId.get(vendor.id);
       if (!prev) {
         byId.set(vendor.id, {
           id: vendor.id,
           name: vendor.name,
           paymentDueDays: vendor.paymentDueDays ?? null,
+          serviceBranches,
+          assignmentNote: note,
           workGroups,
         });
         return;
@@ -147,13 +161,18 @@ export class BudgetService {
       for (const g of workGroups) {
         if (!seen.has(g.id)) prev.workGroups.push(g);
       }
+      const seenBranch = new Set(prev.serviceBranches);
+      for (const b of serviceBranches) {
+        if (!seenBranch.has(b)) prev.serviceBranches.push(b);
+      }
+      if (!prev.assignmentNote && note) prev.assignmentNote = note;
       if (prev.paymentDueDays == null && vendor.paymentDueDays != null) {
         prev.paymentDueDays = vendor.paymentDueDays;
       }
     };
 
     for (const link of claimFile.supplierAssignments) {
-      pushVendor(link.vendor);
+      pushVendor(link.vendor, link.note);
     }
     pushVendor(claimFile.assignedSupplier);
 

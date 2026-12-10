@@ -179,9 +179,6 @@ export function buildHasarHakedisGrantLines(source: {
     grouped.set(key, prev);
   }
   const fromItems = Array.from(grouped.values());
-  if (fromItems.some((row) => row.amount > 0)) {
-    return fromItems.filter((row) => row.amount > 0);
-  }
   if (fromItems.length > 0) return fromItems;
 
   const byCategory = new Map<string, HasarHakedisGrantLine>();
@@ -244,14 +241,20 @@ export type HasarHakedisSecimSatiri = {
   jobs: HasarHakedisKalemGosterim[];
 };
 
-function jobsFromLine(line?: HasarHakedisGrantLine | null): HasarHakedisKalemGosterim[] {
-  return (line?.details ?? []).map((item) => ({
-    id: item.id,
-    name: String(item.jobDescription || '').trim() || 'İş kalemi',
-    amount: Number(item.amount) || 0,
-    selected: true,
-    fulfilled: false,
-  }));
+function jobsFromLine(
+  line?: HasarHakedisGrantLine | null,
+  selectedMatcher?: (jobName: string) => boolean,
+): HasarHakedisKalemGosterim[] {
+  return (line?.details ?? []).map((item) => {
+    const name = String(item.jobDescription || '').trim() || 'İş kalemi';
+    return {
+      id: item.id,
+      name,
+      amount: Number(item.amount) || 0,
+      selected: selectedMatcher ? selectedMatcher(name) : false,
+      fulfilled: false,
+    };
+  });
 }
 
 /** Bu dosyada seçilen ve yerine getirilen kalemler öne alınır. */
@@ -276,7 +279,7 @@ export function withHakedisKalemDurumu(
       const selected = hasSelection
         ? ids.has(String(job.id ?? '').trim())
           || names.has(job.name.trim().toLocaleLowerCase('tr-TR'))
-        : false;
+        : Boolean(job.selected);
       return { ...job, selected, fulfilled: done && selected };
     });
     // Ön onay / seçim varsa yalnız seçilenler. Yoksa rapordaki kalemler «Raporda» kalır.
@@ -325,6 +328,8 @@ export type HasarHakedisSecimTedarikci = {
   name: string;
   paymentDueDays?: number | null;
   workGroups?: Array<{ id: string; name: string }>;
+  serviceBranches?: string[] | null;
+  assignmentNote?: string | null;
 };
 
 /** Katalog yığını (boş tedarikçiye basılan tüm gruplar) iş grubu sayılmaz. */
@@ -537,16 +542,98 @@ export function isHasarHakedisSatiriPasif(source: {
   return false;
 }
 
+const SCOPE_STOP_WORDS = new Set([
+  've', 'ile', 'veya', 'is', 'iş', 'isleri', 'işleri', 'grubu', 'genel',
+  'hasar', 'tespit', 'tespiti', 'yapilacak', 'yapılacak', 'yapilmasi', 'yapılması',
+  'maliyet', 'maliyeti', 'yenileme', 'onarim', 'onarım', 'bakim', 'bakım',
+  'kaplama', 'hizmet', 'hizmeti', 'hizmetleri', 'diger', 'diğer', 'sonrasi', 'sonrası',
+]);
+
+const SCOPE_SYNONYM_GROUPS: string[][] = [
+  ['zemin', 'parke', 'laminat', 'laminant', 'lamine', 'sap', 'şap'],
+  ['boya', 'boyaci', 'boyacı', 'siva', 'sıva', 'alci', 'alçı'],
+  ['temizlik', 'yikama', 'yıkama', 'kurutma'],
+  ['tesisat', 'sihhi', 'sıhhi', 'boru'],
+  ['elektrik', 'kablo', 'pano'],
+  ['mobilya', 'marangoz', 'ahsap', 'ahşap', 'dolap'],
+  ['seramik', 'fayans', 'mermer', 'granit'],
+  ['cam', 'pvc', 'aluminyum', 'alüminyum', 'dograma', 'doğrama'],
+];
+
+function scopeTokens(raw: string): string[] {
+  return String(raw ?? '')
+    .toLocaleLowerCase('tr-TR')
+    .replace(/[^a-zçğıöşü0-9]+/giu, ' ')
+    .split(/\s+/)
+    .map((t) => t.trim())
+    .filter((t) => t.length >= 2 && !SCOPE_STOP_WORDS.has(t));
+}
+
+function expandScopeTokens(tokens: string[]): Set<string> {
+  const out = new Set(tokens);
+  for (const token of tokens) {
+    for (const group of SCOPE_SYNONYM_GROUPS) {
+      if (group.includes(token)) {
+        for (const syn of group) out.add(syn);
+      }
+    }
+  }
+  return out;
+}
+
+function matchLinesByScopeText(
+  lines: HasarHakedisGrantLine[],
+  branches: string[],
+  assignmentNote?: string | null,
+): HasarHakedisGrantLine[] {
+  const groupLines = lines.filter((line) => line.workGroupId);
+  if (groupLines.length === 0) return [];
+  const branchTokens = expandScopeTokens(branches.flatMap(scopeTokens));
+  const noteTokens = scopeTokens(assignmentNote ?? '');
+  const allTokens = expandScopeTokens([...branchTokens, ...noteTokens]);
+  if (allTokens.size === 0) return [];
+
+  const byBranch = branchTokens.size > 0
+    ? groupLines.filter((line) => {
+        const lineTokens = scopeTokens(line.label);
+        return lineTokens.some((t) => branchTokens.has(t));
+      })
+    : [];
+  if (byBranch.length > 0) return byBranch;
+
+  const byNoteAndDetail = groupLines.filter((line) => {
+    const labelTokens = scopeTokens(line.label);
+    const detailTokens = line.details.flatMap((d) => scopeTokens(d.jobDescription));
+    return labelTokens.some((t) => allTokens.has(t))
+      || detailTokens.some((t) => noteTokens.includes(t));
+  });
+  return byNoteAndDetail;
+}
+
+function jobMatcherFromNote(assignmentNote?: string | null): ((jobName: string) => boolean) | undefined {
+  const noteTokens = scopeTokens(assignmentNote ?? '');
+  if (noteTokens.length === 0) return undefined;
+  return (jobName: string) => {
+    const jobTokens = scopeTokens(jobName);
+    return noteTokens.some((t) => jobTokens.includes(t));
+  };
+}
+
 function lineForWorkGroup(lines: HasarHakedisGrantLine[], workGroupId: string, workGroupName: string): HasarHakedisGrantLine | null {
-  const byId = lines.find((line) => line.workGroupId === workGroupId && line.amount > 0);
-  if (byId) return byId;
+  const byIdPaid = lines.find((line) => line.workGroupId === workGroupId && line.amount > 0);
+  if (byIdPaid) return byIdPaid;
   const want = workGroupJobsLabel(workGroupName).toLocaleLowerCase('tr-TR');
-  return lines.find((line) => line.label.toLocaleLowerCase('tr-TR') === want && line.amount > 0) ?? null;
+  const byLabelPaid = lines.find((line) => line.label.toLocaleLowerCase('tr-TR') === want && line.amount > 0);
+  if (byLabelPaid) return byLabelPaid;
+  const byId = lines.find((line) => line.workGroupId === workGroupId);
+  if (byId) return byId;
+  return lines.find((line) => line.label.toLocaleLowerCase('tr-TR') === want) ?? null;
 }
 
 /**
  * Dosya tedarikçisi × faaliyet alanı iş grubu.
  * Rapor grubu kart kapsamına uymazsa o tedarikçiye basılmaz (v743 sızıntısı yok).
+ * vendorWorkGroups boşsa serviceBranches + atama notu faaliyet alanı olarak okunur.
  * Tek tedarikçi + boş faaliyet: rapor satırları yedek kalır.
  */
 export function buildHasarHakedisSecimSatirlari(source: {
@@ -563,7 +650,39 @@ export function buildHasarHakedisSecimSatirlari(source: {
   for (const supplier of suppliers) {
     const due = normalizeHasarPaymentDueDays(supplier.paymentDueDays);
     const real = gercekTedarikciIsGruplari(supplier, catalogIds);
+    const noteMatcher = jobMatcherFromNote(supplier.assignmentNote);
     if (real.length === 0) {
+      const branches = (supplier.serviceBranches ?? []).map((b) => String(b ?? '').trim()).filter(Boolean);
+      const scopeMatched = matchLinesByScopeText(source.lines, branches, supplier.assignmentNote);
+      if (scopeMatched.length > 0) {
+        for (const line of scopeMatched) {
+          rows.push({
+            key: `${supplier.id}:${line.key}`,
+            workGroupId: line.workGroupId,
+            workGroupLabel: line.label,
+            vendorId: supplier.id,
+            vendorName: supplier.name,
+            paymentDueDays: due,
+            amount: line.amount,
+            jobs: jobsFromLine(line, noteMatcher),
+          });
+        }
+        continue;
+      }
+      if (branches.length > 0) {
+        for (const branch of branches) {
+          rows.push({
+            key: `${supplier.id}:branch:${branch.toLocaleLowerCase('tr-TR')}`,
+            workGroupLabel: workGroupJobsLabel(branch),
+            vendorId: supplier.id,
+            vendorName: supplier.name,
+            paymentDueDays: due,
+            amount: 0,
+            jobs: [],
+          });
+        }
+        continue;
+      }
       // Çoklu tedarikçide faaliyet yoksa rapor yığını herkese basılmaz.
       if (!soleVendor) {
         rows.push({
@@ -588,7 +707,7 @@ export function buildHasarHakedisSecimSatirlari(source: {
             vendorName: supplier.name,
             paymentDueDays: due,
             amount: line.amount,
-            jobs: jobsFromLine(line),
+            jobs: jobsFromLine(line, noteMatcher),
           });
         }
         continue;
@@ -602,7 +721,7 @@ export function buildHasarHakedisSecimSatirlari(source: {
         vendorName: supplier.name,
         paymentDueDays: due,
         amount: amount > 0 ? amount : 0,
-        jobs: jobsFromLine(fallback),
+        jobs: jobsFromLine(fallback, noteMatcher),
       });
       continue;
     }
@@ -621,7 +740,7 @@ export function buildHasarHakedisSecimSatirlari(source: {
         vendorName: supplier.name,
         paymentDueDays: due,
         amount,
-        jobs: jobsFromLine(matched ?? (real.length === 1 && amount > 0 ? fallback : null)),
+        jobs: jobsFromLine(matched ?? (real.length === 1 && amount > 0 ? fallback : null), noteMatcher),
       });
     }
   }

@@ -170,6 +170,8 @@ type VendorCtx = {
   name: string;
   paymentDueDays: number | null;
   workGroups?: Array<{ id: string; name: string }>;
+  serviceBranches?: string[] | null;
+  assignmentNote?: string | null;
 };
 
 type PaymentRow = {
@@ -1019,25 +1021,34 @@ export function HasarFileHakedisPanel({
         const gercek = await Promise.all(rows.map(async (row) => {
           const ctxDue = normalizeHasarPaymentDueDays(row.paymentDueDays);
           const ctxGroups = Array.isArray(row.workGroups) ? row.workGroups : [];
+          const ctxBranches = Array.isArray(row.serviceBranches) ? row.serviceBranches : [];
           try {
             const res = await axios.get(`${API}/vendors/${row.id}`, { headers: authHeader() });
             const full = unwrap(res.data) as {
               paymentDueDays?: number | string | null;
+              serviceBranches?: unknown;
               vendorWorkGroups?: Array<{ workGroup?: { id?: string; name?: string } }>;
             };
             const workGroups = (full.vendorWorkGroups ?? [])
               .map((item) => item.workGroup)
               .filter((g): g is { id: string; name: string } => Boolean(g?.id && g.name));
+            const fullBranches = Array.isArray(full.serviceBranches)
+              ? full.serviceBranches.map((b) => String(b ?? '').trim()).filter(Boolean)
+              : [];
             return {
               ...row,
               paymentDueDays: normalizeHasarPaymentDueDays(full.paymentDueDays) ?? ctxDue,
               workGroups: workGroups.length > 0 ? workGroups : ctxGroups,
+              serviceBranches: fullBranches.length > 0 ? fullBranches : ctxBranches,
+              assignmentNote: row.assignmentNote ?? null,
             };
           } catch {
             return {
               ...row,
               paymentDueDays: ctxDue,
               workGroups: ctxGroups,
+              serviceBranches: ctxBranches,
+              assignmentNote: row.assignmentNote ?? null,
             };
           }
         }));
@@ -1547,14 +1558,26 @@ export function HasarFileHakedisPanel({
       if (row.workGroupId && line.workGroupId) return line.workGroupId === row.workGroupId;
       return line.label.toLocaleLowerCase('tr-TR') === row.workGroupLabel.toLocaleLowerCase('tr-TR');
     };
-    const nextLines = lines.map((line) => {
-      if (!matchesLine(line)) return line;
-      return {
-        ...line,
-        amount: numberToTrAmountInput(amount),
-        details: scaleGrantDetailsToAmount(line.details, amount),
-      };
-    });
+    const foundExisting = lines.some(matchesLine);
+    const nextLines: GrantLine[] = foundExisting
+      ? lines.map((line) => {
+          if (!matchesLine(line)) return line;
+          return {
+            ...line,
+            amount: numberToTrAmountInput(amount),
+            details: scaleGrantDetailsToAmount(line.details, amount),
+          };
+        })
+      : [
+          ...lines,
+          {
+            key: row.workGroupId ?? row.key,
+            workGroupId: row.workGroupId,
+            label: row.workGroupLabel,
+            amount: numberToTrAmountInput(amount),
+            details: [],
+          },
+        ];
     setLines(nextLines);
     const nextSum = nextLines.reduce((sum, line) => sum + (parseTrAmountInput(line.amount) ?? 0), 0);
     if (nextSum > 0) {
@@ -1563,7 +1586,10 @@ export function HasarFileHakedisPanel({
     }
     const changed = nextLines.find(matchesLine);
     const kalemler = (changed?.details ?? []).filter((item) => item.id);
-    if (kalemler.length === 0) return;
+    if (kalemler.length === 0) {
+      showToast('success', 'Bütçe güncellendi.');
+      return;
+    }
     setSavingButceKey(row.key);
     try {
       await Promise.all(kalemler.map((item) => axios.put(
@@ -1571,6 +1597,7 @@ export function HasarFileHakedisPanel({
         { supplierTotal: item.amount },
         { headers: authHeader() },
       )));
+      showToast('success', 'Bütçe kaydedildi.');
     } catch (e) {
       showToast('error', axiosErrorMessage(e, 'Bütçe kaydı yazılamadı. Bu hakedişte yeni tutar durur.'));
     } finally {

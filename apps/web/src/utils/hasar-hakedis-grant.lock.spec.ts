@@ -370,6 +370,103 @@ describe('hasar hakediş maliyeti LOCK', () => {
     }), 'Şap Yenileme');
   });
 
+  it('20102603324 yolu: vendorWorkGroups boşken serviceBranches ve atama notu iş grubunu bulur; 0 TL grup düşmez', () => {
+    const lines = buildHasarHakedisGrantLines({
+      reportItems: [
+        {
+          id: 'i-boya',
+          workGroupId: 'boya',
+          workGroup: { id: 'boya', name: 'Boya İşleri' },
+          jobDescription: 'İç Cephe Boya',
+          supplierTotal: 0,
+        },
+        {
+          id: 'i-tem',
+          workGroupId: 'tem',
+          workGroup: { id: 'tem', name: 'Temizlik' },
+          jobDescription: 'Onarım Sonrası Temizlik Yapılması',
+          supplierTotal: 0,
+        },
+        {
+          id: 'i-parke-1',
+          workGroupId: 'parke',
+          workGroup: { id: 'parke', name: 'Parke' },
+          jobDescription: 'Lamine Parke Yenileme',
+          supplierTotal: 150000,
+        },
+        {
+          id: 'i-parke-2',
+          workGroupId: 'parke',
+          workGroup: { id: 'parke', name: 'Parke' },
+          jobDescription: 'Lamine Parke Şap Tesfiye Oluşturma',
+          supplierTotal: 0,
+        },
+        {
+          id: 'i-parke-3',
+          workGroupId: 'parke',
+          workGroup: { id: 'parke', name: 'Parke' },
+          jobDescription: 'Laminant Parke Döşeme',
+          supplierTotal: 0,
+        },
+      ],
+    });
+    assert.equal(lines.length, 3);
+    const catalog = [
+      { id: 'boya', name: 'Boya İşleri' },
+      { id: 'tem', name: 'Temizlik' },
+      { id: 'parke', name: 'Parke' },
+    ];
+    const rows = buildHasarHakedisSecimSatirlari({
+      lines,
+      catalogWorkGroupIds: catalog.map((c) => c.id),
+      suppliers: [
+        {
+          id: 'bkc',
+          name: 'Bkc Temizlik',
+          paymentDueDays: 15,
+          workGroups: catalog,
+          serviceBranches: ['Temizlik'],
+          assignmentNote: 'Genel hasar tespiti yapılacak.',
+        },
+        {
+          id: 'narin',
+          name: 'Narin Zemin',
+          paymentDueDays: 15,
+          workGroups: catalog,
+          serviceBranches: ['Zemin Kaplama'],
+          assignmentNote: 'şap yenileme',
+        },
+        {
+          id: 'erdogan',
+          name: 'Erdoğan Güldalı',
+          paymentDueDays: 30,
+          workGroups: catalog,
+          serviceBranches: ['Boya Ve Sıva İşleri'],
+          assignmentNote: 'Boya , sıva maliyeti',
+        },
+      ],
+    });
+    const bkc = rows.find((r) => r.vendorId === 'bkc');
+    const narin = rows.find((r) => r.vendorId === 'narin');
+    const erdogan = rows.find((r) => r.vendorId === 'erdogan');
+    assert.equal(bkc?.workGroupId, 'tem');
+    assert.equal(bkc?.workGroupLabel, 'Temizlik İşleri');
+    assert.equal(bkc?.jobs[0]?.id, 'i-tem');
+    assert.equal(narin?.workGroupId, 'parke');
+    assert.equal(narin?.workGroupLabel, 'Parke İşleri');
+    assert.equal(narin?.amount, 150000);
+    assert.equal(hakedisSatirAciklamasi(narin!), 'Lamine Parke Şap Tesfiye Oluşturma');
+    assert.equal(erdogan?.workGroupId, 'boya');
+    assert.equal(erdogan?.workGroupLabel, 'Boya İşleri');
+    assert.equal(erdogan?.amount, 0);
+    const budgetSvc = readFileSync(
+      join(here, '../../../backend/src/modules/budget/budget.service.ts'),
+      'utf8',
+    );
+    assert.match(budgetSvc, /serviceBranches: true/);
+    assert.match(budgetSvc, /assignmentNote/);
+  });
+
   it('boyacı ayrı iş grubu satırı olur', () => {
     const rows = buildHasarHakedisSecimSatirlari({
       lines: [
