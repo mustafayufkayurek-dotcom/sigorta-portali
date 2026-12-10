@@ -1,11 +1,11 @@
 ---
-description: Canlı web v749 / backend v749
+description: Canlı web v750 / backend v750
 alwaysApply: true
 ---
 
-# Canlı (08.12.2026)
+# Canlı (10.12.2026)
 
-Canlı: web **v749** · backend **v749**. Geri alma: web **v748** / backend **v748**.
+Canlı: web **v750** · backend **v750**. Geri alma: web **v749** / backend **v749**.
 
 Her alımda üç önlem birlikte:
 
@@ -16,6 +16,8 @@ Her alımda üç önlem birlikte:
 Alım yalnız Mustafa «canlıya al» deyince.
 
 ## Alınan
+
+**v750 (full):** Hakediş — `vendorWorkGroups` boş tedarikçide `serviceBranches` + atama notu faaliyet alanı olarak okunur (Bkc → Temizlik, Narin Zemin → Parke / Şap, Erdoğan → Boya); 0 TL rapor iş grupları düşmez; Bütçe Düzenle her satırda tutarı saklar ve rapor kalemine yazar. Kilit smoke listesinde. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v749** / backend **v749**.
 
 **v749 (full):** Hakediş — tedarikçi yalnız kendi faaliyet alanı iş grubunu görür (v743 rapor yığını sızıntısı kalktı); verilen tutar aynı iş grubunda diğer tedarikçide kalanı düşürür; satır açıklaması seçilen iş kalemidir. Dijital onayda Fiziki/Manuel yol seçilebilir; WhatsApp gitmez, fiziki yükleme adımı tamamlar. Kilit smoke listesinde. Alımda iki servis birden durmaz; oturum anahtarı ve Redis silinmez. Geri alma web **v748** / backend **v748**.
 
@@ -33,6 +35,6 @@ Alım yalnız Mustafa «canlıya al» deyince.
 
 ## Sırada (henüz alınmadı — yalnız «canlıya al» deyince)
 
-**v750 (hazır — alınmadı):** Hakediş — `vendorWorkGroups` boş tedarikçide `serviceBranches` + atama notu faaliyet alanı olarak okunur (Bkc → Temizlik, Narin Zemin → Parke / Şap, Erdoğan → Boya); 0 TL rapor iş grupları düşmez; Bütçe Düzenle her satırda tutarı saklar ve rapor kalemine yazar. Kilit smoke listesinde. Geri alma web **v749** / backend **v749**.
+(boş)
 
-Canlı web **v749** · backend **v749**.
+Canlı web **v750** · backend **v750**.

@@ -1,17 +1,17 @@
 {
-  "updatedAt": "2026-12-08",
-  "label": "v749-hakedis-faaliyet-fiziki",
-  "description": "v749 full: hakediş faaliyet filtresi; tutar sızıntısı yok; fiziki onay yolu. Geri alma web v748 / backend v748.",
+  "updatedAt": "2026-12-10",
+  "label": "v750-hakedis-service-branches",
+  "description": "v750 full: hakediş serviceBranches+not faaliyet eşleşmesi; 0 TL iş grupları düşmez; Bütçe Düzenle kalıcı kayıt. Geri alma web v749 / backend v749.",
   "composeProject": "sigorta-hasar-sistemi",
   "remoteHost": "94.138.216.18",
   "remoteAppDir": "/opt/app",
   "images": {
-    "backend": "app-backend:dalga2-agreement-hr-01-v749-amd64",
-    "web": "sigorta-web:dalga2-agreement-hr-01-v749-amd64"
+    "backend": "app-backend:dalga2-agreement-hr-01-v750-amd64",
+    "web": "sigorta-web:dalga2-agreement-hr-01-v750-amd64"
   },
   "rollbackImages": {
-    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v748-amd64",
-    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v748-amd64"
+    "webPrevious": "sigorta-web:dalga2-agreement-hr-01-v749-amd64",
+    "backendPrevious": "app-backend:dalga2-agreement-hr-01-v749-amd64"
   },
   "mustPassSmokeRoutes": [
     "/giris",
